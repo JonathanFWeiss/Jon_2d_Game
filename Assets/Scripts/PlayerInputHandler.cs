@@ -100,6 +100,33 @@ public class PlayerInputHandler : MonoBehaviour
         {
   //          Debug.Log("Attack action triggered from input system");
         }
+        // Route the primary sword action by the held direction on every device.
+        // Gamepad composites can fire in different order from the base button;
+        // reading that pad directly prevents a horizontal attack from swallowing
+        // a genuine down or up strike. Dedicated Pogo/UpSlash callbacks remain.
+        if (context.control.device is Keyboard || context.control.device is Mouse || context.control.device is Gamepad)
+        {
+            Gamepad directionPad=context.control.device as Gamepad;
+            float vertical = directionPad!=null?directionPad.leftStick.ReadValue().y:moveAction.ReadValue<Vector2>().y;
+            Keyboard directionKeyboard = directionPad==null?(context.control.device as Keyboard ?? Keyboard.current):null;
+            if (directionKeyboard != null)
+            {
+                if (directionKeyboard.sKey.isPressed || directionKeyboard.downArrowKey.isPressed)
+                    vertical = -1f;
+                else if (directionKeyboard.wKey.isPressed || directionKeyboard.upArrowKey.isPressed)
+                    vertical = 1f;
+            }
+            if (vertical < -0.5f && !characterController.isGrounded)
+            {
+                characterController.Pogo();
+                return;
+            }
+            if (vertical > 0.5f)
+            {
+                characterController.UpSlash();
+                return;
+            }
+        }
         characterController.Attack();
     }
 

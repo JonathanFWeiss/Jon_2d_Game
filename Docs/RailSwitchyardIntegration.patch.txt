@@ -1,0 +1,50 @@
+*** Begin Patch
+*** Update File: C:/Users/jonat/2d Stickman/Jon_2d_Game/Assets/Scripts/SceneMapOverlay.cs
+@@
+             case "HarvestRejectFoundry": return "Reject Foundry";
++            case "HarvestRailSwitchyard": return "Rail Switchyard";
+*** Update File: C:/Users/jonat/2d Stickman/Jon_2d_Game/Assets/Scripts/SceneMapSmokeTest.cs
+@@
+                     Check(graph.Connections.Count(c=>c.requiredInventoryItem==AshenScaffoldDeck.ReturnItem)==2&&graph.Connections.Any(c=>c.fromScene=="Castle4"&&c.toScene=="CastleAshenParapets"&&c.requiredInventoryItem==MillhandPullSwitch.AbilityItemName),"Two earned Ashen Parapets directions and separate Millhand entrance");
++                    Check(graph.Connections.Count(c=>c.requiredInventoryItem==RailSwitchyardSignal.ReturnItem)==2&&graph.Connections.Any(c=>c.fromScene=="HarvestServiceOutlet"&&c.toScene=="HarvestRailSwitchyard"&&c.requiredInventoryItem==HarvestMachineControl.CutoffItem),"Two earned Rail Switchyard return directions and separate master cutoff entrance");
+*** Update File: C:/Users/jonat/2d Stickman/Jon_2d_Game/Assets/Scripts/RoomMapAtlasBaker.cs
+@@
+             foreach(var t in new[]{moving.waypoint1,moving.waypoint2,moving.waypoint3,moving.waypoint4,moving.waypoint5})if(t!=null)Mark((Vector2)t.position+Vector2.up*1.3f);
++            if(moving.HasForkRoute)
++            {
++                result.landmarks.Add(new RoomMapLandmark{kind="wheel",label="Shared rail depot",position=moving.waypoint1.position,requiredItem=""});
++                result.landmarks.Add(new RoomMapLandmark{kind="wheel",label="High rail receiver",position=moving.waypoint5.position,requiredItem=moving.forkRouteItem});
++            }
+*** Update File: C:/Users/jonat/2d Stickman/Jon_2d_Game/Docs/Audit-FreshSaveProgression.ps1
+@@
+ RequireMarker 'CastleAshenParapets' 'grantedItem: AshParapetsReturnPermit'
++RequireComponent 'HarvestRailSwitchyard' 'RailSwitchyardSignal'
++RequireComponent 'HarvestRailSwitchyard' 'HarvestMachineControl' 2
++RequireMarker 'HarvestRailSwitchyard' 'forkRouteItem: HarvestSwitchyardHighRail'
++RequireMarker 'HarvestRailSwitchyard' 'grantedItem: HarvestSwitchyardHighRail'
++RequireMarker 'HarvestRailSwitchyard' 'grantedItem: HarvestSwitchyardReturn'
+@@
+ AddRule 'CastleAshenParapets' 'AshParapetsReturnPermit' @('AshParapetsBraced','Millhand') 'Climb to the distinct parapet return release'
++AddRule 'HarvestRailSwitchyard' 'HarvestSwitchyardHighRail' @('HarvestMasterCutoff','Millhand') 'Ride to the switch house and queue the high rail'
++AddRule 'HarvestRailSwitchyard' 'HarvestSwitchyardReturn' @('HarvestSwitchyardHighRail','Millhand') 'Reach the separate pedestrian return latch'
+@@
+ $optional += @('LastDispatchCutoff','LastDispatchReturnPermit','AshParapetsBraced','AshParapetsReturnPermit')
++$optional += @('HarvestSwitchyardHighRail','HarvestSwitchyardReturn')
+*** Update File: C:/Users/jonat/2d Stickman/Jon_2d_Game/Assets/Scripts/AdventureRegressionSuite.cs
+@@
+     static AdventureRegressionSuite(){EditorApplication.update+=Tick;Application.logMessageReceived+=OnLog;}
++    static readonly Test[] Switchyard={
++        new Test("HarvestServiceOutlet","Tools/Adventure QA/Smoke Test Switchyard Fork and Return","RAIL SWITCHYARD FORK RETURN SMOKE TEST",510),
++        new Test("HarvestRailSwitchyard","Tools/Adventure QA/Smoke Test Switchyard Catch Route","RAIL SWITCHYARD CATCH ROUTE SMOKE TEST",510),
++        new Test("HarvestRailSwitchyard","Tools/Adventure QA/Smoke Test Switchyard High Gallery","RAIL SWITCHYARD HIGH GALLERY SMOKE TEST",510),
++        new Test("HarvestRailSwitchyard","Tools/Adventure QA/Smoke Test Switchyard Local Combat","RAIL SWITCHYARD LOCAL COMBAT SMOKE TEST",100)
++    };
+@@
+-    static Test[] Tests=>Get("Mode")=="recent"?Recent:Get("Mode")=="syrup"?Syrup:Core;
++    static Test[] Tests=>Get("Mode")=="recent"?Recent:Get("Mode")=="syrup"?Syrup:Get("Mode")=="switchyard"?Switchyard:Core;
+@@
+     [MenuItem("Tools/Adventure QA/Run Isolated Syrupworks Regression Suite")]
+     static void StartSyrup()=>Start("syrup");
++    [MenuItem("Tools/Adventure QA/Run Isolated Switchyard Regression Suite")]
++    static void StartSwitchyard()=>Start("switchyard");
+*** End Patch

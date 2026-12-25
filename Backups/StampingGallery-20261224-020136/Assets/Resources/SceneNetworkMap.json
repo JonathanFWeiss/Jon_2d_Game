@@ -1,0 +1,305 @@
+{
+    "startSceneName": "CastleStart",
+    "connections": [
+        {
+            "fromScene": "CastleStart",
+            "toScene": "Castle6",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "CastleStart",
+            "toScene": "Castle2",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle6",
+            "toScene": "CastleStart",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle6",
+            "toScene": "CastleMillAnnex",
+            "requiredInventoryItem": "MillAnnexLatch"
+        },
+        {
+            "fromScene": "Castle6",
+            "toScene": "CastleGarrisonBattlements",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle2",
+            "toScene": "CastleStart",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle2",
+            "toScene": "Castle3",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle2",
+            "toScene": "Castle7",
+            "requiredInventoryItem": "DashPickup"
+        },
+        {
+            "fromScene": "Castle2",
+            "toScene": "Castle5",
+            "requiredInventoryItem": "DashPickup"
+        },
+        {
+            "fromScene": "Castle2",
+            "toScene": "DropfieldWindspan",
+            "requiredInventoryItem": "WindspanReturnPermit"
+        },
+        {
+            "fromScene": "CastleMillAnnex",
+            "toScene": "Castle6",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "CastleGarrisonBattlements",
+            "toScene": "Castle6",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle3",
+            "toScene": "Castle2",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle3",
+            "toScene": "Castle4",
+            "requiredInventoryItem": "DashPickup"
+        },
+        {
+            "fromScene": "Castle7",
+            "toScene": "Castle2",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle7",
+            "toScene": "Castle9",
+            "requiredInventoryItem": "FreightPermit"
+        },
+        {
+            "fromScene": "Castle7",
+            "toScene": "SyrupworksPressureLock",
+            "requiredInventoryItem": "SyrupworksSluiceOpen"
+        },
+        {
+            "fromScene": "Castle5",
+            "toScene": "Castle2",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle5",
+            "toScene": "Castle8",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldWindspan",
+            "toScene": "DropfieldRoyalDispatch",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldWindspan",
+            "toScene": "Castle2",
+            "requiredInventoryItem": "WindspanReturnPermit"
+        },
+        {
+            "fromScene": "DropfieldWindspan",
+            "toScene": "HarvestReceivingHall",
+            "requiredInventoryItem": "WindspanReturnPermit"
+        },
+        {
+            "fromScene": "Castle4",
+            "toScene": "Castle3",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle4",
+            "toScene": "Castle9",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle9",
+            "toScene": "Castle4",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle9",
+            "toScene": "Castle7",
+            "requiredInventoryItem": "FreightPermit"
+        },
+        {
+            "fromScene": "Castle9",
+            "toScene": "Castle10",
+            "requiredInventoryItem": "FreightPermit"
+        },
+        {
+            "fromScene": "SyrupworksPressureLock",
+            "toScene": "SyrupworksRailhead",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksPressureLock",
+            "toScene": "Castle7",
+            "requiredInventoryItem": "SyrupworksSluiceOpen"
+        },
+        {
+            "fromScene": "SyrupworksPressureLock",
+            "toScene": "SyrupworksPumpHall",
+            "requiredInventoryItem": "SyrupworksSluiceOpen"
+        },
+        {
+            "fromScene": "Castle8",
+            "toScene": "Castle5",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldRoyalDispatch",
+            "toScene": "DropfieldDispatchLanding",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldRoyalDispatch",
+            "toScene": "DropfieldWindspan",
+            "requiredInventoryItem": "SecondWind"
+        },
+        {
+            "fromScene": "HarvestReceivingHall",
+            "toScene": "DropfieldWindspan",
+            "requiredInventoryItem": "WindspanReturnPermit"
+        },
+        {
+            "fromScene": "HarvestReceivingHall",
+            "toScene": "HarvestInspectionOffice",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle10",
+            "toScene": "Castle9",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle10",
+            "toScene": "Castle11",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksRailhead",
+            "toScene": "Castle12",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksRailhead",
+            "toScene": "SyrupworksPressureLock",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksPumpHall",
+            "toScene": "SyrupworksPressureLock",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksPumpHall",
+            "toScene": "SyrupworksServiceTunnel",
+            "requiredInventoryItem": "PumpOverride"
+        },
+        {
+            "fromScene": "DropfieldDispatchLanding",
+            "toScene": "DropfieldLiftWorks",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldDispatchLanding",
+            "toScene": "DropfieldRoyalDispatch",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestInspectionOffice",
+            "toScene": "HarvestReceivingHall",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle11",
+            "toScene": "Castle10",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle11",
+            "toScene": "Castle12",
+            "requiredInventoryItem": "TransitSeal"
+        },
+        {
+            "fromScene": "Castle12",
+            "toScene": "Castle11",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle12",
+            "toScene": "SyrupworksRailhead",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksServiceTunnel",
+            "toScene": "SyrupworksPumpHall",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksServiceTunnel",
+            "toScene": "YeastProofingGalleries",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldLiftWorks",
+            "toScene": "DropfieldWatchPost",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldLiftWorks",
+            "toScene": "DropfieldDispatchLanding",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastProofingGalleries",
+            "toScene": "SyrupworksServiceTunnel",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastProofingGalleries",
+            "toScene": "YeastRestOven",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldWatchPost",
+            "toScene": "DropfieldCrosswind",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldWatchPost",
+            "toScene": "DropfieldLiftWorks",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastRestOven",
+            "toScene": "YeastProofingGalleries",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastRestOven",
+            "toScene": "DropfieldCrosswind",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldCrosswind",
+            "toScene": "YeastRestOven",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldCrosswind",
+            "toScene": "DropfieldWatchPost",
+            "requiredInventoryItem": ""
+        }
+    ]
+}

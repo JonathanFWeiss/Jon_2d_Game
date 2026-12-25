@@ -1,0 +1,95 @@
+Shader "BreakfastWar/Legacy Surface Presentation"
+{
+    Properties
+    {
+        _MainTex("Existing rectangle shape",2D)="white"{}
+        _SurfaceTex("Original slate stone atlas",2D)="white"{}
+        _Mode("0 liquid, 1 concealed stone, 2 fragile stone",Float)=0
+        _TopY("Actual renderer surface height",Float)=0
+        _Height("Actual renderer height",Float)=4
+        _WallCenterX("Fragile wall center",Float)=0
+        _Color("Base tint",Color)=(1,1,1,1)
+        _Deep("Fluid deep color",Color)=(.025,.10,.15,.84)
+        _Shallow("Fluid shallow color",Color)=(.075,.31,.39,.66)
+        _Rim("Surface ripple",Color)=(.39,.72,.76,.78)
+        [MaterialToggle] _ZWrite("ZWrite",Float)=0
+        [HideInInspector] _RendererColor("RendererColor",Color)=(1,1,1,1)
+        [HideInInspector] _AlphaTex("External Alpha",2D)="white"{}
+        [HideInInspector] _EnableExternalAlpha("Enable External Alpha",Float)=0
+    }
+    SubShader
+    {
+        Tags {"Queue"="Transparent" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline"}
+        Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
+        Cull Off
+        ZWrite [_ZWrite]
+        Pass
+        {
+            HLSLPROGRAM
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
+            #pragma vertex V
+            #pragma fragment F
+            #pragma multi_compile_instancing
+            struct Attributes { COMMON_2D_INPUTS half4 color:COLOR; };
+            struct Varyings { COMMON_2D_OUTPUTS half4 color:COLOR; float2 world:TEXCOORD4; };
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl"
+            TEXTURE2D(_SurfaceTex); SAMPLER(sampler_SurfaceTex);
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Color;
+                half4 _Deep;
+                half4 _Shallow;
+                half4 _Rim;
+                float _Mode;
+                float _TopY;
+                float _Height;
+                float _WallCenterX;
+            CBUFFER_END
+            Varyings V(Attributes input)
+            {
+                SetUpSpriteInstanceProperties();
+                input.positionOS=UnityFlipSprite(input.positionOS,unity_SpriteProps.xy);
+                Varyings o=CommonUnlitVertex(input);
+                o.color=input.color*_Color*unity_SpriteColor;
+                o.world=TransformObjectToWorld(input.positionOS).xy;
+                return o;
+            }
+            half4 F(Varyings input):SV_Target
+            {
+                half alpha=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,input.uv).a*input.color.a;
+                // Concealment uses the original stone texture, not a black
+                // placeholder. Alpha stays under the existing fade script.
+                if(_Mode>.5)
+                {
+                    float2 tile=frac(input.world);
+                    half3 stone=SAMPLE_TEXTURE2D(_SurfaceTex,sampler_SurfaceTex,tile*.493+float2(.5035,.5035)).rgb;
+                    if(_Mode>1.5)
+                    {
+                        float depth=max(0,_TopY-input.world.y);
+                        float line=_WallCenterX+.12*sin(depth*3.2)+.095*sin(depth*8.1);
+                        float branch=_WallCenterX+.42*abs(frac(depth*.43)-.5)*2+.07*sin(depth*11);
+                        float d=min(abs(input.world.x-line),abs(input.world.x-branch));
+                        half fissure=(1-smoothstep(.025,.075,d));
+                        half bevel=smoothstep(.045,.095,d)*(1-smoothstep(.095,.13,d));
+                        half3 fragile=lerp(stone*1.15,half3(.017,.025,.038),fissure*.93);
+                        fragile+=half3(.26,.30,.39)*bevel*.65;
+                        return half4(fragile*input.color.rgb,alpha);
+                    }
+                    return half4(stone*.66*input.color.rgb,alpha);
+                }
+                float depth=max(0,_TopY-input.world.y);
+                half4 color=lerp(_Shallow,_Deep,saturate(depth/max(.1,_Height)));
+                // Stable, pixel-aligned broken ripple bands: no flash and no
+                // surface position changes. Each band is cosmetic only.
+                float px=floor(input.world.x*12.0)/12.0;
+                float phase=sin(px*1.75+_Time.y*.45)*.045;
+                float thin=1-smoothstep(.035,.095,abs(depth-.045-phase));
+                float broken=step(.32,frac(px*.51+sin(px*.31)*.2));
+                half band=(1-smoothstep(.015,.055,abs(frac((depth+phase)*.85)-.12)))*broken*.12;
+                color.rgb=lerp(color.rgb,_Rim.rgb,saturate(thin*.82+band));
+                color.a=lerp(color.a,_Rim.a,thin*.76);
+                return half4(color.rgb*input.color.rgb,color.a*alpha);
+            }
+            ENDHLSL
+        }
+    }
+}

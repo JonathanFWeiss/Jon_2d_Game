@@ -1,0 +1,132 @@
+    [MenuItem("Tools/Room Design/Author Harvestworks Stamping Gallery")]
+    private static void AuthorHarvestStampingGallery()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        const string gallery="HarvestStampingGallery",outlet="HarvestServiceOutlet",office="HarvestInspectionOffice",tunnel="SyrupworksServiceTunnel";
+        string PathFor(string name)=>"Assets/Scenes/"+name+".unity";
+        Sprite vista=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/FreightDepotBackdrop.png"),inspectorArt=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/PressureRegulator.png"),winch=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/FreightControlWinch.png");
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab"),rest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab"),coin=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab"),thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab"),flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab"),slime=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Syrup Slime.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        Sprite beacon=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/FieldCheckpointBeacon.png");
+        if(vista==null||inspectorArt==null||winch==null||portal==null||rest==null||coin==null||warrior==null||thrower==null||flyer==null||slime==null||font==null||outline==null||beacon==null){Debug.LogError("Stamping Gallery assets missing.");return;}
+        foreach(string n in new[]{gallery,outlet})
+        {
+            string path=PathFor(n);bool safe=n==outlet;string name=safe?"Harvestworks - Service Outlet":"Harvestworks - Stamping Gallery";
+            if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/Castle8.unity",path))return;
+            var scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);var roots=scene.GetRootGameObjects();if(roots.Any(g=>g.name==name))continue;
+            var old=roots.SingleOrDefault(g=>g.name=="Sky Archive");var ground=roots.SingleOrDefault(g=>g.name=="Ground")?.GetComponentInChildren<Tilemap>();var bounds=roots.SingleOrDefault(g=>g.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+            TileBase floor=ground?.GetTile(new Vector3Int(-64,0,0)),wall=ground?.GetTile(new Vector3Int(-87,3,0));Sprite tile=ground?.GetSprite(new Vector3Int(-64,0,0));
+            if(old==null||ground==null||bounds==null||floor==null||wall==null||tile==null){Debug.LogError("Stamping Gallery room template invalid.");return;}
+            Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author "+name);Undo.DestroyObjectImmediate(old);var root=NewObject(name,null,Vector3.zero);
+            RebuildFlatChapterTerrain(ground,bounds,floor,wall,safe?-54:24);
+            if(safe)
+            {
+                CreateHarvestBackdrop(root.transform,vista,new Vector3(-70,5,0),35,18,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),gallery,outlet+"to"+gallery,gallery+"to"+outlet,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-57.4f,3.55f,0),new Vector3(-61,2.8f,0),tunnel,outlet+"to"+tunnel,tunnel+"to"+outlet,false);
+                SetRegionDoorRequirement(root,tunnel,HarvestMachineControl.ShortcutItem);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-75,2.35f,0),"Service refuge rest",true,beacon,font,outline);
+                CreateLabel(root.transform,"Service outlet title",new Vector3(-76,7.9f,0),"<color=#E8D99E><b>SERVICE OUTLET</b></color>\n<size=76%>A quiet return passage to the Syrupworks.</size>",font,outline,4.5f,13);
+                var control=CreateHarvestControl(root.transform,winch,font,outline,new Vector3(-65.5f,2.35f,0),"Service outlet switch","SERVICE OUTLET WINCH",HarvestMachineControl.ShortcutItem,HarvestMachineControl.CutoffItem);
+                control.readyText="E / north: authorize Syrupworks return.";control.doneText="Syrupworks shortcut open.";
+                var cache=InstantiatePrefab(coin,root.transform,new Vector3(-70.5f,2.74f,0));cache.name="Service outlet cache";ConfigureWindspanCache(cache,"harvestworks-outlet-cache",12);
+                foreach(var p in new[]{new Vector3(-75,4.5f,0),new Vector3(-65.5f,4.6f,0)})CreateWarmLight(root.transform,p,"Service outlet lamp");
+            }
+            else
+            {
+                // A full switchback: the lower east-bound feed line reverses around
+                // the east gallery and climbs the high west-bound control decks.
+                for(int x=-87;x<=24;x++)ground.SetTile(new Vector3Int(x,12,0),null);
+                RailLedge(ground,floor,-87,24,49);for(int y=13;y<=49;y++){ground.SetTile(new Vector3Int(-87,y,0),wall);ground.SetTile(new Vector3Int(24,y,0),wall);}
+                RailLedge(ground,floor,-77,-71,2);RailLedge(ground,floor,-69,-62,4);RailLedge(ground,floor,-60,-42,6);
+                RailLedge(ground,floor,-39,-33,8);RailLedge(ground,floor,-30,-24,10);RailLedge(ground,floor,-21,-15,12);
+                RailLedge(ground,floor,-12,-6,14);RailLedge(ground,floor,-3,3,16);RailLedge(ground,floor,6,12,18);RailLedge(ground,floor,15,22,20);
+                RailLedge(ground,floor,4,10,22);RailLedge(ground,floor,-3,3,24);RailLedge(ground,floor,-12,-6,26);RailLedge(ground,floor,-21,-15,28);
+                RailLedge(ground,floor,-30,-24,30);RailLedge(ground,floor,-49,-33,32);RailLedge(ground,floor,-58,-51,34);RailLedge(ground,floor,-67,-60,36);
+                RailLedge(ground,floor,-86,-69,38);
+                // A recoverable lower passage and optional grounded cargo branch.
+                for(int x=-40;x<=-30;x++)ground.SetTile(new Vector3Int(x,0,0),null);
+                RailLedge(ground,floor,-40,-30,-3);for(int y=-3;y<=0;y++){ground.SetTile(new Vector3Int(-41,y,0),wall);ground.SetTile(new Vector3Int(-29,y,0),wall);}
+                RailLedge(ground,floor,-40,-37,-1);RailLedge(ground,floor,-33,-30,-1);
+                RailLedge(ground,floor,-58,-52,2);RailLedge(ground,floor,-49,-43,2);RailLedge(ground,floor,-27,-22,2);RailLedge(ground,floor,-19,-14,4);
+                RailLedge(ground,floor,-10,1,2);RailLedge(ground,floor,8,14,6);RailLedge(ground,floor,17,22,2);
+                RefreshSyrupCollision(ground);Undo.RecordObject(bounds,"Fit Stamping Gallery confiner");bounds.pathCount=1;bounds.SetPath(0,new[]{(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-5,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(25,-5,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(25,50,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,50,0))});
+                CreateHarvestBackdrop(root.transform,vista,new Vector3(-58.5f,22.5f,0),57,55,false);CreateHarvestBackdrop(root.transform,vista,new Vector3(-2.5f,22.5f,0),57,55,true);
+                foreach(var sr in root.GetComponentsInChildren<SpriteRenderer>(true).Where(r=>r.name=="Harvestworks industrial panorama prototype"))sr.color=new Color(.79f,.67f,.54f);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),office,gallery+"to"+office,office+"to"+gallery,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,41.55f,0),new Vector3(-81.2f,40.8f,0),outlet,gallery+"to"+outlet,outlet+"to"+gallery,false);
+                SetRegionDoorRequirement(root,outlet,HarvestMachineControl.CutoffItem);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-78,2.35f,0),"Stamping entry rest",true,beacon,font,outline);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-36.5f,10.35f,0),"Feed line recovery",false,beacon,font,outline);
+                AddHarvestBeacon(root.transform,rest,new Vector3(19f,22.35f,0),"East turn rest",true,beacon,font,outline);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-27f,32.35f,0),"Return line recovery",false,beacon,font,outline);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-76.1f,40.35f,0),"Cutoff landing rest",true,beacon,font,outline);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-24.5f,4.35f,0),"Lower service recovery",false,beacon,font,outline);
+                CreateHarvestBelt(root.transform,tile,-59.6f,-41.4f,7,3.0f,"Gallery east feed belt");
+                CreateHarvestBelt(root.transform,tile,-48.6f,-32.4f,33,-2.8f,"Gallery west return belt");
+                CreateHarvestPress(root.transform,tile,-49,7,"Feed stamping head",.35f);
+                CreateHarvestPress(root.transform,tile,-36,9,"Feed crossing head",1.55f);
+                CreateHarvestPress(root.transform,tile,-18,29,"Upper crossing head",.95f);
+                CreateHarvestPress(root.transform,tile,-40,33,"Return stamping head",2.0f);
+                CreateLabel(root.transform,"Gallery title",new Vector3(-79,7.65f,0),"<color=#E8D99E><b>STAMPING GALLERY</b></color>\n<size=76%>Climb the feed line; shut down the upper controls.</size>",font,outline,4.4f,15);
+                CreateLabel(root.transform,"East turn sign",new Vector3(17.5f,26.4f,0),"<color=#B2F2D8><b>RETURN LINE - WEST</b></color>\n<size=76%>Follow the high catwalk back to the master cutoff.</size>",font,outline,3.9f,13);
+                CreateLabel(root.transform,"Lower branching sign",new Vector3(-34,2.4f,0),"<color=#D4E7DE>MAINTENANCE CUT</color>",font,outline,3.5f,10);
+                CreateLabel(root.transform,"Upper line sign",new Vector3(-41,37.8f,0),"<color=#F3C77A>MASTER CUTOFF AHEAD</color>",font,outline,3.7f,16);
+                var gate=NewObject("Stamping service physical shutter",root.transform,new Vector3(-79,44.5f,0));gate.layer=ground.gameObject.layer;
+                var box=Undo.AddComponent<BoxCollider2D>(gate);box.size=new Vector2(.95f,11f);
+                for(int y=39;y<50;y++){var beam=NewObject("Amber interlock shutter panel",gate.transform,new Vector3(-79,y+.5f,0));var sr=Undo.AddComponent<SpriteRenderer>(beam);sr.sprite=tile;sr.sortingLayerName="Ground Structure";sr.color=new Color(.9f,.56f,.24f);beam.transform.localScale=new Vector3(.95f/tile.bounds.size.x,1/tile.bounds.size.y,1);}
+                var cutoff=CreateHarvestControl(root.transform,winch,font,outline,new Vector3(-72.5f,40.35f,0),"Stamping master cutoff","MASTER CUTOFF",HarvestMachineControl.CutoffItem,null);
+                cutoff.presses=root.GetComponentsInChildren<TimedStampPress>(true);cutoff.belts=root.GetComponentsInChildren<ConveyorBelt>(true);cutoff.barrier=gate;
+                CreateRailEncounter(root.transform,warrior,"Stamping entry patrol",new Vector3(-74,4.25f,0),new Vector3(-74,4.4f,0),new Vector2(8,5),1,1.6f);
+                CreateRailEncounter(root.transform,thrower,"Feed platform lookout",new Vector3(-65,6.25f,0),new Vector3(-65,6.4f,0),new Vector2(7,5),2,1f);
+                CreateHarvestInspector(root.transform,inspectorArt,"First stamping inspector",new Vector3(-35.5f,10.3f,0),new Vector3(-35.5f,10.4f,0),new Vector2(8,6));
+                CreateRailEncounter(root.transform,warrior,"Lower climbing guard",new Vector3(-18,14.25f,0),new Vector3(-18,14.4f,0),new Vector2(8,5),1,1.7f);
+                CreateRailEncounter(root.transform,flyer,"East tower flight scout",new Vector3(9,22.5f,0),new Vector3(9,18.4f,0),new Vector2(9,7),2,2f);
+                CreateRailEncounter(root.transform,thrower,"Upper return lookout",new Vector3(0,26.25f,0),new Vector3(0,26.4f,0),new Vector2(8,5),2,1f);
+                CreateHarvestInspector(root.transform,inspectorArt,"Return line inspector",new Vector3(-27,32.3f,0),new Vector3(-27,32.4f,0),new Vector2(8,6));
+                CreateRailEncounter(root.transform,flyer,"Master cutoff flight scout",new Vector3(-54,40.5f,0),new Vector3(-54,36.4f,0),new Vector2(9,7),2,2f);
+                CreateRailEncounter(root.transform,warrior,"High cutoff patrol",new Vector3(-63,38.25f,0),new Vector3(-63,38.4f,0),new Vector2(8,5),1,1.6f);
+                CreateRailEncounter(root.transform,slime,"Maintenance trench crawler",new Vector3(-46,4.25f,0),new Vector3(-46,3.4f,0),new Vector2(8,5),1,1.3f);
+                CreateHarvestInspector(root.transform,inspectorArt,"Lower cargo inspector",new Vector3(-16,6.3f,0),new Vector3(-16,6.4f,0),new Vector2(8,6));
+                var low=InstantiatePrefab(coin,root.transform,new Vector3(-35.5f,-.26f,0));low.name="Stamping maintenance cache";ConfigureWindspanCache(low,"harvestworks-stamping-cut-cache",12);
+                var high=InstantiatePrefab(coin,root.transform,new Vector3(-39.5f,34.74f,0));high.name="High return belt cache";ConfigureWindspanCache(high,"harvestworks-stamping-return-cache",24);
+                var turn=InstantiatePrefab(coin,root.transform,new Vector3(20.3f,22.74f,0));turn.name="East turn cache";ConfigureWindspanCache(turn,"harvestworks-stamping-turn-cache",18);
+                var chainCache=InstantiatePrefab(coin,root.transform,new Vector3(11,8.74f,0));chainCache.name="Press tooling cargo cache";ConfigureWindspanCache(chainCache,"harvestworks-stamping-tool-cache",20);chainCache.SetActive(false);
+                var load=NewObject("Suspended tooling cargo",root.transform,new Vector3(4.5f,10.5f,0));load.layer=ground.gameObject.layer;var loadBox=Undo.AddComponent<BoxCollider2D>(load);loadBox.size=new Vector2(5,1);var ls=Undo.AddComponent<SpriteRenderer>(load);ls.sprite=tile;ls.drawMode=SpriteDrawMode.Tiled;ls.size=new Vector2(5,1);ls.sortingLayerName="Ground Structure";ls.color=new Color(.88f,.61f,.39f);
+                var chain=CreateMillhandControl(root.transform,winch,font,outline,"Tooling cargo chain","harvest-stamping-tooling","TOOLING CARGO CHAIN",new Vector3(-1.5f,4.35f,0));var settings=new SerializedObject(chain.GetComponent<MillhandPullSwitch>());settings.FindProperty("movingLoad").objectReferenceValue=load.transform;settings.FindProperty("pulledLocalPosition").vector3Value=new Vector3(4.5f,4.5f,0);var reveals=settings.FindProperty("revealAfterPull");reveals.arraySize=1;reveals.GetArrayElementAtIndex(0).objectReferenceValue=chainCache;settings.ApplyModifiedProperties();
+                foreach(var pos in new[]{new Vector3(-78,4.3f,0),new Vector3(-36.5f,12.3f,0),new Vector3(19,24.3f,0),new Vector3(-27,34.3f,0),new Vector3(-73,42.3f,0),new Vector3(-24.5f,6.3f,0)})CreateWarmLight(root.transform,pos,"Stamping gallery lamp");
+            }
+            Undo.CollapseUndoOperations(group);EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene))return;
+        }
+        // Reciprocal exits in two already authored rooms; no existing terrain or
+        // established route is removed.
+        var refuge=EditorSceneManager.OpenScene(PathFor(office),OpenSceneMode.Single);
+        if(!refuge.GetRootGameObjects().Any(r=>r.name=="Stamping Gallery passage"))
+        {
+            var root=NewObject("Stamping Gallery passage",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(-63.6f,3.55f,0),new Vector3(-67.5f,2.8f,0),gallery,office+"to"+gallery,gallery+"to"+office,false);
+            CreateLabel(root.transform,"Stamping passage sign",new Vector3(-64.5f,7.3f,0),"<color=#E8D99E>STAMPING GALLERY</color>",font,outline,3.3f,10);
+            EditorSceneManager.MarkSceneDirty(refuge);if(!EditorSceneManager.SaveScene(refuge))return;
+        }
+        var service=EditorSceneManager.OpenScene(PathFor(tunnel),OpenSceneMode.Single);
+        if(!service.GetRootGameObjects().Any(r=>r.name=="Factory service shortcut"))
+        {
+            var root=NewObject("Factory service shortcut",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(-69.2f,3.55f,0),new Vector3(-65.8f,2.8f,0),outlet,tunnel+"to"+outlet,outlet+"to"+tunnel,false);
+            SetRegionDoorRequirement(root,outlet,HarvestMachineControl.ShortcutItem);
+            CreateLabel(root.transform,"Factory service sign",new Vector3(-69.2f,8.6f,0),"<color=#E8D99E>FACTORY SERVICE</color>",font,outline,3.2f,9);
+            EditorSceneManager.MarkSceneDirty(service);if(!EditorSceneManager.SaveScene(service))return;
+        }
+        var build=EditorBuildSettings.scenes.ToList();foreach(string n in new[]{gallery,outlet}){string path=PathFor(n);int idx=build.FindIndex(s=>s.path==path);if(idx<0)build.Add(new EditorBuildSettingsScene(path,true));else build[idx].enabled=true;}
+        EditorBuildSettings.scenes=build.ToArray();EditorSceneManager.OpenScene(PathFor(gallery),OpenSceneMode.Single);
+        Debug.Log("STAMPING GALLERY AUTHORED: 112 x 55 switchback, eleven local enemies, two belts, four presses, six beacons, optional Millhand cargo, master cutoff and earned Syrupworks shortcut; two new rooms.");
+    }
+    private static HarvestMachineControl CreateHarvestControl(Transform parent,Sprite winch,TMP_FontAsset font,Material outline,Vector3 pos,string name,string heading,string item,string requirement)
+    {
+        var obj=NewObject(name,parent,pos);var art=NewObject("Factory control winch",obj.transform,pos);var sr=Undo.AddComponent<SpriteRenderer>(art);sr.sprite=winch;sr.sortingLayerName="Ground Structure";sr.sortingOrder=1;art.transform.localScale=Vector3.one*(1.9f/winch.bounds.size.y);
+        var control=Undo.AddComponent<HarvestMachineControl>(obj);control.grantedItem=item;control.requiredItem=requirement;control.controlName=heading;control.indicator=sr;
+        control.statusLabel=CreateLabel(parent,name+" sign",pos+Vector3.up*3.4f,"<color=#F3C77A><b>"+heading+"</b></color>",font,outline,3.8f,12).GetComponent<TextMeshPro>();
+        return control;
+    }
+

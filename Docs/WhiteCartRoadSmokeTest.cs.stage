@@ -1,0 +1,139 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+
+public static class WhiteCartRoadSmokeTest
+{
+    const string Road="GarrisonWhiteCartRoad",Acre="GarrisonQuietAcre",Depot="Castle9",Open="WhiteCartRoadOpen",Return="WhiteCartRoadReturn";
+    static Keyboard kb;static Gamepad pad;static IEnumerator<double> run;static double next,deadline;static string test;
+    static T[] All<T>()where T:Component=>SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(x=>x.GetComponentsInChildren<T>(true)).ToArray();
+    static JonCharacterController Hero()=>UnityEngine.Object.FindAnyObjectByType<JonCharacterController>();
+    static bool MapHasRoad()=>WorldRegionCatalog.GetRegionGraph(SceneMapDataLoader.Load(),"Donut Garrison").GetReachableSceneNames().Contains(Road);
+    [MenuItem("Tools/Adventure QA/Smoke Test White Cart Road Entry and Lower Route")]
+    static void Lower()=>Begin(Acre,"ENTRY LOWER RETURN",LowerTrail());
+    [MenuItem("Tools/Adventure QA/Smoke Test White Cart Paired Decks and Gallery")]
+    static void Paired()=>Begin(Road,"PAIRED GALLERY",PairedTrail());
+    [MenuItem("Tools/Adventure QA/Smoke Test White Cart Local Sword Combat")]
+    static void Combat()=>Begin(Road,"LOCAL COMBAT",CombatTrail());
+    [MenuItem("Tools/Adventure QA/Smoke Test White Cart West Trench Safe Rest")]
+    static void WestRest()=>Begin(Road,"WEST TRENCH REST",TrenchRestSafety(true));
+    [MenuItem("Tools/Adventure QA/Smoke Test White Cart East Trench Safe Rest")]
+    static void EastRest()=>Begin(Road,"EAST TRENCH REST",TrenchRestSafety(false));
+    static void Begin(string scene,string mode,IEnumerable<double> routine){if(run!=null||!EditorApplication.isPlaying||PlayerSaveSystem.HasActiveSlot||SceneManager.GetActiveScene().name!=scene){Debug.LogWarning("Start isolated "+scene+" with no active slot.");return;}test=mode;run=routine.GetEnumerator();next=EditorApplication.timeSinceStartup+.5;deadline=next+480;EditorApplication.update+=Tick;EditorApplication.playModeStateChanged+=OnPlay;}
+    static void Tick(){if(EditorApplication.timeSinceStartup<next)return;try{if(PlayerSaveSystem.HasActiveSlot||EditorApplication.timeSinceStartup>deadline)throw new InvalidOperationException("Lost isolation or timeout");if(run.MoveNext()){next=EditorApplication.timeSinceStartup+run.Current;return;}Debug.Log("WHITE CART "+test+" SMOKE TEST PASSED");}catch(Exception e){Debug.LogError("WHITE CART "+test+" SMOKE TEST FAILED: "+e+" hero="+Hero()?.transform.position);}Stop();EditorApplication.ExitPlaymode();}
+    static void Devices(){kb=InputSystem.AddDevice<Keyboard>("White Cart QA keyboard");pad=InputSystem.AddDevice<Gamepad>("White Cart QA controller");}
+    static int contactDeaths;
+    static void CountDeath(){contactDeaths++;}
+    static IEnumerable<double> TrenchRestSafety(bool west)
+    {
+        // Direct fixture at the proposed safe bank, with every encounter enabled.
+        // All following movement, damage, checkpoint trigger and respawn are real.
+        Devices();float bank=west?-71.6f:-10.6f,inside=west?-65f:-3f;
+        string enemyName=west?"West cart trench crawlers":"East cart trench crawlers";
+        string restName=west?"First trench recovery":"Second trench recovery";
+        yield return .7;Place(bank,2.74f);yield return .8;
+        var cp=All<Checkpoint>().Single(c=>c.name==restName);var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        Check(cp.RestoresHealth&&cp.FixedRespawnAnchor!=null&&gm.TryGetCurrentRespawnPosition(out var anchor)&&Vector2.Distance(anchor,new Vector2(bank,2.74f))<.1f,"Actual protected bank checkpoint records its physical fixed anchor.");
+        Check(Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP&&!All<EnemyBase>().Single(e=>e.name==enemyName).gameObject.activeInHierarchy,"Actual bank starts grounded and full health outside the dormant patrol.");
+        int damage=0,previous=PlayerData.HP;contactDeaths=0;PlayerData.PlayerDied+=CountDeath;
+        try
+        {
+            double end=EditorApplication.timeSinceStartup+40;
+            while(contactDeaths==0)
+            {
+                if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual hostile contact did not cause death from the bank.");
+                var hero=Hero();var enemy=All<EnemyBase>().Single(e=>e.name==enemyName);float x=enemy.gameObject.activeInHierarchy?enemy.transform.position.x:inside;
+                if(hero.isGettingHit||Mathf.Abs(hero.transform.position.x-x)<.2f)Keys();else Keys(hero.transform.position.x<x?Key.D:Key.A);
+                yield return .035;int hp=PlayerData.HP;if(hp<previous)damage+=previous-hp;previous=hp;
+            }
+            Keys();Check(damage>=3,"Actual contact depletes all three hearts without direct damage or kill injection.");
+            int handle=SceneManager.GetActiveScene().handle;end=EditorApplication.timeSinceStartup+15;
+            while(SceneManager.GetActiveScene().handle==handle||Hero()==null||Hero().isDead||PlayerData.HP<=0){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual death did not reload room.");yield return .035;}
+            yield return 2;Check(SceneManager.GetActiveScene().name==Road&&contactDeaths==1&&Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP&&Vector2.Distance(Hero().transform.position,new Vector2(bank,2.74f))<.8f,"Natural room retry returns to safe bank, without repeated injury.");
+            Check(!All<EnemyBase>().Single(e=>e.name==enemyName).gameObject.activeInHierarchy,"Trench enemy remains dormant after real reload with encounter enabled.");
+        }
+        finally{Keys();PlayerData.PlayerDied-=CountDeath;}
+    }
+    static IEnumerable<double> LowerTrail()
+    {
+        Devices();Isolate();yield return .5;
+        var story=All<CleanPlateScene>().Single();var hiddenDoor=All<RoomTransition>().Single(t=>t.sceneToLoad==Road);
+        Check(MarginLensReveal.IsHiddenScene(Road)&&MarginLensReveal.IsHiddenRoute(Open)&&!story.RingExposed&&!MapHasRoad()&&hiddenDoor.GetComponent<RoomDoorVisual>().RenderedHidden,"Unseen road, actual regional map, doorway art and ring are hidden on a first visit.");
+        hiddenDoor.ChangeSceneNow();Check(SceneManager.GetActiveScene().name==Acre,"Hidden locked route cannot bypass original story even through direct transition.");
+        Place(-65.1f,2.74f);yield return .4;foreach(var w in Interact(false))yield return w;Check(!PlayerData.HasInventoryItem(Open),"Ordinary interaction cannot reveal road without story.");
+        // Independent fixture restores only the already tested original Pip,
+        // Millhand and Collector completion, never the new route token.
+        PlayerData.MarkDiscoverableVisibilityTriggered(CleanPlateScene.PipComplete);PlayerData.TryGrantUniqueInventoryItem(MillhandPullSwitch.AbilityItemName);
+        PlayerData.MarkDiscoverableVisibilityTriggered(CleanPlateScene.CompleteFlag);StoryJournal.Record("clean-plate-under-road");yield return 3;
+        Check(story.RingExposed&&MarginLensReveal.IsHiddenScene(Road),"Collector completion exposes ring but does not award or reveal door.");
+        foreach(var w in Interact(true))yield return w;
+        Check(PlayerData.HasInventoryItem(Open)&&!MarginLensReveal.IsHiddenScene(Road)&&MapHasRoad()&&!hiddenDoor.GetComponent<RoomDoorVisual>().RenderedHidden&&SceneManager.GetActiveScene().name==Acre,"Actual ring reveals the regional map and distinct doorway without automatically transporting player.");
+        foreach(var w in Move(-61.3f,2.74f,false))yield return w;foreach(var w in Interact(false))yield return w;yield return 2.4;
+        Check(SceneManager.GetActiveScene().name==Road&&Hero().isGrounded&&Hero().transform.position.x<-77,"Actual safe arrival from hidden road.");
+        Check(All<EncounterActivationZone>().Length==11&&All<EnemyBase>().All(e=>!e.gameObject.activeInHierarchy),"Eleven real dormant encounter bands, safe arrival.");
+        Isolate();
+        foreach(var t in new[]{(-71.3f,2.74f,false),(-69.3f,1.74f,false),(-65.1f,-.26f,false),(-62.3f,1.74f,true),(-59.8f,2.74f,true),(-9.6f,2.74f,false),(-7.1f,1.74f,false),(-2f,-.26f,false),(1.2f,1.74f,true),(4.3f,2.74f,true),(37.8f,2.74f,false)})foreach(var w in Move(t.Item1,t.Item2,t.Item3))yield return w;
+        Check(PlayerData.HasCollectedCoinPickup("white-cart-west")&&PlayerData.HasCollectedCoinPickup("white-cart-east"),"Actual contiguous low route earns both trench reserves.");
+        foreach(var w in Interact(false))yield return w;Check(!PlayerData.HasInventoryItem(Return),"Cannot release Depot return without actual prior freight permit.");
+        PlayerData.TryGrantUniqueInventoryItem(FreightPermitTerminal.PermitItemName);foreach(var w in Interact(true))yield return w;
+        Check(PlayerData.HasInventoryItem(Return),"Actual separate hatch control authorizes reciprocal return.");
+        foreach(var w in Move(44f,2.74f,false))yield return w;foreach(var w in Interact(false))yield return w;yield return 2.4;
+        Check(SceneManager.GetActiveScene().name==Depot&&Hero().isGrounded,"Actual unchanged Depot lower-floor landing.");
+        Isolate();foreach(var w in Move(3.4f,2.74f,false))yield return w;foreach(var w in Interact(false))yield return w;yield return 2.4;
+        Check(SceneManager.GetActiveScene().name==Road&&Hero().isGrounded,"Actual reciprocal Depot doorway works.");
+        var save=JsonUtility.FromJson<PlayerSaveData>(JsonUtility.ToJson(PlayerData.CreateSaveData()));PlayerData.ApplySaveData(save);
+        Check(PlayerData.HasInventoryItem(Open)&&PlayerData.HasInventoryItem(Return)&&PlayerData.HasCollectedCoinPickup("white-cart-west")&&PlayerData.HasCollectedCoinPickup("white-cart-east"),"Separate opened ring, hatch and reserves persist.");
+        Isolate();Place(-79.2f,2.74f);yield return .5;foreach(var w in Move(-83.8f,2.74f,false))yield return w;foreach(var w in Interact(false))yield return w;yield return 2.4;
+        Check(SceneManager.GetActiveScene().name==Acre&&Hero().isGrounded,"Actual independent retreat reaches Acre.");
+    }
+    static void VerifyPair(CounterweightDeckDrive d){Physics2D.SyncTransforms();Check(d.Ready&&d.westDeck.pairedDrive==d&&d.eastDeck.pairedDrive==d&&d.westDeck.GetComponent<BoxCollider2D>().enabled&&d.eastDeck.GetComponent<BoxCollider2D>().enabled,"Opposed real solid decks are owned by same drive.");Check(Mathf.Abs(d.westDeck.CurrentPosition.y+d.eastDeck.CurrentPosition.y-d.westLow.y-d.eastHigh.y)<.12f,"Actual rigidbody deck heights conserve their sum.");}
+    static IEnumerable<double> PairedTrail()
+    {
+        Devices();Isolate();yield return .6;var d=All<CounterweightDeckDrive>().Single();VerifyPair(d);
+        foreach(var w in Until(()=>d.Fraction>.2f&&d.Fraction<.8f,18,"Drive reaches intermediate physical phase."))yield return w;VerifyPair(d);
+        Keys(Key.P);yield return .3;Keys();yield return .15;float phase=d.Fraction;var a=d.westDeck.CurrentPosition;var b=d.eastDeck.CurrentPosition;yield return 1.2;
+        Check(Time.timeScale==0&&Mathf.Abs(d.Fraction-phase)<.001f&&Vector2.Distance(d.westDeck.CurrentPosition,a)<.02f&&Vector2.Distance(d.eastDeck.CurrentPosition,b)<.02f,"Actual pause freezes both physical counterweights.");
+        Keys(Key.P);yield return .3;Keys();yield return .15;
+        Place(-53.3f,2.74f);yield return .4;
+        foreach(var w in Until(()=>d.Fraction<.03f,22,"West deck visits real low endpoint."))yield return w;
+        foreach(var w in Board(d.westDeck))yield return w;
+        float start=Hero().transform.position.y;
+        foreach(var w in Ride(d,d.westDeck,19.1f,true))yield return w;
+        Check(Hero().transform.position.y>start+11&&Hero().transform.position.y>=21.3f,"Actual west deck lifts passenger by substantial height.");
+        foreach(var t in new[]{(-45.6f,21.74f,true),(-44.5f,21.74f,false),(-39.8f,23.74f,true),(-38.6f,23.74f,false),(-34.3f,25.74f,true),(-32.6f,25.74f,false),(-28.5f,27.74f,true),(-25.7f,27.74f,false)})foreach(var w in Move(t.Item1,t.Item2,t.Item3))yield return w;
+        Check(PlayerData.HasCollectedCoinPickup("white-cart-upper"),"Upper galleries earn separate reserve by actual ledge traversal.");
+        var ferry=All<MovingPlatform2D>().Single(m=>m.name=="White Cart upper inspection ferry");foreach(var w in Until(()=>ferry.CurrentPosition.x<-22.5f,24,"Actual inspection ferry reaches western dock"))yield return w;
+        foreach(var w in Board(ferry))yield return w;foreach(var w in Until(()=>ferry.CurrentPosition.x>-2.5f,24,"Actual passenger ferry crosses the high gap"))yield return w;
+        Check(Mathf.Abs(Hero().transform.position.x-ferry.CurrentPosition.x)<1.6f,"Actual upper ferry carries player horizontally.");
+        foreach(var t in new[]{(2.4f,25.74f,true),(4.3f,25.74f,false),(10.3f,23.74f,true),(12.5f,23.74f,false),(15.5f,21.74f,true)})foreach(var w in Move(t.Item1,t.Item2,t.Item3))yield return w;
+        foreach(var w in Until(()=>d.Fraction<.03f,22,"East paired deck visits upper endpoint."))yield return w;
+        foreach(var w in Board(d.eastDeck))yield return w;start=Hero().transform.position.y;
+        foreach(var w in Ride(d,d.eastDeck,2.9f,false))yield return w;
+        Check(start-Hero().transform.position.y>11,"Actual east deck lowers passenger while west rises.");
+        foreach(var w in Move(21.2f,4.74f,true))yield return w;
+        VerifyPair(d);Check(!PlayerData.HasInventoryItem(Return),"Riding both decks never grants an unrelated return.");
+    }
+    static IEnumerable<double> Ride(CounterweightDeckDrive d,MovingPlatform2D deck,float target,bool rising)
+    {
+        double end=EditorApplication.timeSinceStartup+28;
+        while(rising?deck.CurrentPosition.y<target:deck.CurrentPosition.y>target){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Counterweight ride timeout");VerifyPair(d);var p=Hero().transform.position;var pos=deck.CurrentPosition;Check(Mathf.Abs(p.x-pos.x)<1.3f&&Mathf.Abs(p.y-pos.y-2.24f)<.95f,"Continuous actual counterweight passenger alignment");yield return .25;}
+    }
+    static IEnumerable<double> CombatTrail(){Devices();var guard=All<EnemyBase>().Single(e=>e.name=="West road sentry");foreach(var z in All<EncounterActivationZone>())if(!z.name.Contains("West road sentry"))z.gameObject.SetActive(false);foreach(var e in All<EnemyBase>())if(e!=guard)e.gameObject.SetActive(false);BestiaryProgress.Reset();yield return .7;Check(!guard.gameObject.activeInHierarchy,"Sentry dormant far from player.");Place(-61.1f,2.74f);yield return .45;Check(guard.gameObject.activeInHierarchy,"Actual local approach activates road sentry.");Place(guard.transform.position.x-3.5f,guard.transform.position.y);Keys(Key.D);yield return .08;Keys();var a=InputSystem.actions.FindAction("Attack");a.Disable();a.Enable();InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));InputSystem.Update();yield return .25;InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .75;Check((guard==null||guard.hp<=0)&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)==1,"Actual sword defeat counts exact species.");}
+    static IEnumerable<double> Move(float x,float y,bool jump){double end=EditorApplication.timeSinceStartup+17;var start=Hero().transform.position;bool started=false;while(Mathf.Abs(Hero().transform.position.x-x)>.25f||(jump&&!started)){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual move timeout "+x+","+y);if(Mathf.Abs(Hero().transform.position.x-x)<.25f){Keys(Key.Space);started=true;yield return .15;break;}var dir=Hero().transform.position.x<x?Key.D:Key.A;Keys(jump?new[]{dir,Key.Space}:new[]{dir});started=true;yield return .035;}Keys();yield return Mathf.Abs(y-start.y)>8?2.7:1.1;var p=Hero().transform.position;Check(Mathf.Abs(p.x-x)<1&&Mathf.Abs(p.y-y)<.9f&&Hero().isGrounded,"Actual landing "+p+" expected "+x+","+y);}
+    static IEnumerable<double> Board(MovingPlatform2D deck){double end=EditorApplication.timeSinceStartup+8;while(Mathf.Abs(Hero().transform.position.x-deck.CurrentPosition.x)>.25f){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Board timeout "+deck.name);Keys(Hero().transform.position.x<deck.CurrentPosition.x?Key.D:Key.A,Key.Space);yield return .035;}Keys();yield return 1;Check(Mathf.Abs(Hero().transform.position.x-deck.CurrentPosition.x)<1.5f&&Mathf.Abs(Hero().transform.position.y-deck.CurrentPosition.y-2.24f)<.95f,"Actual boarded "+deck.name);}
+    static IEnumerable<double> Interact(bool controller){if(controller){InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.North));yield return .25;InputSystem.QueueStateEvent(pad,new GamepadState());yield return .22;}else{Keys(Key.E);yield return .25;Keys();yield return .22;}}
+    static IEnumerable<double> Until(Func<bool> c,double timeout,string label){double end=EditorApplication.timeSinceStartup+timeout;while(!c()){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException(label+" timeout");yield return .035;}Check(true,label);}
+    static void Isolate(){foreach(var z in All<EncounterActivationZone>())z.gameObject.SetActive(false);foreach(var e in All<EnemyBase>())e.gameObject.SetActive(false);}
+    static void Place(float x,float y){var h=Hero();var r=h.GetComponent<Rigidbody2D>();h.transform.position=new Vector3(x,y,0);r.position=h.transform.position;r.linearVelocity=Vector2.zero;Physics2D.SyncTransforms();}
+    static void Keys(params Key[] keys)=>InputSystem.QueueStateEvent(kb,new KeyboardState(keys));
+    static void Check(bool c,string msg){if(!c)throw new InvalidOperationException(msg);Debug.Log("White Cart QA: "+msg);}
+    static void OnPlay(PlayModeStateChange s){if(s==PlayModeStateChange.ExitingPlayMode)Stop();}
+    static void Stop(){EditorApplication.update-=Tick;EditorApplication.playModeStateChanged-=OnPlay;if(kb!=null&&kb.added)InputSystem.RemoveDevice(kb);if(pad!=null&&pad.added)InputSystem.RemoveDevice(pad);kb=null;pad=null;run=null;}
+}
+#endif

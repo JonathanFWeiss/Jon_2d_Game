@@ -1,0 +1,19 @@
+# Export Gate — Bank II: Reflection Gallery
+
+The second large adventure room is a 120 x 43 optical freight hall. An original indigo-and-bronze mirror panorama distinguishes it visually from Catch Works. The gate from Catch Works' tested upper balcony requires the first secured-bank item. It has six real interactive image stations, seven separate enemy encounters, an upper observatory shelf branch, recuperable lower return, four recovery landmarks, three caches, and an optical shutter hazard prototype. The final true image is spatially identified by the Margin Lens, not a random chance or a damage target.
+
+## Mechanics and acceptance tests
+
+- The real panel is number 5. All others are persistent checked decoys, and none should grant passage. Actual interaction requires earned Bank I and Margin Lens. Only the real panel can grant ExportRealReflectionExit, physically opening a full-height optical gate; reading any other panel remains optional.
+- The player must traverse the raised and lower catcher decks and move the original sling toward the warning-marked portal. Bank II alternates the raised centre station with lower left/right stations, demanding continuous jumps and landings rather than repeating Bank I's flat control run. Actual physical catches increment the local count to thirteen; together with Bank I this yields 27/40 safe. A failure is still recycled with one-heart cost and checkpoint retry; completion persists and cannot double-count.
+- The source dialogue references a swivel gun. The current controllable hazard is a clearly warned timed optical shutter prototype and does not claim the actual gun or optional Pip Through Shot branch is implemented; add the authored optional assistance when the corresponding Pip story arc is earned.
+- Smoke test starts from Catch Works directly, no real save slot. It checks the locked Bank I gate, real reciprocal passage after a prior-progress fixture, actual sword and actual shutter damage before isolating enemies/hazards for geometry, actual movement blocked by locked barrier, six inspection inputs and correct exclusive unlock, continuous ascents/descents plus thirteen catch inputs, balcony cache and JSON/reciprocal persistence. Test outcomes recorded only after observed.
+
+## Observed QA
+
+The full live Reflection Bank smoke test **passed**. Actual E refused the Bank II gate before a Bank I prior-progress fixture; both directions worked after the earned item. Real sword defeated the approach patrol, and the live optical shutter inflicted exactly one heart. Enemies/shutter were then explicitly isolated for geometry. Actual movement failed to cross the unrevealed full-height barrier, the first inspection was refused without Lens, five decoys granted no exit, and the fifth real image physically opened the passage. All six were individually read. Real movement/jumps between raised centre and lower outer stations produced 13 genuine catches, zero misses, 27/40 total safe; the exit shelves and balcony cache were collected. Both return directions and JSON kept all six readings, the open barrier and 27 safe. The original indigo panorama and compact 27/40 HUD were visually checked. Lower/observatory completion and optional Pip help await further work.
+
+Topology: 41 reachable rooms, 90 directed links and zero entry/destination errors. Final bake: 382 screen-scale cells, 591 ledge runs, 167 landmarks. Audit: 41 rooms, 19 preliminary adventure baselines, zero review candidates; Reflection Gallery has 30 exposed ledge runs. Both exit recovery beacons were moved to the preceding shelf; the live test verified actual healing, fixed respawn anchor, death/retry and reciprocal door. Seven-region keyboard/controller map and journal passed.
+
+Validated standalone QA build: Builds\BreakfastWar-Opening-20261224-052438\BreakfastWar.exe (237.7 MiB).
+

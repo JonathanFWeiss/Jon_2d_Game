@@ -1016,6 +1016,7 @@ public class BossBase : EnemyBase
 
         return (nextStepIndex + UnityEngine.Random.Range(1, stepCount)) % stepCount;
     }
+    
 
     private int GetPhaseIndexForHealth()
     {

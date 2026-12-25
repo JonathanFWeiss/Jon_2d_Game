@@ -1,0 +1,1833 @@
+fileFormatVersion: 2
+guid: 99bae3d17f88de24c8d2d8a82f9c0fcc
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1360817161266016029
+    second: YeastCultureSpringBud_0
+  - first:
+      213: 7976035114599440460
+    second: YeastCultureSpringBud_1
+  - first:
+      213: 4012722149552625113
+    second: YeastCultureSpringBud_2
+  - first:
+      213: 9015828937234144657
+    second: YeastCultureSpringBud_3
+  - first:
+      213: 1213132636081239848
+    second: YeastCultureSpringBud_4
+  - first:
+      213: 6475249898082822063
+    second: YeastCultureSpringBud_5
+  - first:
+      213: 8721948471086668265
+    second: YeastCultureSpringBud_6
+  - first:
+      213: -2892031547254218265
+    second: YeastCultureSpringBud_7
+  - first:
+      213: -2230312438951370641
+    second: YeastCultureSpringBud_8
+  - first:
+      213: 2036827371557371438
+    second: YeastCultureSpringBud_9
+  - first:
+      213: 5858340730938101150
+    second: YeastCultureSpringBud_10
+  - first:
+      213: -1828731151312226908
+    second: YeastCultureSpringBud_11
+  - first:
+      213: 8110457166298034473
+    second: YeastCultureSpringBud_12
+  - first:
+      213: -955975209219401882
+    second: YeastCultureSpringBud_13
+  - first:
+      213: 6095930694891991583
+    second: YeastCultureSpringBud_14
+  - first:
+      213: -3063639525193661677
+    second: YeastCultureSpringBud_15
+  - first:
+      213: -5283560418573232913
+    second: YeastCultureSpringBud_16
+  - first:
+      213: -5409441118365075793
+    second: YeastCultureSpringBud_17
+  - first:
+      213: -4006508694140563333
+    second: YeastCultureSpringBud_18
+  - first:
+      213: -6094503153400315071
+    second: YeastCultureSpringBud_19
+  - first:
+      213: 5212699299853582514
+    second: YeastCultureSpringBud_20
+  - first:
+      213: 978343977138738631
+    second: YeastCultureSpringBud_21
+  - first:
+      213: 3983239868382242062
+    second: YeastCultureSpringBud_22
+  - first:
+      213: -6227244345315551195
+    second: YeastCultureSpringBud_23
+  - first:
+      213: 2382523684525265664
+    second: YeastCultureSpringBud_24
+  - first:
+      213: 4299314926082902843
+    second: YeastCultureSpringBud_25
+  - first:
+      213: -9198582592927980606
+    second: YeastCultureSpringBud_26
+  - first:
+      213: -5294615919897090411
+    second: YeastCultureSpringBud_27
+  - first:
+      213: -7982212398470518219
+    second: YeastCultureSpringBud_28
+  - first:
+      213: -2260147940228303976
+    second: YeastCultureSpringBud_29
+  - first:
+      213: -185534459534471699
+    second: YeastCultureSpringBud_30
+  - first:
+      213: -979261126825385173
+    second: YeastCultureSpringBud_31
+  - first:
+      213: 2759783389203768388
+    second: YeastCultureSpringBud_32
+  - first:
+      213: -3825387230170849896
+    second: YeastCultureSpringBud_33
+  - first:
+      213: -666491142042999863
+    second: YeastCultureSpringBud_34
+  - first:
+      213: -9108159627017826897
+    second: YeastCultureSpringBud_35
+  - first:
+      213: 410334186805841605
+    second: YeastCultureSpringBud_36
+  - first:
+      213: -4746058850434010435
+    second: YeastCultureSpringBud_37
+  - first:
+      213: -4369371538169044611
+    second: YeastCultureSpringBud_38
+  - first:
+      213: -1285216818674492716
+    second: YeastCultureSpringBud_39
+  - first:
+      213: -7700533202954796095
+    second: YeastCultureSpringBud_40
+  - first:
+      213: -1551249760004365528
+    second: YeastCultureSpringBud_41
+  - first:
+      213: 8705144151792461900
+    second: YeastCultureSpringBud_42
+  - first:
+      213: 7900637597952720503
+    second: YeastCultureSpringBud_43
+  - first:
+      213: 1336014749229883157
+    second: YeastCultureSpringBud_44
+  - first:
+      213: -4094829644056589564
+    second: YeastCultureSpringBud_45
+  - first:
+      213: 3617057246282115682
+    second: YeastCultureSpringBud_46
+  - first:
+      213: -5707196741993434115
+    second: YeastCultureSpringBud_47
+  - first:
+      213: -3018111722329064610
+    second: YeastCultureSpringBud_48
+  - first:
+      213: -6431057862031944799
+    second: YeastCultureSpringBud_49
+  - first:
+      213: 67722958556080226
+    second: YeastCultureSpringBud_50
+  - first:
+      213: -8153001674957316138
+    second: YeastCultureSpringBud_51
+  - first:
+      213: -3116410634660777796
+    second: YeastCultureSpringBud_52
+  - first:
+      213: 5833393571726550128
+    second: YeastCultureSpringBud_53
+  - first:
+      213: -2526778224857234437
+    second: YeastCultureSpringBud_54
+  - first:
+      213: 7979807385618359375
+    second: YeastCultureSpringBud_55
+  - first:
+      213: -6343883502882132286
+    second: YeastCultureSpringBud_56
+  - first:
+      213: -8018991425834617242
+    second: YeastCultureSpringBud_57
+  - first:
+      213: -8917144469257432944
+    second: YeastCultureSpringBud_58
+  - first:
+      213: -8938420722647302296
+    second: YeastCultureSpringBud_59
+  - first:
+      213: 2076455643552735485
+    second: YeastCultureSpringBud_60
+  - first:
+      213: -6069697427154493851
+    second: YeastCultureSpringBud_61
+  - first:
+      213: 4517645835582682795
+    second: YeastCultureSpringBud_62
+  - first:
+      213: 6779794643195208648
+    second: YeastCultureSpringBud_63
+  - first:
+      213: -9003207018253498178
+    second: YeastCultureSpringBud_64
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_0
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 1008
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e0db7270086d1de0800000000000000
+      internalID: -1360817161266016029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_1
+      rect:
+        serializedVersion: 2
+        x: 620
+        y: 918
+        width: 276
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c40edb98da190be60800000000000000
+      internalID: 7976035114599440460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_2
+      rect:
+        serializedVersion: 2
+        x: 1262
+        y: 991
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d51d62e88d00b730800000000000000
+      internalID: 4012722149552625113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_3
+      rect:
+        serializedVersion: 2
+        x: 1310
+        y: 963
+        width: 55
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19d578786a8ae1d70800000000000000
+      internalID: 9015828937234144657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 879
+        width: 113
+        height: 115
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8273e0f74b9e5d010800000000000000
+      internalID: 1213132636081239848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_5
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 967
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa76c179975bcd950800000000000000
+      internalID: 6475249898082822063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_6
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 941
+        width: 43
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e9d1607ce59a0970800000000000000
+      internalID: 8721948471086668265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_7
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 957
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e160b261a07dd7d0800000000000000
+      internalID: -2892031547254218265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_8
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 947
+        width: 21
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f602b2a47a65c01e0800000000000000
+      internalID: -2230312438951370641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_9
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 969
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2e387ee3b3444c10800000000000000
+      internalID: 2036827371557371438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_10
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 947
+        width: 53
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9d84c02bd10d4150800000000000000
+      internalID: 5858340730938101150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_11
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 962
+        width: 29
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a5f758f4ba0f96e0800000000000000
+      internalID: -1828731151312226908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_12
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 951
+        width: 19
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 921373b52d12e8070800000000000000
+      internalID: 8110457166298034473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_13
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 943
+        width: 35
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 667d568bc91bbb2f0800000000000000
+      internalID: -955975209219401882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_14
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 942
+        width: 33
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f12ff6c5ba8199450800000000000000
+      internalID: 6095930694891991583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_15
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 963
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3134cfc6514cb75d0800000000000000
+      internalID: -3063639525193661677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_16
+      rect:
+        serializedVersion: 2
+        x: 996
+        y: 967
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe4d0a5fac50da6b0800000000000000
+      internalID: -5283560418573232913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_17
+      rect:
+        serializedVersion: 2
+        x: 1014
+        y: 971
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa6357a96fdcde4b0800000000000000
+      internalID: -5409441118365075793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_18
+      rect:
+        serializedVersion: 2
+        x: 1046
+        y: 934
+        width: 51
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b70dc30f1950668c0800000000000000
+      internalID: -4006508694140563333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_19
+      rect:
+        serializedVersion: 2
+        x: 1092
+        y: 902
+        width: 75
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 143831b0ca9fb6ba0800000000000000
+      internalID: -6094503153400315071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_20
+      rect:
+        serializedVersion: 2
+        x: 1326
+        y: 851
+        width: 95
+        height: 142
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b043b8256a375840800000000000000
+      internalID: 5212699299853582514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_21
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 910
+        width: 55
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c55f79e9a6c39d00800000000000000
+      internalID: 978343977138738631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_22
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 957
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e05e8126e8f474730800000000000000
+      internalID: 3983239868382242062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_23
+      rect:
+        serializedVersion: 2
+        x: 1206
+        y: 909
+        width: 63
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52818e3e2426499a0800000000000000
+      internalID: -6227244345315551195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_24
+      rect:
+        serializedVersion: 2
+        x: 1266
+        y: 919
+        width: 61
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 003551dfaac601120800000000000000
+      internalID: 2382523684525265664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_25
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 909
+        width: 31
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3bc4b2852c3aab30800000000000000
+      internalID: 4299314926082902843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_26
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 927
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c3af6f2ed1185080800000000000000
+      internalID: -9198582592927980606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_27
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 941
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 596e7687fdeb586b0800000000000000
+      internalID: -5294615919897090411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_28
+      rect:
+        serializedVersion: 2
+        x: 1023
+        y: 926
+        width: 24
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53a227b7d1c793190800000000000000
+      internalID: -7982212398470518219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_29
+      rect:
+        serializedVersion: 2
+        x: 1166
+        y: 923
+        width: 37
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8937cd25c6752a0e0800000000000000
+      internalID: -2260147940228303976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_30
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 923
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ded8add5469dc6df0800000000000000
+      internalID: -185534459534471699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_31
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 895
+        width: 43
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2369398137f862f0800000000000000
+      internalID: -979261126825385173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_32
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 919
+        width: 27
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 444a38ade58bc4620800000000000000
+      internalID: 2759783389203768388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_33
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 927
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89dd959f49e79eac0800000000000000
+      internalID: -3825387230170849896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_34
+      rect:
+        serializedVersion: 2
+        x: 1316
+        y: 917
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c3259866d520c6f0800000000000000
+      internalID: -666491142042999863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_35
+      rect:
+        serializedVersion: 2
+        x: 1400
+        y: 881
+        width: 29
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fad4c0a8311599180800000000000000
+      internalID: -9108159627017826897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_36
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 889
+        width: 19
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cec2c3d4ccc1b500800000000000000
+      internalID: 410334186805841605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_37
+      rect:
+        serializedVersion: 2
+        x: 1260
+        y: 893
+        width: 17
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db238c80f9c922eb0800000000000000
+      internalID: -4746058850434010435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_38
+      rect:
+        serializedVersion: 2
+        x: 1300
+        y: 909
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d716bb76cbfdc53c0800000000000000
+      internalID: -4369371538169044611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_39
+      rect:
+        serializedVersion: 2
+        x: 1316
+        y: 911
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4da9c8fdc1ef92ee0800000000000000
+      internalID: -1285216818674492716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_40
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1521
+        height: 907
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c347c0e9d5322590800000000000000
+      internalID: -7700533202954796095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_41
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 897
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 823a709ef8ad87ae0800000000000000
+      internalID: -1551249760004365528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_42
+      rect:
+        serializedVersion: 2
+        x: 1487
+        y: 786
+        width: 34
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c48a826fb72eec870800000000000000
+      internalID: 8705144151792461900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_43
+      rect:
+        serializedVersion: 2
+        x: 1478
+        y: 751
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77e31153904b4ad60800000000000000
+      internalID: 7900637597952720503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_44
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 351
+        width: 29
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51f978ef55a7a8210800000000000000
+      internalID: 1336014749229883157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_45
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 221
+        width: 28
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40b8442522e3c27c0800000000000000
+      internalID: -4094829644056589564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_46
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 190
+        width: 21
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26ae5e8c66e523230800000000000000
+      internalID: 3617057246282115682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_47
+      rect:
+        serializedVersion: 2
+        x: 1496
+        y: 175
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df3f63a1dc6fbc0b0800000000000000
+      internalID: -5707196741993434115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_48
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 61
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5b322211638d16d0800000000000000
+      internalID: -3018111722329064610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_49
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 63
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a35a9b92fa40c6a0800000000000000
+      internalID: -6431057862031944799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_50
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 53
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 268afd70ca990f000800000000000000
+      internalID: 67722958556080226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_51
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 31
+        width: 47
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6df110f4c28bade80800000000000000
+      internalID: -8153001674957316138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_52
+      rect:
+        serializedVersion: 2
+        x: 626
+        y: 50
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb07bca0a0940c4d0800000000000000
+      internalID: -3116410634660777796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_53
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 55
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 074eecdfb8064f050800000000000000
+      internalID: 5833393571726550128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_54
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 61
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf3413987941fecd0800000000000000
+      internalID: -2526778224857234437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_55
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 53
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4422d3d988fdbe60800000000000000
+      internalID: 7979807385618359375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_56
+      rect:
+        serializedVersion: 2
+        x: 1070
+        y: 31
+        width: 55
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ceef32c09ff5f7a0800000000000000
+      internalID: -6343883502882132286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_57
+      rect:
+        serializedVersion: 2
+        x: 1390
+        y: 57
+        width: 25
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 666793ed8c1d6b090800000000000000
+      internalID: -8018991425834617242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_58
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 43
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 090521ba950ff3480800000000000000
+      internalID: -8917144469257432944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_59
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 41
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86ffd95e5b954f380800000000000000
+      internalID: -8938420722647302296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_60
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 41
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df0e0d1086d01dc10800000000000000
+      internalID: 2076455643552735485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_61
+      rect:
+        serializedVersion: 2
+        x: 1108
+        y: 35
+        width: 27
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56e9a50495a14cba0800000000000000
+      internalID: -6069697427154493851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_62
+      rect:
+        serializedVersion: 2
+        x: 1208
+        y: 23
+        width: 17
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba6bde2b3f6e1be30800000000000000
+      internalID: 4517645835582682795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_63
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 25
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c32fbd9e4ba61e50800000000000000
+      internalID: 6779794643195208648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastCultureSpringBud_64
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 17
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb842bdfaee2e0380800000000000000
+      internalID: -9003207018253498178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      YeastCultureSpringBud_0: -1360817161266016029
+      YeastCultureSpringBud_1: 7976035114599440460
+      YeastCultureSpringBud_10: 5858340730938101150
+      YeastCultureSpringBud_11: -1828731151312226908
+      YeastCultureSpringBud_12: 8110457166298034473
+      YeastCultureSpringBud_13: -955975209219401882
+      YeastCultureSpringBud_14: 6095930694891991583
+      YeastCultureSpringBud_15: -3063639525193661677
+      YeastCultureSpringBud_16: -5283560418573232913
+      YeastCultureSpringBud_17: -5409441118365075793
+      YeastCultureSpringBud_18: -4006508694140563333
+      YeastCultureSpringBud_19: -6094503153400315071
+      YeastCultureSpringBud_2: 4012722149552625113
+      YeastCultureSpringBud_20: 5212699299853582514
+      YeastCultureSpringBud_21: 978343977138738631
+      YeastCultureSpringBud_22: 3983239868382242062
+      YeastCultureSpringBud_23: -6227244345315551195
+      YeastCultureSpringBud_24: 2382523684525265664
+      YeastCultureSpringBud_25: 4299314926082902843
+      YeastCultureSpringBud_26: -9198582592927980606
+      YeastCultureSpringBud_27: -5294615919897090411
+      YeastCultureSpringBud_28: -7982212398470518219
+      YeastCultureSpringBud_29: -2260147940228303976
+      YeastCultureSpringBud_3: 9015828937234144657
+      YeastCultureSpringBud_30: -185534459534471699
+      YeastCultureSpringBud_31: -979261126825385173
+      YeastCultureSpringBud_32: 2759783389203768388
+      YeastCultureSpringBud_33: -3825387230170849896
+      YeastCultureSpringBud_34: -666491142042999863
+      YeastCultureSpringBud_35: -9108159627017826897
+      YeastCultureSpringBud_36: 410334186805841605
+      YeastCultureSpringBud_37: -4746058850434010435
+      YeastCultureSpringBud_38: -4369371538169044611
+      YeastCultureSpringBud_39: -1285216818674492716
+      YeastCultureSpringBud_4: 1213132636081239848
+      YeastCultureSpringBud_40: -7700533202954796095
+      YeastCultureSpringBud_41: -1551249760004365528
+      YeastCultureSpringBud_42: 8705144151792461900
+      YeastCultureSpringBud_43: 7900637597952720503
+      YeastCultureSpringBud_44: 1336014749229883157
+      YeastCultureSpringBud_45: -4094829644056589564
+      YeastCultureSpringBud_46: 3617057246282115682
+      YeastCultureSpringBud_47: -5707196741993434115
+      YeastCultureSpringBud_48: -3018111722329064610
+      YeastCultureSpringBud_49: -6431057862031944799
+      YeastCultureSpringBud_5: 6475249898082822063
+      YeastCultureSpringBud_50: 67722958556080226
+      YeastCultureSpringBud_51: -8153001674957316138
+      YeastCultureSpringBud_52: -3116410634660777796
+      YeastCultureSpringBud_53: 5833393571726550128
+      YeastCultureSpringBud_54: -2526778224857234437
+      YeastCultureSpringBud_55: 7979807385618359375
+      YeastCultureSpringBud_56: -6343883502882132286
+      YeastCultureSpringBud_57: -8018991425834617242
+      YeastCultureSpringBud_58: -8917144469257432944
+      YeastCultureSpringBud_59: -8938420722647302296
+      YeastCultureSpringBud_6: 8721948471086668265
+      YeastCultureSpringBud_60: 2076455643552735485
+      YeastCultureSpringBud_61: -6069697427154493851
+      YeastCultureSpringBud_62: 4517645835582682795
+      YeastCultureSpringBud_63: 6779794643195208648
+      YeastCultureSpringBud_64: -9003207018253498178
+      YeastCultureSpringBud_7: -2892031547254218265
+      YeastCultureSpringBud_8: -2230312438951370641
+      YeastCultureSpringBud_9: 2036827371557371438
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

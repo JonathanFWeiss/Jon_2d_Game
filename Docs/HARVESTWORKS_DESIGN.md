@@ -1,0 +1,26 @@
+# Harvestworks: initial region slice
+
+The Windspan return permit leads to the Receiving Hall, the first factory-scale adventure room, with an earned Inspection Office refuge. This is an original logistics/inspection setting, not copied geometry. The story script stays unchanged. Environment art and inspector portraits use existing project assets as prototypes until a distinct machinery art pass.
+
+- Receiving Hall is 120 x 39 world units. The main high route climbs a staircase, crosses a genuine moving-surface conveyor, a telegraphed press, a reverse conveyor and a second press, then climbs to the inspection office. The low service return includes a safe maintenance cut, lower platforms and optional cache. No dead end or unavoidable damage; belt velocity applies only on grounded surfaces, so jump and dodge work.
+- Nine localized enemy placements (ordinary patrols, crossfire, flying scout, slime and two new armored Inspection Automatons). The inspector's orange warning and red short pulse are followed by a green exposed hatch; a careful sword hit during exposure defeats it.
+- Three stable caches: lower cut, upper sorting line and lower east shelf. The safe office has a fourth one-time cache. Rest and recovery checkpoints use the new prefab landmarks and explicit safe anchors.
+- Add reciprocal Harvestworks entry from Windspan's lower-east floor, beyond the shutter and requiring the earned return permit, without altering the Castle Crossroads shortcut. Connect the east summit to the Inspection Office refuge; the next factory district can expand from the office.
+- Acceptance: actual ordinary sword and inspector vulnerability, non-lethal warning versus one-hit press, grounded idle carry on both directions and against-belt input, actual jumps off belt, continuous upper/lower routes, caches, real gated entries and reciprocal return, independent save fixtures, room-link and five-region map validation.
+
+## Implemented and verified
+
+- Mechanics: two grounded surface belts (positive and negative carry), against-belt movement and actual jump with no airborne carry, amber warning is harmless and the red press hits once, plus the inspector's armored warning and real two-hit exposed-hatch sword victory. The Inspection Automaton is the eleventh Bestiary species with working count, original lore and a prototype portrait reference.
+- Complete isolated route: locked entry rejects early access; actual E entry after permit fixture, safe arrival, genuine guard sword kill, continuous upper sorting line and actual conveyor crossings, 22 upper route segments, high cache, office refuge and actual reciprocal return, all 23 lower route segments after explicit lower-floor fixture placement, two lower caches, four saved cache flags and actual Windspan return. Enemy and press hazards were isolated only for the continuous geometry regression after separately testing real combat and mechanics.
+- Validation: 28 rooms, 60 directed links, 5 regions; 14 substantial adventure baseline rooms, zero depth review candidates (long-room pacing remains open). All 50 checkpoint instances validated with no star placeholder references; 49 visible and one deliberately hidden. Map and journal controls, plus isolated disk saves, passed.
+- Build and human enemy-on timing review remain separate; the factory panorama and inspector portrait are explicitly prototype visuals.
+
+[Original room schematic](Harvestworks-layout.png)
+
+Next in Harvestworks: a deeper Stamping Gallery with a genuine persistent machine-state change and optional Millhand branch, followed by a service outlet shortcut to Syrupworks and an Export Gate approach. Keep the story draft unchanged.
+
+## Second slice: Stamping Gallery and Service Outlet
+
+Implemented: 112 x 55 switchback climbs east then back west with 19 main path ledge runs plus lower shelves, eleven localized foes, two real conveyor surfaces, four timed presses, six anchored beacons, two main elevated caches, a lower cut cache, and a Millhand tooling load/cache. The safe Service Outlet adds a seventh beacon and fifth cache. The master cutoff is a real persistent machine state (stops two belts, parks all four presses, opens physical shutter and item-gated door). The actual service winch grants the separate reciprocal shortcut back to Syrupworks Service Tunnel. No new narrative dialogue or script changes.
+
+QA: actual first sword defeat, complete 40-segment continuous platforming switchback (enemies/press hazards explicitly isolated for geometry), both real conveyor traversals, genuine cutoff interaction, gate refused early, true machine shutdown, three main route caches and reciprocal passage into Syrupworks and back. Revisit restores parked presses and stopped belts; standing in former danger lane for a full cycle is safe. Actual lower Millhand chain lock, fixture glove grant, lowered physical cargo, continuous cargo jumps and trench exit, two optional caches and independent JSON progression passed. Isolated on-disk saves verified both item flags and other-slot independence. Upper cutoff rest repositioned, actual recovery and death/retry passed. 30 reachable rooms, 66 links, 15 adventure baselines, 57 beacons, five regional maps, all validated.

@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dde41d0e40fb16e4891b2f34a81cc6e8, type: 3}
+  m_Name: BestiaryPortraits
+  m_EditorClassIdentifier: Assembly-CSharp::BestiaryPortraits
+  portraits:
+  - speciesId: beetle
+    sprite: {fileID: 21300006, guid: a50747b7090647445a1aa71f3aefd771, type: 3}
+  - speciesId: ground-crow
+    sprite: {fileID: 21300000, guid: 7ed863ccbdc96f0438cc78a3c684e3e0, type: 3}
+  - speciesId: pancake-warrior
+    sprite: {fileID: 1097129322, guid: a523aef9d1e56c248b113301389a3dd7, type: 3}
+  - speciesId: pancake-thrower
+    sprite: {fileID: 8005423554311179781, guid: 440c5fed48ac4244a8efff5ed438427c, type: 3}
+  - speciesId: pancake-shouter
+    sprite: {fileID: 21300000, guid: b43d0e0574a55de48913123b359b18f9, type: 3}
+  - speciesId: pancake-jetpack
+    sprite: {fileID: -938034844230648822, guid: f1deb55a6068a1c40b8db064d0891b30, type: 3}
+  - speciesId: syrup-slime
+    sprite: {fileID: 21300000, guid: 747708609647b794bb46083b5d623b94, type: 3}
+  - speciesId: stack-warrior
+    sprite: {fileID: 3653149543378533645, guid: 028042e9115c991458b385b3b3144ef6, type: 3}
+  - speciesId: pressure-regulator
+    sprite: {fileID: 21300000, guid: 6a90325bd01d43abb36ce866aac6051f, type: 3}
+  - speciesId: pancake-king
+    sprite: {fileID: -938034844230648822, guid: f1deb55a6068a1c40b8db064d0891b30, type: 3}
+  - speciesId: inspection-automaton
+    sprite: {fileID: 21300000, guid: 6a90325bd01d43abb36ce866aac6051f, type: 3}
+  - speciesId: archive-stacker
+    sprite: {fileID: 21300000, guid: 67d613ef743e04e4c91ca5bbabbe40e4, type: 3}
+  - speciesId: yeast-bellows-mite
+    sprite: {fileID: 395429001, guid: 5d4dc5252dd9764499890938b67a158d, type: 3}
+  - speciesId: yeast-sourdough-keeper
+    sprite: {fileID: 21300000, guid: 84e383d0e0446cd4bb77d5217d5cdf55, type: 3}
+  - speciesId: garrison-cistern-skater
+    sprite: {fileID: -1422401936, guid: 87b69f0091692d5499bde339c37847d9, type: 3}
+  - speciesId: archive-blot-moth
+    sprite: {fileID: -791966586, guid: 6bfa28e6d8bca5341994e98bee9d044e, type: 3}
+  - speciesId: syrupworks-silt-lantern
+    sprite: {fileID: -1475084433, guid: 4d3fcd1d9e97842418932e0985c9ee73, type: 3}
+  - speciesId: dropfields-ribbon-warden
+    sprite: {fileID: -930028862, guid: 72cf682066148aa4aa92deb092f7c5f2, type: 3}
+  - speciesId: harvest-reclaimer
+    sprite: {fileID: 21300000, guid: 5a2094ca364d73f4380a11f3a449389c, type: 3}
+  - speciesId: castle-sluice-shell
+    sprite: {fileID: 21300000, guid: 2c1991b73b2ae254e95dd6cc811442f8, type: 3}
+  - speciesId: archive-redactor
+    sprite: {fileID: 21300000, guid: 89840749719ab17448d9c62039b9e21f, type: 3}
+  - speciesId: garrison-belfry-ticker
+    sprite: {fileID: 21300000, guid: 3efd3ba1a690a2c4f9cb023d0426ce11, type: 3}
+  - speciesId: garrison-bellwright
+    sprite: {fileID: 21300000, guid: a9742245f57e2b9478ddfb6d071f90c8, type: 3}
+  - speciesId: yeast-sailback
+    sprite: {fileID: 21300000, guid: 535b5a5a5b675894ab37823fa7e0fdea, type: 3}
+  - speciesId: syrupworks-decanter
+    sprite: {fileID: 21300000, guid: 8a7c6d9afd5f9dc42b64bb5d8339ed87, type: 3}
+  - speciesId: brindle-drop-captain
+    sprite: {fileID: -1868494915, guid: d1f864718f3db204a8f55176386fc227, type: 3}

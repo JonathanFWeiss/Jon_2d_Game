@@ -1,0 +1,15 @@
+# Yeast Warrens — Spore Hollows expansion
+
+The original game now has a main-story route, but leisure and return exploration need much greater depth. This optional cavern connects the lower Proofing Galleries to Rest Oven through a permanently earned Millhand vent shortcut. Unlike a simple connector, it is a hand-authored 120 x 47 world-unit network: deep recoverable basin, horizontal fermentation raft across the chamber, optional high float and westward shelf circuit, alternate climbing side of the basin, several checkpoints and distinct treasure placement. The original breadstone/spore vista is in `Assets/Art/YeastSporeHollowsBackdrop.png`.
+
+## Gameplay and thresholds
+
+- Four Bellows Mites are independently placed among five other enemy encounters. The new species inhales with an obvious expanding body; its lunge direction locks, stops at terrain/ledges, deals contact damage only while lunging, and has a long recovery. The creature has two HP, no armor gate, and a real sword hit counts only on defeat through BestiaryProgress. Portrait and original lore are included in the thirteenth stable species entry. New sprite `Assets/Art/YeastBellowsMite.png` is original and has transparent margins cropped via Unity's sprite importer.
+- The high-west shelf contains a stable one-time heart reward (`yeast-hollows-heart-01`) plus a separate cache. The basin and vent ridge have two additional caches. The optional route should descend back toward arrival, not strand the player. A wide upper escape path and a lower pit route both reach the far side.
+- Actual inter-room entry from existing lower Proofing shelf must work without new items. The vent wheel and Rest Oven exit require earned Millhand and a unique permit. Once released, it works both directions and remains open after revisit and save/load. No existing main-path gate is removed.
+- Intended QA: actual initial fight (inhalation, real jump dodge, lunge contact, two sword hits, exact Bestiary tally/portrait/lore); isolate enemies for actual continuous main platforming; passenger raft, vent denial then real authorization, reciprocal doors, and persistence. A separate real high/low branch test boards the upper float, climbs western shelves for heart and cache, returns continuously, traverses the lower basin branch and checks the one-time heart. Validate structural graph, map and audit. No real save slots used.
+
+## Current status
+
+Both isolated Play Mode tests PASSED: actual warning/dodge/contact/two sword strikes and exact Bestiary count, raft crossing, vent denial/authorization, three reciprocal doors, JSON persistence, float ride, upper permanent heart and cache, continuous descent and lower basin traversal. The entry activation zone was narrowed from 11 to 7 world units to prevent activation at arrival. World graph: 47 reachable rooms, 106 directed links, 0 unavailable routes, 0 entry/destination errors, 7 unique health rewards. Footprint: 437 screen-scale cells, 660 ledge runs, 196 landmarks. Room audit: 21 adventure baselines, 0 candidates. Bestiary portrait atlas: 13 species.
+

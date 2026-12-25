@@ -7,6 +7,8 @@ public class MovingPlatform2D : MonoBehaviour
     [Header("Movement")]
     [Tooltip("How fast the platform moves, in world units per second.")]
     public float speed = 2f;
+    [Tooltip("Optional genuine two-deck counterweight governor. Null preserves existing platform behavior.")]
+    public CounterweightDeckDrive pairedDrive;
 
     [Tooltip("How close the platform must get to a waypoint before moving to the next one.")]
     public float arrivalDistance = 0.02f;
@@ -29,6 +31,17 @@ public class MovingPlatform2D : MonoBehaviour
 
     [Tooltip("Fifth waypoint in the travel cycle.")]
     public Transform waypoint5;
+
+    [Header("Optional fixed-depot branch")]
+    [Tooltip("If set and all five waypoints are assigned, select rail 1-2-3-2-1 or 1-4-5-4-1 at the depot only.")]
+    public string forkRouteItem;
+    [Min(0)]public float forkDepotDwell=1.25f;
+    private float forkDepotHold;
+    private int forkLeg;
+    private bool forkHigh;
+    public bool HasForkRoute => !string.IsNullOrWhiteSpace(forkRouteItem) && waypoint1!=null && waypoint2!=null && waypoint3!=null && waypoint4!=null && waypoint5!=null;
+    public bool HighForkCommitted => HasForkRoute && forkHigh;
+    public int ActiveWaypointIndex => currentWaypointIndex;
 
     private const int MaxWaypointCount = 5;
 
@@ -53,6 +66,11 @@ public class MovingPlatform2D : MonoBehaviour
     {
         rb2d = GetComponent<Rigidbody2D>();
         ConfigureRigidbody();
+        if(pairedDrive!=null)
+        {
+            if(!pairedDrive.Ready||!pairedDrive.Owns(this)){Debug.LogError("Invalid counterweight platform assignment",this);return;}
+            var start=pairedDrive.PositionFor(this);rb2d.position=start;transform.position=new Vector3(start.x,start.y,transform.position.z);return;
+        }
         CacheWaypointPositions();
 
         currentWaypointIndex = GetFirstValidWaypointIndex();
@@ -79,8 +97,19 @@ public class MovingPlatform2D : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if(pairedDrive!=null)
+        {
+            if(rb2d==null||!pairedDrive.Ready||!pairedDrive.Owns(this))return;
+            var previous=rb2d.position;var next=pairedDrive.PositionFor(this);rb2d.MovePosition(next);MovePassengers(next-previous);return;
+        }
         if (rb2d == null || speed <= 0f)
             return;
+
+        if(HasForkRoute&&forkDepotHold>0f)
+        {
+            forkDepotHold=Mathf.Max(0f,forkDepotHold-Time.fixedDeltaTime);
+            return;
+        }
 
         currentWaypointIndex = GetValidWaypointIndex(currentWaypointIndex);
 
@@ -138,6 +167,24 @@ public class MovingPlatform2D : MonoBehaviour
 
     private int GetNextValidWaypointIndex(int currentIndex)
     {
+        // Only opt-in five-waypoint carriers use this path. The selected rail
+        // is committed at depot arrival, then remains fixed for the whole
+        // outbound and inbound journey, even if the player moves the switch.
+        if(HasForkRoute)
+        {
+            if(currentIndex==0)
+            {
+                forkHigh=PlayerData.HasInventoryItem(forkRouteItem);
+                forkDepotHold=Mathf.Max(0f,forkDepotDwell);
+                forkLeg=1;
+                return forkHigh?3:1;
+            }
+            if(forkLeg==1){forkLeg=2;return forkHigh?4:2;}
+            if(forkLeg==2){forkLeg=3;return forkHigh?3:1;}
+            if(forkLeg==3){forkLeg=4;return 0;}
+            // Recover an unexpected index via the physical depot, not a snap.
+            forkLeg=0;return 0;
+        }
         for (int offset = 1; offset <= MaxWaypointCount; offset++)
         {
             int nextIndex = (currentIndex + offset) % MaxWaypointCount;

@@ -7,17 +7,19 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
-public class GameMaster : MonoBehaviour
+public partial class GameMaster : MonoBehaviour
 {
     private const string DeathMessageText = "Try Again!";
     private const string DeathMessageLabelName = "DeathMessage";
     private const string DefaultBeginningSceneName = SceneMapDataLoader.DefaultStartSceneName;
     private const string MainMenuSceneName = "MainMenu";
-    private const string PauseMenuText = "paused";
+    private const string PauseMenuText = "Paused";
     private const string PauseMenuRootName = "PauseMenu";
     private const string PauseMenuLabelName = "PauseMenuLabel";
     private const string PauseMenuSaveAndQuitButtonName = "PauseMenuSaveAndQuitButton";
-    private const string PauseMenuSaveAndQuitText = "save and quit";
+    private const string PauseMenuSaveAndQuitText = "Save & quit";
+    private const string PauseMenuResumeButtonName = "PauseMenuResumeButton";
+    private const string PauseMenuSaveStatusName = "PauseMenuSaveStatus";
     private const string MapActionName = "Menu";
     private const string CrossfadeObjectName = "Crossfade";
     private const string CrossfadeAnimationName = "CrossfadeInAndOut";
@@ -49,7 +51,8 @@ public class GameMaster : MonoBehaviour
         "JumpCut",
         "Pogo",
         "UpSlash",
-        "Spell"
+        "Spell",
+        "Interact"
     };
     private static readonly string[] JonCharacterInputRequestFieldNames =
     {
@@ -86,6 +89,7 @@ public class GameMaster : MonoBehaviour
     [Tooltip("Prefab instantiated to show player HP in the upper-left corner of the screen.")]
     public GameObject heartIconPrefab;
 
+    private readonly RoomDoorwayPrompt doorwayPrompt = new RoomDoorwayPrompt();
     private Label uiCountersText;
     private readonly List<GameObject> heartIcons = new List<GameObject>();
     private int lastDisplayedCoins = int.MinValue;
@@ -96,15 +100,12 @@ public class GameMaster : MonoBehaviour
     private bool warnedMissingPlayer;
     private bool warnedMissingHeartIconPrefab;
     private bool warnedMissingMainCamera;
-    private bool warnedMissingPauseAction;
-    private bool warnedMissingMapAction;
     private bool warnedMissingCrossfadeAnimator;
     private bool isRespawningPlayer;
     private bool isPaused;
     private bool isSceneMapVisible;
+    private bool isJournalVisible;
     private bool isSavingAndQuittingToMainMenu;
-    private bool pauseActionEnabledByGameMaster;
-    private bool mapActionEnabledByGameMaster;
     private float timeScaleBeforePause = 1f;
     private float timeScaleBeforeMap = 1f;
     private static Vector3 checkpointRespawnPosition;
@@ -121,11 +122,21 @@ public class GameMaster : MonoBehaviour
     private SpriteRenderer energyBarBackgroundRenderer;
     private SpriteRenderer energyBarFillRenderer;
     private InputAction pauseAction;
+    private InputAction bestiaryToggleAction,bestiaryBrowseAction;
+    private readonly BestiaryOverlay bestiary=new BestiaryOverlay();
+    private float nextBestiaryObservation;
     private InputAction mapAction;
+    private InputAction journalAction;
+    private InputAction mapRegionAction;
+    private InputAction mapDetailAction;
+    private bool isRoomDetailVisible;
+    private string selectedMapRegion;
+    private int selectedJournalPage;
     public Animator transitionAnim;
 
     private void Awake()
     {
+        PlayerData.MarkSceneVisited(SceneManager.GetActiveScene().name);
         ResolvePlayer();
         CacheFallbackRespawnPosition();
         ApplyPendingSceneRespawn();
@@ -148,13 +159,25 @@ public class GameMaster : MonoBehaviour
     {
         ResetPauseStateForPlayModeStart();
         SubscribePauseAction();
+        SubscribeBestiaryActions();
         SubscribeMapAction();
+        SubscribeJournalAction();
+        SubscribeMapRegionAction();
+        SubscribeMapDetailAction();
+        SubscribeFreightActions();
     }
 
     private void OnDisable()
     {
+        UnsubscribeFreightActions();
         UnsubscribePauseAction();
+        UnsubscribeBestiaryActions();
+        bestiary.Hide();
         UnsubscribeMapAction();
+        UnsubscribeJournalAction();
+        UnsubscribeMapRegionAction();
+        UnsubscribeMapDetailAction();
+        doorwayPrompt.Hide();
         HideSceneMap();
 
         if (isPaused)
@@ -176,6 +199,7 @@ public class GameMaster : MonoBehaviour
 
         isPaused = false;
         isSceneMapVisible = false;
+        isJournalVisible = false;
         isRespawningPlayer = false;
         isSavingAndQuittingToMainMenu = false;
         timeScaleBeforePause = 1f;
@@ -186,21 +210,24 @@ public class GameMaster : MonoBehaviour
         ResolveUiDocument();
         HidePauseMenu();
         SceneMapOverlay.Hide(uiDocument);
+        StoryJournalOverlay.Hide(uiDocument);
         SetPlayerInputEnabled(true);
     }
 
     private void Update()
     {
-        if (pauseAction == null)
-        {
+        if(freightToggle==null||!freightToggle.enabled)SubscribeFreightActions();
+        if(FreightVisible&&PlayerData.HP<=0)CloseFreightTransit();
+        if (pauseAction == null || pauseAction.bindings.Count == 0 || !pauseAction.enabled)
             SubscribePauseAction();
-            Debug.Log("GameMaster subscribed to Pause action in Update because it was missing during OnEnable.");
-        }
 
-        if (mapAction == null)
-        {
+        if (mapAction == null || mapAction.bindings.Count == 0 || !mapAction.enabled)
             SubscribeMapAction();
-        }
+        if (journalAction == null || journalAction.bindings.Count == 0 || !journalAction.enabled)
+            SubscribeJournalAction();
+        if(mapRegionAction==null||mapRegionAction.bindings.Count==0||!mapRegionAction.enabled)
+            SubscribeMapRegionAction();
+        if(mapDetailAction==null||mapDetailAction.bindings.Count==0||!mapDetailAction.enabled||(isSceneMapVisible&&mapDetailAction.controls.Count==0&&(Keyboard.current!=null||Gamepad.current!=null)))SubscribeMapDetailAction();
 
         ResolvePlayer();
 
@@ -217,78 +244,103 @@ public class GameMaster : MonoBehaviour
         }
 
         RefreshCounters();
+        if(bestiaryToggleAction==null||!bestiaryToggleAction.enabled)SubscribeBestiaryActions();
+        if(!isPaused&&!isSceneMapVisible&&!FreightVisible&&!isRespawningPlayer&&Time.unscaledTime>=nextBestiaryObservation)
+        {
+            nextBestiaryObservation=Time.unscaledTime+.4f;
+            BestiaryProgress.ObserveNearby(playerTransform);
+            if(playerTransform!=null)RoomMapProgress.Observe(SceneManager.GetActiveScene().name,playerTransform.position);
+        }
+        doorwayPrompt.Refresh(uiDocument, playerTransform, isPaused || isSceneMapVisible || FreightVisible || isRespawningPlayer || PlayerData.HP <= 0);
+    }
+
+    private void SubscribeBestiaryActions()
+    {
+        if(bestiaryToggleAction==null)
+        {
+            bestiaryToggleAction=new InputAction("PauseBestiary",InputActionType.Button);
+            bestiaryToggleAction.AddBinding("<Keyboard>/b");
+            bestiaryToggleAction.AddBinding("<Gamepad>/buttonNorth");
+            bestiaryToggleAction.AddBinding("<Gamepad>/buttonEast");
+            bestiaryToggleAction.performed+=ToggleBestiary;
+            bestiaryBrowseAction=new InputAction("BestiaryBrowse",InputActionType.Button);
+            bestiaryBrowseAction.AddBinding("<Keyboard>/upArrow");
+            bestiaryBrowseAction.AddBinding("<Keyboard>/downArrow");
+            bestiaryBrowseAction.AddBinding("<Gamepad>/dpad/up");
+            bestiaryBrowseAction.AddBinding("<Gamepad>/dpad/down");
+            bestiaryBrowseAction.performed+=BrowseBestiary;
+        }
+        bestiaryToggleAction.Enable();bestiaryBrowseAction.Enable();
+    }
+    private void UnsubscribeBestiaryActions()
+    {
+        if(bestiaryToggleAction!=null){bestiaryToggleAction.performed-=ToggleBestiary;bestiaryToggleAction.Dispose();bestiaryToggleAction=null;}
+        if(bestiaryBrowseAction!=null){bestiaryBrowseAction.performed-=BrowseBestiary;bestiaryBrowseAction.Dispose();bestiaryBrowseAction=null;}
+    }
+    private void ToggleBestiary(InputAction.CallbackContext context)
+    {
+        if(!isPaused||isSavingAndQuittingToMainMenu)return;
+        if(bestiary.Visible)CloseBestiary();else if(context.control.name!="buttonEast")OpenBestiary();
+    }
+    private void BrowseBestiary(InputAction.CallbackContext context)
+    {
+        if(!isPaused||!bestiary.Visible)return;
+        string button=context.control.name;
+        bestiary.Navigate(button.IndexOf("up",System.StringComparison.OrdinalIgnoreCase)>=0?-1:1);
+    }
+    private void OpenBestiary()
+    {
+        if(!isPaused||isSavingAndQuittingToMainMenu)return;
+        ResolveUiDocument();
+        HidePauseMenu();
+        if(!bestiary.Show(uiDocument,CloseBestiary))ShowPauseMenu();
+    }
+    private void CloseBestiary()
+    {
+        bestiary.Hide();
+        if(isPaused)ShowPauseMenu();
     }
 
     private void SubscribePauseAction()
     {
-        if (pauseAction != null)
-            return;
-
-        InputActionAsset inputActions = InputSystem.actions;
-        if (inputActions == null)
+        // Pause must stay available while the gameplay actions are disabled.
+        if (pauseAction == null || pauseAction.bindings.Count == 0)
         {
-            WarnMissingPauseAction();
-            return;
+            pauseAction?.Dispose();
+            pauseAction = new InputAction("Pause", InputActionType.Button);
+            pauseAction.AddBinding("<Keyboard>/p");
+            pauseAction.AddBinding("<Keyboard>/escape");
+            pauseAction.AddBinding("<Gamepad>/start");
+            pauseAction.performed += OnPausePerformed;
         }
-
-        pauseAction = inputActions.FindAction("Pause", throwIfNotFound: false);
-        if (pauseAction == null)
-        {
-            WarnMissingPauseAction();
-            return;
-        }
-
-        pauseAction.performed += OnPausePerformed;
-
-        pauseActionEnabledByGameMaster = !pauseAction.enabled;
-        if (pauseActionEnabledByGameMaster)
-        {
+        if (!pauseAction.enabled)
             pauseAction.Enable();
-        }
     }
 
     private void UnsubscribePauseAction()
     {
         if (pauseAction == null)
             return;
-
         pauseAction.performed -= OnPausePerformed;
-
-        if (pauseActionEnabledByGameMaster)
-        {
-            pauseAction.Disable();
-        }
-
+        pauseAction.Disable();
+        pauseAction.Dispose();
         pauseAction = null;
-        pauseActionEnabledByGameMaster = false;
     }
 
     private void SubscribeMapAction()
     {
-        if (mapAction != null)
-            return;
-
-        InputActionAsset inputActions = InputSystem.actions;
-        if (inputActions == null)
+        // Independent of the gameplay action map, which is disabled when the
+        // map is open. Both keyboard and controller can always close it.
+        if (mapAction == null || mapAction.bindings.Count == 0)
         {
-            WarnMissingMapAction();
-            return;
+            mapAction?.Dispose();
+            mapAction = new InputAction(MapActionName, InputActionType.Button);
+            mapAction.AddBinding("<Keyboard>/m");
+            mapAction.AddBinding("<Gamepad>/select");
+            mapAction.performed += OnMapPerformed;
         }
-
-        mapAction = inputActions.FindAction(MapActionName, throwIfNotFound: false);
-        if (mapAction == null)
-        {
-            WarnMissingMapAction();
-            return;
-        }
-
-        mapAction.performed += OnMapPerformed;
-
-        mapActionEnabledByGameMaster = !mapAction.enabled;
-        if (mapActionEnabledByGameMaster)
-        {
+        if (!mapAction.enabled)
             mapAction.Enable();
-        }
     }
 
     private void UnsubscribeMapAction()
@@ -297,36 +349,117 @@ public class GameMaster : MonoBehaviour
             return;
 
         mapAction.performed -= OnMapPerformed;
-
-        if (mapActionEnabledByGameMaster)
-        {
-            mapAction.Disable();
-        }
-
+        mapAction.Disable();
+        mapAction.Dispose();
         mapAction = null;
-        mapActionEnabledByGameMaster = false;
     }
 
-    private void WarnMissingPauseAction()
+    private void SubscribeMapDetailAction()
     {
-        if (warnedMissingPauseAction)
-            return;
-
-        warnedMissingPauseAction = true;
-        Debug.LogWarning("GameMaster could not find an Input Action named 'Pause' in InputSystem.actions.");
+        if(mapDetailAction==null||mapDetailAction.bindings.Count==0||(mapDetailAction.controls.Count==0&&(Keyboard.current!=null||Gamepad.current!=null)))
+        {
+            mapDetailAction?.Dispose();
+            mapDetailAction=new InputAction("MapDetail",InputActionType.Button);
+            mapDetailAction.AddBinding("<Keyboard>/i");mapDetailAction.AddBinding("<Gamepad>/rightStickPress");
+            mapDetailAction.performed+=OnMapDetailPerformed;
+        }
+        if(!mapDetailAction.enabled)mapDetailAction.Enable();
+    }
+    private void UnsubscribeMapDetailAction()
+    {
+        if(mapDetailAction==null)return;
+        mapDetailAction.performed-=OnMapDetailPerformed;mapDetailAction.Dispose();mapDetailAction=null;
+    }
+    private Vector2? MapHeroPosition()=>playerTransform!=null?(Vector2?)playerTransform.position:null;
+    private void OnMapDetailPerformed(InputAction.CallbackContext context)
+    {
+        Debug.Log($"Map detail input: {context.control.path}, visible={isSceneMapVisible}, journal={isJournalVisible}");
+        if(!isSceneMapVisible||isJournalVisible||uiDocument==null||RoomMapAtlas.Get(SceneManager.GetActiveScene().name)==null)return;
+        isRoomDetailVisible=!isRoomDetailVisible;
+        SceneMapOverlay.Show(uiDocument,SceneMapDataLoader.Load(),SceneManager.GetActiveScene().name,selectedMapRegion,isRoomDetailVisible,MapHeroPosition());
+    }
+    private void SubscribeMapRegionAction()
+    {
+        if(mapRegionAction==null||mapRegionAction.bindings.Count==0)
+        {
+            mapRegionAction?.Dispose();
+            mapRegionAction=new InputAction("MapRegion",InputActionType.Button);
+            mapRegionAction.AddBinding("<Keyboard>/tab");
+            mapRegionAction.AddBinding("<Gamepad>/leftShoulder");
+            mapRegionAction.performed+=OnMapRegionPerformed;
+        }
+        if(!mapRegionAction.enabled)mapRegionAction.Enable();
     }
 
-    private void WarnMissingMapAction()
+    private void UnsubscribeMapRegionAction()
     {
-        if (warnedMissingMapAction)
-            return;
+        if(mapRegionAction==null)return;
+        mapRegionAction.performed-=OnMapRegionPerformed;
+        mapRegionAction.Dispose();
+        mapRegionAction=null;
+    }
 
-        warnedMissingMapAction = true;
-        Debug.LogWarning($"GameMaster could not find an Input Action named '{MapActionName}' in InputSystem.actions.");
+    private void OnMapRegionPerformed(InputAction.CallbackContext context)
+    {
+        if(!isSceneMapVisible||uiDocument==null)return;
+        if(isJournalVisible)
+        {
+            selectedJournalPage=(selectedJournalPage+1)%StoryJournalOverlay.PageCount;
+            StoryJournalOverlay.Show(uiDocument,selectedJournalPage);
+            return;
+        }
+        SceneMapGraph graph=SceneMapDataLoader.Load();
+        if(WorldRegionCatalog.AvailableRegions(graph).Count<2)return;
+        isRoomDetailVisible=false;selectedMapRegion=WorldRegionCatalog.NextRegion(graph,selectedMapRegion);
+        Debug.Log("Map region selected: "+selectedMapRegion);
+        SceneMapOverlay.Show(uiDocument,graph,SceneManager.GetActiveScene().name,selectedMapRegion,false,MapHeroPosition());
+    }
+    private void SubscribeJournalAction()
+    {
+        if (journalAction == null || journalAction.bindings.Count == 0)
+        {
+            journalAction?.Dispose();
+            journalAction = new InputAction("FieldJournal", InputActionType.Button);
+            journalAction.AddBinding("<Keyboard>/j");
+            journalAction.AddBinding("<Gamepad>/rightShoulder");
+            journalAction.performed += OnJournalPerformed;
+        }
+        if (!journalAction.enabled) journalAction.Enable();
+    }
+
+    private void UnsubscribeJournalAction()
+    {
+        if (journalAction == null) return;
+        journalAction.performed -= OnJournalPerformed;
+        journalAction.Disable();
+        journalAction.Dispose();
+        journalAction = null;
+    }
+
+    private void OnJournalPerformed(InputAction.CallbackContext context)
+    {
+        if(isPaused||FreightVisible)return;
+        if (isSceneMapVisible)
+        {
+            bool wasJournal = isJournalVisible;
+            HideSceneMap();
+            if (wasJournal) return;
+        }
+        if (isRespawningPlayer || PlayerData.HP <= 0) return;
+        ResolveUiDocument();
+        selectedJournalPage=0;
+        if (!StoryJournalOverlay.Show(uiDocument,selectedJournalPage)) return;
+        isSceneMapVisible = true;
+        isJournalVisible = true;
+        timeScaleBeforeMap = Time.timeScale > 0f ? Time.timeScale : 1f;
+        Time.timeScale = 0;
+        SetPlayerInputEnabled(false);
     }
 
     private void OnPausePerformed(InputAction.CallbackContext context)
     {
+        if(FreightVisible){CloseFreightTransit();return;}
+        if(bestiary.Visible){CloseBestiary();return;}
         Debug.Log(
             $"Pause pressed. isPaused={isPaused}, isRespawningPlayer={isRespawningPlayer}, HP={PlayerData.HP}, timeScale={Time.timeScale}, actionEnabled={(pauseAction != null && pauseAction.enabled)}"
         );
@@ -346,10 +479,12 @@ public class GameMaster : MonoBehaviour
 
     private void OnMapPerformed(InputAction.CallbackContext context)
     {
+        if(isPaused||FreightVisible)return;
         if (isSceneMapVisible)
         {
+            bool wasJournal = isJournalVisible;
             HideSceneMap();
-            return;
+            if (!wasJournal) return;
         }
 
         if (isRespawningPlayer || PlayerData.HP <= 0)
@@ -391,10 +526,14 @@ public class GameMaster : MonoBehaviour
             return;
 
         SceneMapGraph mapGraph = SceneMapDataLoader.Load();
-        if (!SceneMapOverlay.Show(uiDocument, mapGraph, SceneManager.GetActiveScene().name))
+        selectedMapRegion=WorldRegionCatalog.RegionFor(SceneManager.GetActiveScene().name);
+        isRoomDetailVisible=false;
+        if(playerTransform!=null)RoomMapProgress.Observe(SceneManager.GetActiveScene().name,playerTransform.position);
+        if (!SceneMapOverlay.Show(uiDocument, mapGraph, SceneManager.GetActiveScene().name, selectedMapRegion,false,MapHeroPosition()))
             return;
 
         isSceneMapVisible = true;
+        isJournalVisible = false;
         timeScaleBeforeMap = Time.timeScale > 0f ? Time.timeScale : 1f;
         Time.timeScale = 0f;
         SetPlayerInputEnabled(false);
@@ -403,6 +542,9 @@ public class GameMaster : MonoBehaviour
     private void HideSceneMap()
     {
         SceneMapOverlay.Hide(uiDocument);
+        StoryJournalOverlay.Hide(uiDocument);
+        isJournalVisible = false;
+        isRoomDetailVisible=false;
 
         if (!isSceneMapVisible)
             return;
@@ -548,6 +690,18 @@ public class GameMaster : MonoBehaviour
 
         checkpointRespawnSceneName = saveData.checkpointRespawnSceneName.Trim();
         checkpointRespawnPosition = saveData.checkpointRespawnPosition;
+        // Preserve the exact older junction checkpoint, but restore it on the safe west lip
+        // of the same original lava slot instead of inside the lava collider.
+        if(checkpointRespawnSceneName=="Castle2"&&Vector3.Distance(checkpointRespawnPosition,new Vector3(-45.4f,8.74f,0))<.06f)
+            checkpointRespawnPosition=new Vector3(-49.1f,10.74f,0);
+        // Older Quiet Acre QA saves may contain the two original trench
+        // anchors directly inside the beetle patrols. Recover at the new
+        // protected approach bank without awarding or skipping a fight.
+        if(checkpointRespawnSceneName=="GarrisonQuietAcre")
+        {
+            if(Vector3.Distance(checkpointRespawnPosition,new Vector3(-52.5f,-.26f,0))<.06f)checkpointRespawnPosition=new Vector3(-58.5f,2.74f,0);
+            else if(Vector3.Distance(checkpointRespawnPosition,new Vector3(-8f,-.26f,0))<.06f)checkpointRespawnPosition=new Vector3(-15.4f,2.74f,0);
+        }
         hasCheckpointRespawnPosition = true;
         QueuePendingSceneRespawn(checkpointRespawnSceneName, checkpointRespawnPosition, restoreStatsAfterApply: false);
     }
@@ -1059,7 +1213,7 @@ public class GameMaster : MonoBehaviour
         pauseMenu.style.bottom = 0f;
         pauseMenu.style.alignItems = Align.Center;
         pauseMenu.style.justifyContent = Justify.Center;
-        pauseMenu.style.backgroundColor = new Color(0f, 0f, 0f, 0.28f);
+        pauseMenu.style.backgroundColor = new Color(0f, 0f, 0f, 0.62f);
 
         VisualElement pausePanel = new VisualElement
         {
@@ -1072,7 +1226,17 @@ public class GameMaster : MonoBehaviour
         pausePanel.style.paddingRight = 18f;
         pausePanel.style.paddingTop = 12f;
         pausePanel.style.paddingBottom = 14f;
-        pausePanel.style.backgroundColor = new Color(0f, 0f, 0f, 0.72f);
+        pausePanel.style.backgroundColor = new Color(0.045f, 0.048f, 0.046f, 0.97f);
+        pausePanel.style.minWidth = 220f;
+        pausePanel.style.borderTopWidth = 1;
+        pausePanel.style.borderRightWidth = 1;
+        pausePanel.style.borderBottomWidth = 1;
+        pausePanel.style.borderLeftWidth = 1;
+        Color pauseBorder = new Color(0.61f, 0.58f, 0.47f);
+        pausePanel.style.borderTopColor = pauseBorder;
+        pausePanel.style.borderRightColor = pauseBorder;
+        pausePanel.style.borderBottomColor = pauseBorder;
+        pausePanel.style.borderLeftColor = pauseBorder;
         pausePanel.style.borderTopLeftRadius = 8f;
         pausePanel.style.borderTopRightRadius = 8f;
         pausePanel.style.borderBottomLeftRadius = 8f;
@@ -1085,10 +1249,27 @@ public class GameMaster : MonoBehaviour
         };
 
         pausedLabel.style.marginBottom = 10f;
-        pausedLabel.style.color = Color.white;
+        pausedLabel.style.color = new Color(0.96f, 0.91f, 0.78f);
         pausedLabel.style.fontSize = 22f;
         pausedLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
         pausedLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
+
+        Button resumeButton = new Button(() => SetPaused(false))
+        {
+            name = PauseMenuResumeButtonName,
+            text = "Resume"
+        };
+        resumeButton.style.minWidth = 180f;
+        resumeButton.style.height = 38f;
+        resumeButton.style.backgroundColor = new Color(0.10f, 0.35f, 0.29f);
+        resumeButton.style.color = Color.white;
+        resumeButton.style.fontSize = 18f;
+        resumeButton.style.unityFontStyleAndWeight = FontStyle.Bold;
+        resumeButton.style.marginBottom = 5f;
+
+        Button bestiaryButton = new Button(OpenBestiary){name="PauseMenuBestiaryButton",text="Bestiary  (B / Y)"};
+        bestiaryButton.style.minWidth=180;bestiaryButton.style.height=38;bestiaryButton.style.backgroundColor=new Color(.19f,.27f,.22f);
+        bestiaryButton.style.color=new Color(.96f,.85f,.63f);bestiaryButton.style.fontSize=17;bestiaryButton.style.unityFontStyleAndWeight=FontStyle.Bold;bestiaryButton.style.marginBottom=5;
 
         Button saveAndQuitButton = new Button(SaveAndQuitToMainMenu)
         {
@@ -1100,7 +1281,7 @@ public class GameMaster : MonoBehaviour
         saveAndQuitButton.style.height = 38f;
         saveAndQuitButton.style.paddingLeft = 14f;
         saveAndQuitButton.style.paddingRight = 14f;
-        saveAndQuitButton.style.backgroundColor = new Color(0.74f, 0.17f, 0.16f, 0.92f);
+        saveAndQuitButton.style.backgroundColor = new Color(0.31f, 0.24f, 0.18f, 0.96f);
         saveAndQuitButton.style.color = Color.white;
         saveAndQuitButton.style.fontSize = 18f;
         saveAndQuitButton.style.unityFontStyleAndWeight = FontStyle.Bold;
@@ -1110,8 +1291,19 @@ public class GameMaster : MonoBehaviour
         saveAndQuitButton.style.borderBottomLeftRadius = 6f;
         saveAndQuitButton.style.borderBottomRightRadius = 6f;
 
+        Label status = new Label("P / Esc / Start to resume") { name = PauseMenuSaveStatusName, pickingMode = PickingMode.Ignore };
+        status.style.fontSize = 12f;
+        status.style.marginTop = 8f;
+        status.style.color = new Color(0.77f, 0.80f, 0.76f);
+        status.style.unityTextAlign = TextAnchor.MiddleCenter;
+        status.style.whiteSpace = WhiteSpace.Normal;
         pausePanel.Add(pausedLabel);
+        pausePanel.Add(resumeButton);
+        pausePanel.Add(bestiaryButton);
+        var equipment=new Label("EQUIPMENT  •  "+PlayerData.Coins+" coins\n"+TravelEquipment.Manifest()){name="PauseEquipmentManifest",pickingMode=PickingMode.Ignore};
+        equipment.style.fontSize=13;equipment.style.color=new Color(.86f,.80f,.61f);equipment.style.unityTextAlign=TextAnchor.MiddleCenter;equipment.style.whiteSpace=WhiteSpace.Normal;equipment.style.marginTop=6;equipment.style.marginBottom=8;equipment.style.maxWidth=370;pausePanel.Add(equipment);
         pausePanel.Add(saveAndQuitButton);
+        pausePanel.Add(status);
         pauseMenu.Add(pausePanel);
         root.Add(pauseMenu);
     }
@@ -1127,7 +1319,18 @@ public class GameMaster : MonoBehaviour
 
     private IEnumerator SaveAndQuitToMainMenuAfterUiEvent()
     {
-        PlayerSaveSystem.TrySaveActiveSlot();
+        if (PlayerSaveSystem.HasActiveSlot && !PlayerSaveSystem.TrySaveActiveSlot())
+        {
+            // Never discard live progress if disk writing fails.
+            Label status = uiDocument?.rootVisualElement.Q<Label>(PauseMenuSaveStatusName);
+            if (status != null)
+            {
+                status.text = "Save failed. Please try again.";
+                status.style.color = new Color(1f, 0.62f, 0.42f);
+            }
+            isSavingAndQuittingToMainMenu = false;
+            yield break;
+        }
         yield return null;
         PrepareForMainMenuSceneLoad();
         SceneManager.LoadScene(MainMenuSceneName, LoadSceneMode.Single);
@@ -1137,6 +1340,7 @@ public class GameMaster : MonoBehaviour
     {
         isPaused = false;
         isSceneMapVisible = false;
+        isJournalVisible = false;
         isRespawningPlayer = false;
         timeScaleBeforePause = 1f;
         timeScaleBeforeMap = 1f;
@@ -1144,6 +1348,7 @@ public class GameMaster : MonoBehaviour
 
         ResolveUiDocument();
         SceneMapOverlay.Hide(uiDocument);
+        StoryJournalOverlay.Hide(uiDocument);
         HidePauseMenu();
         HideDeathMessage();
         SetPlayerInputEnabled(true);
@@ -1167,6 +1372,7 @@ public class GameMaster : MonoBehaviour
 
     private void HidePauseMenu()
     {
+        bestiary.Hide();
         if (uiDocument == null)
             return;
 

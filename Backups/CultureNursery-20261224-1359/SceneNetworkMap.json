@@ -1,0 +1,755 @@
+{
+    "startSceneName": "CastleStart",
+    "connections": [
+        {
+            "fromScene": "CastleStart",
+            "toScene": "Castle6",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "CastleStart",
+            "toScene": "Castle2",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle6",
+            "toScene": "CastleStart",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle6",
+            "toScene": "CastleBrokenAqueduct",
+            "requiredInventoryItem": "AqueductReturnPermit"
+        },
+        {
+            "fromScene": "Castle6",
+            "toScene": "GarrisonRoofworks",
+            "requiredInventoryItem": "GarrisonRoofworksReturn"
+        },
+        {
+            "fromScene": "Castle6",
+            "toScene": "GarrisonBellFoundry",
+            "requiredInventoryItem": "GarrisonRoofworksReturn"
+        },
+        {
+            "fromScene": "Castle6",
+            "toScene": "CastleMillAnnex",
+            "requiredInventoryItem": "MillAnnexLatch"
+        },
+        {
+            "fromScene": "Castle6",
+            "toScene": "CastleGarrisonBattlements",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle2",
+            "toScene": "CastleStart",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle2",
+            "toScene": "Castle3",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle2",
+            "toScene": "Castle7",
+            "requiredInventoryItem": "DashPickup"
+        },
+        {
+            "fromScene": "Castle2",
+            "toScene": "Castle5",
+            "requiredInventoryItem": "DashPickup"
+        },
+        {
+            "fromScene": "Castle2",
+            "toScene": "DropfieldWindspan",
+            "requiredInventoryItem": "WindspanReturnPermit"
+        },
+        {
+            "fromScene": "CastleBrokenAqueduct",
+            "toScene": "Castle8",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "CastleBrokenAqueduct",
+            "toScene": "Castle6",
+            "requiredInventoryItem": "AqueductReturnPermit"
+        },
+        {
+            "fromScene": "GarrisonRoofworks",
+            "toScene": "GarrisonFloodedBarracks",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "GarrisonRoofworks",
+            "toScene": "Castle6",
+            "requiredInventoryItem": "GarrisonRoofworksReturn"
+        },
+        {
+            "fromScene": "GarrisonBellFoundry",
+            "toScene": "Castle6",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "GarrisonBellFoundry",
+            "toScene": "CastleGarrisonBattlements",
+            "requiredInventoryItem": "GarrisonBellwrightReturn"
+        },
+        {
+            "fromScene": "CastleMillAnnex",
+            "toScene": "Castle6",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "CastleMillAnnex",
+            "toScene": "GarrisonFloodedBarracks",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "CastleGarrisonBattlements",
+            "toScene": "Castle6",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "CastleGarrisonBattlements",
+            "toScene": "YeastStarterVault",
+            "requiredInventoryItem": "YeastVaultPassage"
+        },
+        {
+            "fromScene": "CastleGarrisonBattlements",
+            "toScene": "GarrisonFloodedBarracks",
+            "requiredInventoryItem": "GarrisonCisternPassage"
+        },
+        {
+            "fromScene": "CastleGarrisonBattlements",
+            "toScene": "GarrisonBellFoundry",
+            "requiredInventoryItem": "GarrisonBellwrightReturn"
+        },
+        {
+            "fromScene": "Castle3",
+            "toScene": "Castle2",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle3",
+            "toScene": "Castle4",
+            "requiredInventoryItem": "DashPickup"
+        },
+        {
+            "fromScene": "Castle7",
+            "toScene": "Castle2",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle7",
+            "toScene": "Castle9",
+            "requiredInventoryItem": "FreightPermit"
+        },
+        {
+            "fromScene": "Castle7",
+            "toScene": "SyrupworksPressureLock",
+            "requiredInventoryItem": "SyrupworksSluiceOpen"
+        },
+        {
+            "fromScene": "Castle5",
+            "toScene": "Castle2",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle5",
+            "toScene": "Castle8",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldWindspan",
+            "toScene": "DropfieldRoyalDispatch",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldWindspan",
+            "toScene": "Castle2",
+            "requiredInventoryItem": "WindspanReturnPermit"
+        },
+        {
+            "fromScene": "DropfieldWindspan",
+            "toScene": "HarvestReceivingHall",
+            "requiredInventoryItem": "WindspanReturnPermit"
+        },
+        {
+            "fromScene": "Castle8",
+            "toScene": "Castle5",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle8",
+            "toScene": "CastleBrokenAqueduct",
+            "requiredInventoryItem": "DashPickup"
+        },
+        {
+            "fromScene": "GarrisonFloodedBarracks",
+            "toScene": "CastleMillAnnex",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "GarrisonFloodedBarracks",
+            "toScene": "CastleGarrisonBattlements",
+            "requiredInventoryItem": "GarrisonCisternPassage"
+        },
+        {
+            "fromScene": "GarrisonFloodedBarracks",
+            "toScene": "GarrisonRoofworks",
+            "requiredInventoryItem": "GarrisonCisternPassage"
+        },
+        {
+            "fromScene": "YeastStarterVault",
+            "toScene": "YeastSporeHollows",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastStarterVault",
+            "toScene": "CastleGarrisonBattlements",
+            "requiredInventoryItem": "YeastVaultPassage"
+        },
+        {
+            "fromScene": "YeastStarterVault",
+            "toScene": "YeastFermentationChimneys",
+            "requiredInventoryItem": "YeastChimneysReturn"
+        },
+        {
+            "fromScene": "Castle4",
+            "toScene": "Castle3",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle4",
+            "toScene": "Castle9",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle9",
+            "toScene": "Castle4",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle9",
+            "toScene": "Castle7",
+            "requiredInventoryItem": "FreightPermit"
+        },
+        {
+            "fromScene": "Castle9",
+            "toScene": "Castle10",
+            "requiredInventoryItem": "FreightPermit"
+        },
+        {
+            "fromScene": "SyrupworksPressureLock",
+            "toScene": "SyrupworksRailhead",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksPressureLock",
+            "toScene": "Castle7",
+            "requiredInventoryItem": "SyrupworksSluiceOpen"
+        },
+        {
+            "fromScene": "SyrupworksPressureLock",
+            "toScene": "SyrupworksCounterflowReservoir",
+            "requiredInventoryItem": "SyrupworksSluiceOpen"
+        },
+        {
+            "fromScene": "SyrupworksPressureLock",
+            "toScene": "SyrupworksPumpHall",
+            "requiredInventoryItem": "SyrupworksSluiceOpen"
+        },
+        {
+            "fromScene": "DropfieldRoyalDispatch",
+            "toScene": "DropfieldDispatchLanding",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldRoyalDispatch",
+            "toScene": "DropfieldWindspan",
+            "requiredInventoryItem": "SecondWind"
+        },
+        {
+            "fromScene": "HarvestReceivingHall",
+            "toScene": "DropfieldWindspan",
+            "requiredInventoryItem": "WindspanReturnPermit"
+        },
+        {
+            "fromScene": "HarvestReceivingHall",
+            "toScene": "HarvestInspectionOffice",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastSporeHollows",
+            "toScene": "YeastProofingGalleries",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastSporeHollows",
+            "toScene": "YeastRestOven",
+            "requiredInventoryItem": "YeastSporeVentPermit"
+        },
+        {
+            "fromScene": "YeastSporeHollows",
+            "toScene": "YeastStarterVault",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastFermentationChimneys",
+            "toScene": "YeastRestOven",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastFermentationChimneys",
+            "toScene": "YeastStarterVault",
+            "requiredInventoryItem": "YeastChimneysReturn"
+        },
+        {
+            "fromScene": "Castle10",
+            "toScene": "Castle9",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle10",
+            "toScene": "Castle11",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksRailhead",
+            "toScene": "Castle12",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksRailhead",
+            "toScene": "SyrupworksPressureLock",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksCounterflowReservoir",
+            "toScene": "SyrupworksPressureLock",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksCounterflowReservoir",
+            "toScene": "SyrupworksServiceTunnel",
+            "requiredInventoryItem": "SyrupReservoirPassage"
+        },
+        {
+            "fromScene": "SyrupworksPumpHall",
+            "toScene": "SyrupworksPressureLock",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksPumpHall",
+            "toScene": "SyrupworksServiceTunnel",
+            "requiredInventoryItem": "PumpOverride"
+        },
+        {
+            "fromScene": "DropfieldDispatchLanding",
+            "toScene": "DropfieldLiftWorks",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldDispatchLanding",
+            "toScene": "DropfieldTetherSpire",
+            "requiredInventoryItem": "TetherSpireReturn"
+        },
+        {
+            "fromScene": "DropfieldDispatchLanding",
+            "toScene": "DropfieldRoyalDispatch",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestInspectionOffice",
+            "toScene": "HarvestReceivingHall",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestInspectionOffice",
+            "toScene": "ArchiveIndexVault",
+            "requiredInventoryItem": "ArchiveIndexInspectionPermit"
+        },
+        {
+            "fromScene": "HarvestInspectionOffice",
+            "toScene": "HarvestStampingGallery",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastProofingGalleries",
+            "toScene": "SyrupworksServiceTunnel",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastProofingGalleries",
+            "toScene": "YeastRestOven",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastProofingGalleries",
+            "toScene": "YeastSporeHollows",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastRestOven",
+            "toScene": "YeastProofingGalleries",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "YeastRestOven",
+            "toScene": "YeastSporeHollows",
+            "requiredInventoryItem": "YeastSporeVentPermit"
+        },
+        {
+            "fromScene": "YeastRestOven",
+            "toScene": "YeastFermentationChimneys",
+            "requiredInventoryItem": "YeastSporeVentPermit"
+        },
+        {
+            "fromScene": "YeastRestOven",
+            "toScene": "DropfieldCrosswind",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle11",
+            "toScene": "Castle10",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle11",
+            "toScene": "Castle12",
+            "requiredInventoryItem": "TransitSeal"
+        },
+        {
+            "fromScene": "Castle12",
+            "toScene": "Castle11",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle12",
+            "toScene": "SyrupworksRailhead",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "Castle12",
+            "toScene": "ArchiveFootnotes",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksServiceTunnel",
+            "toScene": "SyrupworksPumpHall",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksServiceTunnel",
+            "toScene": "SyrupworksCounterflowReservoir",
+            "requiredInventoryItem": "SyrupReservoirPassage"
+        },
+        {
+            "fromScene": "SyrupworksServiceTunnel",
+            "toScene": "YeastProofingGalleries",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "SyrupworksServiceTunnel",
+            "toScene": "HarvestServiceOutlet",
+            "requiredInventoryItem": "HarvestServicePermit"
+        },
+        {
+            "fromScene": "DropfieldLiftWorks",
+            "toScene": "DropfieldWatchPost",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldLiftWorks",
+            "toScene": "DropfieldDispatchLanding",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldTetherSpire",
+            "toScene": "DropfieldWatchPost",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldTetherSpire",
+            "toScene": "DropfieldDispatchLanding",
+            "requiredInventoryItem": "TetherSpireReturn"
+        },
+        {
+            "fromScene": "ArchiveIndexVault",
+            "toScene": "ArchiveFootnotes",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ArchiveIndexVault",
+            "toScene": "HarvestInspectionOffice",
+            "requiredInventoryItem": "ArchiveIndexInspectionPermit"
+        },
+        {
+            "fromScene": "HarvestStampingGallery",
+            "toScene": "HarvestInspectionOffice",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestStampingGallery",
+            "toScene": "HarvestServiceOutlet",
+            "requiredInventoryItem": "HarvestMasterCutoff"
+        },
+        {
+            "fromScene": "DropfieldCrosswind",
+            "toScene": "YeastRestOven",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldCrosswind",
+            "toScene": "DropfieldWatchPost",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ArchiveFootnotes",
+            "toScene": "Castle12",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ArchiveFootnotes",
+            "toScene": "ArchiveQuillCourt",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ArchiveFootnotes",
+            "toScene": "ArchiveErasedAnnex",
+            "requiredInventoryItem": "ArchiveMarginSeam"
+        },
+        {
+            "fromScene": "ArchiveFootnotes",
+            "toScene": "ArchiveIndexVault",
+            "requiredInventoryItem": "MarginLens"
+        },
+        {
+            "fromScene": "HarvestServiceOutlet",
+            "toScene": "HarvestStampingGallery",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestServiceOutlet",
+            "toScene": "SyrupworksServiceTunnel",
+            "requiredInventoryItem": "HarvestServicePermit"
+        },
+        {
+            "fromScene": "HarvestServiceOutlet",
+            "toScene": "HarvestFreightJunction",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldWatchPost",
+            "toScene": "DropfieldCrosswind",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldWatchPost",
+            "toScene": "DropfieldTetherSpire",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "DropfieldWatchPost",
+            "toScene": "DropfieldLiftWorks",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ArchiveQuillCourt",
+            "toScene": "ArchiveFootnotes",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ArchiveQuillCourt",
+            "toScene": "ArchiveSpecialCollections",
+            "requiredInventoryItem": "Millhand"
+        },
+        {
+            "fromScene": "ArchiveQuillCourt",
+            "toScene": "ExportYard",
+            "requiredInventoryItem": "ExportBankThreeSecured"
+        },
+        {
+            "fromScene": "ArchiveQuillCourt",
+            "toScene": "ArchiveSealedBindery",
+            "requiredInventoryItem": "ArchiveBinderyReturn"
+        },
+        {
+            "fromScene": "ArchiveErasedAnnex",
+            "toScene": "ArchiveSpecialCollections",
+            "requiredInventoryItem": "ArchiveMarginSeam"
+        },
+        {
+            "fromScene": "ArchiveErasedAnnex",
+            "toScene": "ArchiveFootnotes",
+            "requiredInventoryItem": "ArchiveMarginSeam"
+        },
+        {
+            "fromScene": "ArchiveErasedAnnex",
+            "toScene": "ArchiveSealedBindery",
+            "requiredInventoryItem": "MarginLens"
+        },
+        {
+            "fromScene": "HarvestFreightJunction",
+            "toScene": "HarvestServiceOutlet",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestFreightJunction",
+            "toScene": "HarvestSortingGallery",
+            "requiredInventoryItem": "FreightWatchKey"
+        },
+        {
+            "fromScene": "HarvestFreightJunction",
+            "toScene": "HarvestRejectFoundry",
+            "requiredInventoryItem": "HarvestReclaimerReturn"
+        },
+        {
+            "fromScene": "ArchiveSpecialCollections",
+            "toScene": "ArchiveQuillCourt",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ArchiveSpecialCollections",
+            "toScene": "ArchiveErasedAnnex",
+            "requiredInventoryItem": "ArchiveMarginSeam"
+        },
+        {
+            "fromScene": "ExportYard",
+            "toScene": "ExportHighChain",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportYard",
+            "toScene": "ArchiveQuillCourt",
+            "requiredInventoryItem": "ExportBankThreeSecured"
+        },
+        {
+            "fromScene": "ExportYard",
+            "toScene": "ExportEndingSchool",
+            "requiredInventoryItem": "ExportEndingBreakDrive"
+        },
+        {
+            "fromScene": "ExportYard",
+            "toScene": "ExportEndingWatch",
+            "requiredInventoryItem": "ExportEndingTakeWatch"
+        },
+        {
+            "fromScene": "ExportYard",
+            "toScene": "ExportEndingGranaries",
+            "requiredInventoryItem": "ExportEndingOpenGranaries"
+        },
+        {
+            "fromScene": "ArchiveSealedBindery",
+            "toScene": "ArchiveErasedAnnex",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ArchiveSealedBindery",
+            "toScene": "ArchiveQuillCourt",
+            "requiredInventoryItem": "ArchiveBinderyReturn"
+        },
+        {
+            "fromScene": "HarvestSortingGallery",
+            "toScene": "HarvestFreightJunction",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestSortingGallery",
+            "toScene": "HarvestKitchenVestibule",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestSortingGallery",
+            "toScene": "HarvestPersonnelOffice",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestRejectFoundry",
+            "toScene": "HarvestPersonnelOffice",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestRejectFoundry",
+            "toScene": "HarvestFreightJunction",
+            "requiredInventoryItem": "HarvestReclaimerReturn"
+        },
+        {
+            "fromScene": "ExportHighChain",
+            "toScene": "ExportReflectionGallery",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportHighChain",
+            "toScene": "ExportYard",
+            "requiredInventoryItem": "ExportBankThreeSecured"
+        },
+        {
+            "fromScene": "ExportEndingSchool",
+            "toScene": "ExportYard",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportEndingWatch",
+            "toScene": "ExportYard",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportEndingGranaries",
+            "toScene": "ExportYard",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestKitchenVestibule",
+            "toScene": "HarvestSortingGallery",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestKitchenVestibule",
+            "toScene": "HarvestMotherKitchen",
+            "requiredInventoryItem": "KitchenPassage"
+        },
+        {
+            "fromScene": "HarvestPersonnelOffice",
+            "toScene": "HarvestSortingGallery",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestPersonnelOffice",
+            "toScene": "HarvestRejectFoundry",
+            "requiredInventoryItem": "Millhand"
+        },
+        {
+            "fromScene": "ExportReflectionGallery",
+            "toScene": "ExportCatchWorks",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportReflectionGallery",
+            "toScene": "ExportHighChain",
+            "requiredInventoryItem": "ExportBankTwoSecured"
+        },
+        {
+            "fromScene": "HarvestMotherKitchen",
+            "toScene": "HarvestKitchenVestibule",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestMotherKitchen",
+            "toScene": "ExportCatchWorks",
+            "requiredInventoryItem": "ExportDiversion"
+        },
+        {
+            "fromScene": "ExportCatchWorks",
+            "toScene": "HarvestMotherKitchen",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportCatchWorks",
+            "toScene": "ExportReflectionGallery",
+            "requiredInventoryItem": "ExportBankOneSecured"
+        }
+    ]
+}

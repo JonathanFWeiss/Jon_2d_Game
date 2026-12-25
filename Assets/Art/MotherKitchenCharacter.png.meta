@@ -1,0 +1,1261 @@
+fileFormatVersion: 2
+guid: 4a15f23dd2d6ee64a9b6c35779594826
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5584704535422314835
+    second: MotherKitchenCharacter_0
+  - first:
+      213: -5753373359058882539
+    second: MotherKitchenCharacter_1
+  - first:
+      213: 3925171506242697855
+    second: MotherKitchenCharacter_2
+  - first:
+      213: 582521622187630382
+    second: MotherKitchenCharacter_3
+  - first:
+      213: 344755453691489341
+    second: MotherKitchenCharacter_4
+  - first:
+      213: -6967473665974713717
+    second: MotherKitchenCharacter_5
+  - first:
+      213: -406653930883843616
+    second: MotherKitchenCharacter_6
+  - first:
+      213: -5945814470268174043
+    second: MotherKitchenCharacter_7
+  - first:
+      213: -17048805710368580
+    second: MotherKitchenCharacter_8
+  - first:
+      213: 256406970623870021
+    second: MotherKitchenCharacter_9
+  - first:
+      213: 7950766683527600234
+    second: MotherKitchenCharacter_10
+  - first:
+      213: 2969661003861409188
+    second: MotherKitchenCharacter_11
+  - first:
+      213: 9205515896703438505
+    second: MotherKitchenCharacter_12
+  - first:
+      213: -945416192349226693
+    second: MotherKitchenCharacter_13
+  - first:
+      213: 6280484717016793474
+    second: MotherKitchenCharacter_14
+  - first:
+      213: -8488985244998566488
+    second: MotherKitchenCharacter_15
+  - first:
+      213: -5951805610448691297
+    second: MotherKitchenCharacter_16
+  - first:
+      213: 821955725935149412
+    second: MotherKitchenCharacter_17
+  - first:
+      213: 1294232985390204416
+    second: MotherKitchenCharacter_18
+  - first:
+      213: -413058626982902441
+    second: MotherKitchenCharacter_19
+  - first:
+      213: 662533846826808338
+    second: MotherKitchenCharacter_20
+  - first:
+      213: -2916498273015568472
+    second: MotherKitchenCharacter_21
+  - first:
+      213: 7021146274735637034
+    second: MotherKitchenCharacter_22
+  - first:
+      213: -1752070825647482953
+    second: MotherKitchenCharacter_23
+  - first:
+      213: -2850826765654073686
+    second: MotherKitchenCharacter_24
+  - first:
+      213: 8838055007907889932
+    second: MotherKitchenCharacter_25
+  - first:
+      213: -6215829095632606326
+    second: MotherKitchenCharacter_26
+  - first:
+      213: -4532630112452951051
+    second: MotherKitchenCharacter_27
+  - first:
+      213: 3250487413838154733
+    second: MotherKitchenCharacter_28
+  - first:
+      213: -366716814982368884
+    second: MotherKitchenCharacter_29
+  - first:
+      213: -4349319302384330470
+    second: MotherKitchenCharacter_30
+  - first:
+      213: -4920339183200138409
+    second: MotherKitchenCharacter_31
+  - first:
+      213: -1364365880089068559
+    second: MotherKitchenCharacter_32
+  - first:
+      213: -2307146826524032050
+    second: MotherKitchenCharacter_33
+  - first:
+      213: -1826778726123319605
+    second: MotherKitchenCharacter_34
+  - first:
+      213: 9209423145457486102
+    second: MotherKitchenCharacter_35
+  - first:
+      213: 1727519517785306612
+    second: MotherKitchenCharacter_36
+  - first:
+      213: -4252382583325971689
+    second: MotherKitchenCharacter_37
+  - first:
+      213: 3175078896738613683
+    second: MotherKitchenCharacter_38
+  - first:
+      213: 751295730582185629
+    second: MotherKitchenCharacter_39
+  - first:
+      213: -5601637400910658391
+    second: MotherKitchenCharacter_40
+  - first:
+      213: 978872508005385655
+    second: MotherKitchenCharacter_41
+  - first:
+      213: -8417345702547804650
+    second: MotherKitchenCharacter_42
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_0
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 0
+        width: 909
+        height: 1504
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3592c599f2bd08d40800000000000000
+      internalID: 5584704535422314835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_1
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 1383
+        width: 111
+        height: 103
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5107911a969e720b0800000000000000
+      internalID: -5753373359058882539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_2
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 1457
+        width: 19
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7ab41040b2097630800000000000000
+      internalID: 3925171506242697855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_3
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 1282
+        width: 59
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2f5a7c3458851800800000000000000
+      internalID: 582521622187630382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_4
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 1343
+        width: 17
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3ce8af2241d8c400800000000000000
+      internalID: 344755453691489341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_5
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 833
+        width: 173
+        height: 464
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8240b5bd9f8e4f90800000000000000
+      internalID: -6967473665974713717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_6
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 1279
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e9f62787664b5af0800000000000000
+      internalID: -406653930883843616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_7
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 1023
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 521c947dd393c7da0800000000000000
+      internalID: -5945814470268174043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_8
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 975
+        width: 21
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb0f9c7933e63cff0800000000000000
+      internalID: -17048805710368580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_9
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 950
+        width: 21
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54448f108c0fe8300800000000000000
+      internalID: 256406970623870021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_10
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 878
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a685ca77c2cc65e60800000000000000
+      internalID: 7950766683527600234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_11
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 752
+        width: 81
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ad3d76f2fa563920800000000000000
+      internalID: 2969661003861409188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_12
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 775
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ae48356fef80cf70800000000000000
+      internalID: 9205515896703438505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_13
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 695
+        width: 43
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b393f1a6bf431e2f0800000000000000
+      internalID: -945416192349226693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_14
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 703
+        width: 23
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2814e0f1393c82750800000000000000
+      internalID: 6280484717016793474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_15
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 597
+        width: 33
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8adf35075e0113a80800000000000000
+      internalID: -8488985244998566488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_16
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 657
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9f5701d450f66da0800000000000000
+      internalID: -5951805610448691297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_17
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 655
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4618679b06c286b00800000000000000
+      internalID: 821955725935149412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_18
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 341
+        width: 107
+        height: 233
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 006c6c60b0a06f110800000000000000
+      internalID: 1294232985390204416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_19
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 565
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75506430e55844af0800000000000000
+      internalID: -413058626982902441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_20
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 543
+        width: 53
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 214f8cff50bc13900800000000000000
+      internalID: 662533846826808338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_21
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 558
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a7edd0e5448687d0800000000000000
+      internalID: -2916498273015568472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_22
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 581
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a22cca5565f107160800000000000000
+      internalID: 7021146274735637034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_23
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 504
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b7d4ffedd46fa7e0800000000000000
+      internalID: -1752070825647482953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_24
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 509
+        width: 21
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aae53053924df68d0800000000000000
+      internalID: -2850826765654073686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_25
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 497
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0346b3243417aa70800000000000000
+      internalID: 8838055007907889932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_26
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 479
+        width: 25
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8be742de50fcb9a0800000000000000
+      internalID: -6215829095632606326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_27
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 463
+        width: 21
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f3c0097decd811c0800000000000000
+      internalID: -4532630112452951051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_28
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 445
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: deb83b0c41d0c1d20800000000000000
+      internalID: 3250487413838154733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_29
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 409
+        width: 21
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8130ddeff829eaf0800000000000000
+      internalID: -366716814982368884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_30
+      rect:
+        serializedVersion: 2
+        x: 848
+        y: 420
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a19d1ae532d14a3c0800000000000000
+      internalID: -4349319302384330470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_31
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 371
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75b8beaf49177bbb0800000000000000
+      internalID: -4920339183200138409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_32
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 361
+        width: 33
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fbb0a5f57cc01de0800000000000000
+      internalID: -1364365880089068559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_33
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 383
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec38d506f2e5bffd0800000000000000
+      internalID: -2307146826524032050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_34
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 213
+        width: 83
+        height: 115
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcecd226d6af5a6e0800000000000000
+      internalID: -1826778726123319605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_35
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 306
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6190143ae817ecf70800000000000000
+      internalID: 9209423145457486102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_36
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 267
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f5b52049d169f710800000000000000
+      internalID: 1727519517785306612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_37
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 272
+        width: 29
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71b2ccf02908cf4c0800000000000000
+      internalID: -4252382583325971689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_38
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 191
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b9b1fd2f65201c20800000000000000
+      internalID: 3175078896738613683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_39
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 71
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d966e968c732d6a00800000000000000
+      internalID: 751295730582185629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_40
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 81
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a48d2e667cf242b0800000000000000
+      internalID: -5601637400910658391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_41
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 33
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b58e081c57a59d00800000000000000
+      internalID: 978872508005385655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MotherKitchenCharacter_42
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 31
+        width: 39
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61e2af73ea49f2b80800000000000000
+      internalID: -8417345702547804650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      MotherKitchenCharacter_0: 5584704535422314835
+      MotherKitchenCharacter_1: -5753373359058882539
+      MotherKitchenCharacter_10: 7950766683527600234
+      MotherKitchenCharacter_11: 2969661003861409188
+      MotherKitchenCharacter_12: 9205515896703438505
+      MotherKitchenCharacter_13: -945416192349226693
+      MotherKitchenCharacter_14: 6280484717016793474
+      MotherKitchenCharacter_15: -8488985244998566488
+      MotherKitchenCharacter_16: -5951805610448691297
+      MotherKitchenCharacter_17: 821955725935149412
+      MotherKitchenCharacter_18: 1294232985390204416
+      MotherKitchenCharacter_19: -413058626982902441
+      MotherKitchenCharacter_2: 3925171506242697855
+      MotherKitchenCharacter_20: 662533846826808338
+      MotherKitchenCharacter_21: -2916498273015568472
+      MotherKitchenCharacter_22: 7021146274735637034
+      MotherKitchenCharacter_23: -1752070825647482953
+      MotherKitchenCharacter_24: -2850826765654073686
+      MotherKitchenCharacter_25: 8838055007907889932
+      MotherKitchenCharacter_26: -6215829095632606326
+      MotherKitchenCharacter_27: -4532630112452951051
+      MotherKitchenCharacter_28: 3250487413838154733
+      MotherKitchenCharacter_29: -366716814982368884
+      MotherKitchenCharacter_3: 582521622187630382
+      MotherKitchenCharacter_30: -4349319302384330470
+      MotherKitchenCharacter_31: -4920339183200138409
+      MotherKitchenCharacter_32: -1364365880089068559
+      MotherKitchenCharacter_33: -2307146826524032050
+      MotherKitchenCharacter_34: -1826778726123319605
+      MotherKitchenCharacter_35: 9209423145457486102
+      MotherKitchenCharacter_36: 1727519517785306612
+      MotherKitchenCharacter_37: -4252382583325971689
+      MotherKitchenCharacter_38: 3175078896738613683
+      MotherKitchenCharacter_39: 751295730582185629
+      MotherKitchenCharacter_4: 344755453691489341
+      MotherKitchenCharacter_40: -5601637400910658391
+      MotherKitchenCharacter_41: 978872508005385655
+      MotherKitchenCharacter_42: -8417345702547804650
+      MotherKitchenCharacter_5: -6967473665974713717
+      MotherKitchenCharacter_6: -406653930883843616
+      MotherKitchenCharacter_7: -5945814470268174043
+      MotherKitchenCharacter_8: -17048805710368580
+      MotherKitchenCharacter_9: 256406970623870021
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

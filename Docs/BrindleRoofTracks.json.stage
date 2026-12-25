@@ -1,0 +1,89 @@
+[
+  {
+    "id": "brindle-roof-duel",
+    "displayName": "Captain Brindle",
+    "beats": [
+      {
+        "id": "first-chalk",
+        "grantFlag": "brindle-duel-intro",
+        "grantMessage": "Watch the chalked landing square.",
+        "lines": [
+          {"id":"01","speaker":"Robin","text":"Is that where I’m going to die?"},
+          {"id":"02","speaker":"Brindle","text":"Landing square. Clear it, please."},
+          {"id":"03","speaker":"Robin","text":"You’ve got the whole roof."},
+          {"id":"04","speaker":"Brindle","text":"I put in for this bit.","actionLabel":"begin"}
+        ]
+      },
+      {
+        "id":"second-attempt","requiredFlag":"brindle-attempt-2","skipIfUnavailable":true,"allowSameVisit":true,"grantFlag":"brindle-rematch-2-heard",
+        "lines":[
+          {"id":"01","speaker":"Robin","text":"I’ve had a look at your application."},
+          {"id":"02","speaker":"Brindle","text":"And?"},
+          {"id":"03","speaker":"Robin","text":"Objection from the tenant.","actionLabel":"begin"}
+        ]
+      },
+      {
+        "id":"third-attempt-drop","requiredFlag":"brindle-attempt-3-fatal","skipIfUnavailable":true,"allowSameVisit":true,"grantFlag":"brindle-rematch-3-heard",
+        "lines":[
+          {"id":"01","speaker":"Brindle","text":"Your feet. Watch the shadow between your feet."},
+          {"id":"02","speaker":"Robin","text":"Are you giving me lessons?"},
+          {"id":"03","speaker":"Brindle","text":"I require this roof by four.","actionLabel":"begin"}
+        ]
+      },
+      {
+        "id":"third-attempt-other","requiredFlag":"brindle-attempt-3-other","skipIfUnavailable":true,"allowSameVisit":true,"grantFlag":"brindle-rematch-3-heard",
+        "lines":[
+          {"id":"01","speaker":"Brindle","text":"Better. You kept your guard up."},
+          {"id":"02","speaker":"Robin","text":"Don’t tell the King. He pays by the day.","actionLabel":"begin"}
+        ]
+      },
+      {
+        "id":"fourth-attempt","requiredFlag":"brindle-attempt-4","skipIfUnavailable":true,"allowSameVisit":true,"grantFlag":"brindle-rematch-4-heard",
+        "lines":[{"id":"01","speaker":"Brindle","text":"Mind the wet chalk.","actionLabel":"begin"}]
+      },
+      {
+        "id":"fifth-attempt","requiredFlag":"brindle-attempt-5","skipIfUnavailable":true,"allowSameVisit":true,"grantFlag":"brindle-rematch-5-heard",
+        "lines":[{"id":"01","speaker":"Robin","text":"Same bit of roof?","actionLabel":"begin"}]
+      },
+      {
+        "id":"sixth-attempt","requiredFlag":"brindle-attempt-6","skipIfUnavailable":true,"allowSameVisit":true,"grantFlag":"brindle-rematch-6-heard",
+        "lines":[{"id":"01","speaker":"Brindle","text":"Put your bag down. You’ll want both hands.","actionLabel":"begin"}]
+      },
+      {
+        "id":"yield","requiredItem":"BrindleRoofDuel","allowSameVisit":true,"grantFlag":"brindle-roof-yield-heard",
+        "lines":[
+          {"id":"01","speaker":"Brindle","text":"You’ve fought a drop company before."},
+          {"id":"02","speaker":"Robin","text":"I’ve worked for a roofer."}
+        ]
+      }
+    ]
+  },
+  {
+    "id":"brindle-roof-watch",
+    "displayName":"Captain Brindle's watch",
+    "beats":[
+      {
+        "id":"terms-of-surrender","requiredItem":"BrindleRoofDuel","requiredFlag":"brindle-roof-yield-heard","grantFlag":"brindle-watch-returned","grantClue":"brindle-watch-timetable",
+        "grantMessage":"Brindle has his watch. The two-sided timetable is recorded.",
+        "lines":[
+          {"id":"01","speaker":"Brindle","text":"My watch."},
+          {"id":"02","speaker":"The watch","text":"Under the lid, a timetable. The last entry reads EAST MILL, 4.10, BOTH SIDES. The mill clock shows 4.08.","actionLabel":"inspect"},
+          {"id":"03","speaker":"Robin","text":"Both sides of what?"},
+          {"id":"04","speaker":"Brindle","text":"Give it here.","choices":[{"label":"Hand it back","grantFlag":"brindle-watch-courtesy"},{"label":"Take a rubbing first","grantFlag":"brindle-watch-copy"}]},
+          {"id":"05","speaker":"Robin","text":"You got all your boys out?","requiredFlag":"brindle-watch-courtesy"},
+          {"id":"06","speaker":"Brindle","text":"Yes. Thank you.","requiredFlag":"brindle-watch-courtesy"},
+          {"id":"07","speaker":"The portal","text":"He tries to fit his head back through the portal at the angle it went in. Robin helps turn the helmet.","requiredFlag":"brindle-watch-courtesy"},
+          {"id":"08","speaker":"Brindle","text":"Copy both columns. Otherwise you’ll have the hours wrong.","requiredFlag":"brindle-watch-copy"},
+          {"id":"09","speaker":"Robin","text":"You don’t mind?","requiredFlag":"brindle-watch-copy"},
+          {"id":"10","speaker":"Brindle","text":"I mind a great deal. You’re copying it anyway.","requiredFlag":"brindle-watch-copy"},
+          {"id":"11","speaker":"The watch","text":"Brindle winds the watch with his thumbnail."},
+          {"id":"12","speaker":"Brindle","text":"Your name, please. For the report."},
+          {"id":"13","speaker":"Robin","text":"Robin."},
+          {"id":"14","speaker":"Brindle","text":"Robin what?"},
+          {"id":"15","speaker":"Robin","text":"Just Robin."},
+          {"id":"16","speaker":"The report","text":"Brindle rules a neat line through the remaining space.","actionLabel":"return watch"}
+        ]
+      }
+    ]
+  }
+]

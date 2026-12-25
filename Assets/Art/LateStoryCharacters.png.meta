@@ -1,0 +1,326 @@
+fileFormatVersion: 2
+guid: d1f864718f3db204a8f55176386fc227
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 71248330216090351
+    second: LateStoryCharacters_0
+  - first:
+      213: -2234241669328558975
+    second: LateStoryCharacters_1
+  - first:
+      213: -2134347862813323554
+    second: LateStoryCharacters_2
+  - first:
+      213: 7650938236068304488
+    second: LateStoryCharacters_3
+  - first:
+      213: 1953308251229695220
+    second: LateStoryCharacters_4
+  - first:
+      213: -6403548996519216729
+    second: LateStoryCharacters_5
+  - first:
+      213: 5158687555418900142
+    second: LateStoryCharacters_6
+  - first:
+      213: 1219234691238312378
+    second: LateStoryCharacters_7
+  - first:
+      213: -3715891903231720120
+    second: LateStoryCharacters_8
+  - first:
+      213: 346251737132474602
+    second: LateStoryCharacters_9
+  - first:
+      213: 4755899146914266612
+    second: LateStoryCharacters_10
+  - first:
+      213: 5537109313730681169
+    second: LateStoryCharacters_11
+  - first:
+      213: -2562174414082778255
+    second: LateStoryCharacters_12
+  - first:
+      213: -5351752490998529600
+    second: LateStoryCharacters_13
+  - first:
+      213: 7942793803637715334
+    second: LateStoryCharacters_14
+  - first:
+      213: -9210593928841464829
+    second: LateStoryCharacters_15
+  - first:
+      213: 4699734724560666880
+    second: LateStoryCharacters_16
+  - first:
+      213: -231682261173404365
+    second: LateStoryCharacters_17
+  - first:
+      213: -2793552553087531464
+    second: LateStoryCharacters_18
+  - first:
+      213: 3214961595066176305
+    second: LateStoryCharacters_19
+  - first:
+      213: 3308322606534750400
+    second: LateStoryCharacters_20
+  - first:
+      213: 4726770647163696794
+    second: LateStoryCharacters_21
+  - first:
+      213: -1724064200283899118
+    second: LateStoryCharacters_22
+  - first:
+      213: -3968651467928552889
+    second: LateStoryCharacters_23
+  - first:
+      213: 4131504896201003288
+    second: LateStoryCharacters_24
+  - first:
+      213: 5640992476676138639
+    second: LateStoryCharacters_25
+  - first:
+      213: 2179714608606348103
+    second: LateStoryCharacters_26
+  - first:
+      213: -5511667849499917634
+    second: LateStoryCharacters_27
+  - first:
+      213: -1964594101074003654
+    second: LateStoryCharacters_28
+  - first:
+      213: 781152162836065672
+    second: LateStoryCharacters_29
+  - first:
+      213: 1281498192590525973
+    second: LateStoryCharacters_30
+  - first:
+      213: -7268340098692116880
+    second: LateStoryCharacters_31
+  - first:
+      213: 6964234670670990843
+    second: LateStoryCharacters_32
+  - first:
+      213: -3318477329555973647
+    second: LateStoryCharacters_33
+  - first:
+      213: 1913382172779453596
+    second: LateStoryCharacters_34
+  - first:
+      213: -8652497693528130277
+    second: LateStoryCharacters_35
+  - first:
+      213: 1803337045833555207
+    second: LateStoryCharacters_36
+  - first:
+      213: -9208447451201523745
+    second: LateStoryCharacters_37
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: CaptainBrindle
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 94
+        width: 476
+        height: 730
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a598641ac0d0ea419bbabf301fd77e1
+      internalID: -1868494915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CollectorLen
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 96
+        width: 342
+        height: 696
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4af8bac3509ae204d98650010dbcb2ae
+      internalID: -826375472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MillApprentice
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 94
+        width: 390
+        height: 700
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6210cdb300f7834cb2106c639b86ff6
+      internalID: -1559976237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: cb0523cfc2d73284b8e9002cd4c40e97
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      CaptainBrindle: -1868494915
+      CollectorLen: -826375472
+      MillApprentice: -1559976237
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

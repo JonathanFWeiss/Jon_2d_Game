@@ -8,15 +8,18 @@ public sealed class SceneMapConnection
 {
     public string fromScene;
     public string toScene;
+    public string requiredInventoryItem;
 
     public SceneMapConnection()
     {
     }
 
-    public SceneMapConnection(string fromScene, string toScene)
+    public SceneMapConnection(string fromScene, string toScene, string requiredInventoryItem = null)
     {
         this.fromScene = fromScene;
         this.toScene = toScene;
+        this.requiredInventoryItem = string.IsNullOrWhiteSpace(requiredInventoryItem)
+            ? string.Empty : requiredInventoryItem.Trim();
     }
 }
 
@@ -50,7 +53,7 @@ public sealed class SceneMapGraph
                 if (!seenConnections.Add(key))
                     continue;
 
-                connections.Add(new SceneMapConnection(fromScene, toScene));
+                connections.Add(new SceneMapConnection(fromScene, toScene, connection.requiredInventoryItem));
             }
         }
 
@@ -242,11 +245,13 @@ public static class SceneMapDataLoader
     {
         List<SceneMapConnection> connections = new List<SceneMapConnection>();
         RoomTransition[] transitions =
-            UnityEngine.Object.FindObjectsByType<RoomTransition>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            UnityEngine.Object.FindObjectsByType<RoomTransition>(FindObjectsInactive.Include);
 
         foreach (RoomTransition transition in transitions)
         {
-            if (transition == null || string.IsNullOrWhiteSpace(transition.sceneToLoad))
+            if (transition == null || !transition.isActiveAndEnabled ||
+                string.IsNullOrWhiteSpace(transition.sceneToLoad) ||
+                !Application.CanStreamedLevelBeLoaded(transition.sceneToLoad))
                 continue;
 
             Scene transitionScene = transition.gameObject.scene;
@@ -254,7 +259,7 @@ public static class SceneMapDataLoader
                 ? transitionScene.name
                 : SceneManager.GetActiveScene().name;
 
-            connections.Add(new SceneMapConnection(fromScene, transition.sceneToLoad));
+            connections.Add(new SceneMapConnection(fromScene, transition.sceneToLoad, transition.RequiredInventoryItem));
         }
 
         string activeSceneName = SceneManager.GetActiveScene().name;

@@ -28,6 +28,11 @@ public class JonCharacterController : MonoBehaviour
     [SerializeField] private float jumpBufferTime = 0.15f;
     private bool doubleJumpAvailable = true; // Tracks if the player can still double jump
     private bool airDashAvailable = true; // Tracks if the player can still air dash
+    // Second Wind is an additional, rising midair burst granted by the later flight harness.
+    private bool secondWindAvailable = true, secondWindRequested, isSecondWindBurst;
+    [SerializeField, Min(.05f)] private float secondWindDuration = .18f;
+    [SerializeField, Min(0f)] private float secondWindRiseSpeed = 5.5f;
+    [SerializeField, Min(.1f)] private float secondWindHorizontalMultiplier = 1.2f;
     [SerializeField] private bool canDash = true; // For if the player can air dash or not, set in inspector
     [SerializeField] private bool canDoubleJump = true;//for if the player can double jump or not, set in inspector
     [SerializeField] private bool canWallJump = true;//for if the player can wall jump or not, set in inspector
@@ -59,6 +64,9 @@ public class JonCharacterController : MonoBehaviour
     }
 
     public bool IsDashing => isDashing;
+    public bool HasSecondWind => PlayerData.HasInventoryItem(PlayerData.SecondWindItemName);
+    public bool SecondWindAvailable => HasSecondWind && secondWindAvailable;
+    public bool IsSecondWindBurst => isSecondWindBurst;
 
     public bool isGrounded { get; private set; }
     private float canBeGroundedTime = 0f;
@@ -251,6 +259,8 @@ public class JonCharacterController : MonoBehaviour
     private bool swimSprintRequested;
     private bool decelerateFromSwimSprint;
     private float currentSwimSpeed;
+    private float currentSwimVerticalSpeed;
+    private bool allowVerticalSwimming;
     private float swimSprintDirection = 1f;
     private float swimSprintBurstEndTime = float.NegativeInfinity;
     private float swimReentryDisabledUntil = float.NegativeInfinity;
@@ -668,6 +678,7 @@ public class JonCharacterController : MonoBehaviour
         {
             doubleJumpAvailable = canDoubleJump;
             airDashAvailable = canDash;
+            secondWindAvailable = true;
         }
         if (SpellCastRequested && !isGettingHit)
         {
@@ -742,7 +753,8 @@ public class JonCharacterController : MonoBehaviour
             }
             // Implement dash logic here
             //rb.AddForce(new Vector2(dashForce, 0), ForceMode2D.Impulse);
-            dashCoroutine = StartCoroutine(DashCoroutine(dashDuration));
+            dashCoroutine = StartCoroutine(DashCoroutine(secondWindRequested ? secondWindDuration : dashDuration, secondWindRequested));
+            secondWindRequested = false;
             dashRequested = false;
         }
 
@@ -789,23 +801,26 @@ public class JonCharacterController : MonoBehaviour
             return;
         }
 
-        if (isDashing || Time.time < nextDashTime)
+        if (isDashing || dashRequested || Time.time < nextDashTime)
         {
             return;
         }
 
-        if (!isGrounded && !airDashAvailable)
-        {
+        bool useSecondWind = !isGrounded && !airDashAvailable;
+        if (useSecondWind && !SecondWindAvailable)
             return;
+        if (useSecondWind)
+        {
+            secondWindAvailable = false;
+            secondWindRequested = true;
         }
-
+        else
+        {
+            secondWindRequested = false;
+            if (!isGrounded) airDashAvailable = false;
+        }
         dashRequested = true;
         nextDashTime = Time.time + dashCooldown;
-
-        if (!isGrounded)
-        {
-            airDashAvailable = false;
-        }
 
         Debug.Log("Dash action triggered");
 
@@ -957,6 +972,10 @@ public class JonCharacterController : MonoBehaviour
         if (!isWallSliding && !isGettingHit)
         {
             velocity.x = movementVector.x * GetCurrentMovementSpeed();
+            if(isGrounded&&groundCheckTransform!=null)
+                velocity.x+=ConveyorBelt.VelocityAt(groundCheckTransform.position,gameObject.scene);
+            else if(!isGrounded&&!isSwimming)
+                velocity.x+=WindGustField.At(rb.position,gameObject.scene,true);
         }
 
         foreach (DecayingMovementVelocity extraVelocity in extraHorizontalMovementVelocities)
@@ -972,13 +991,15 @@ public class JonCharacterController : MonoBehaviour
         rb.linearVelocity = velocity;
     }
 
-    public void SetSwimming(bool shouldSwim)
+    public void SetSwimming(bool shouldSwim, bool allowVerticalMovement = false)
     {
         if (shouldSwim && Time.time < swimReentryDisabledUntil)
         {
             return;
         }
 
+        // Existing shallow-water volumes remain horizontal-only; deep pools opt in.
+        allowVerticalSwimming = shouldSwim && allowVerticalMovement;
         if (isSwimming == shouldSwim && wasSwimming == shouldSwim)
         {
             return;
@@ -1025,12 +1046,15 @@ public class JonCharacterController : MonoBehaviour
         rb.angularVelocity = 0f;
 
         dashRequested = false;
+        secondWindRequested = false;
+        secondWindAvailable = true;
         isJumpSustaining = false;
         didAirHang = false;
         isWallSliding = false;
         isSwimSprinting = false;
         decelerateFromSwimSprint = false;
         currentSwimSpeed = 0f;
+        currentSwimVerticalSpeed = 0f;
         doubleJumpAvailable = canDoubleJump;
         airDashAvailable = canDash;
 
@@ -1053,6 +1077,7 @@ public class JonCharacterController : MonoBehaviour
         swimSprintRequested = false;
         decelerateFromSwimSprint = false;
         currentSwimSpeed = 0f;
+        currentSwimVerticalSpeed = 0f;
     }
 
     private void ApplySwimmingMovement()
@@ -1115,7 +1140,14 @@ public class JonCharacterController : MonoBehaviour
             decelerateFromSwimSprint = false;
         }
 
-        rb.linearVelocity = new Vector2(currentSwimSpeed, 0f);
+        float verticalTarget = allowVerticalSwimming ? movementVector.y * swimSpeed : 0f;
+        float verticalAcceleration = Mathf.Abs(verticalTarget) > swimInputThreshold
+            ? swimAcceleration : swimDeceleration;
+        currentSwimVerticalSpeed = allowVerticalSwimming
+            ? Mathf.MoveTowards(currentSwimVerticalSpeed, verticalTarget,
+                Mathf.Max(0f, verticalAcceleration) * Time.fixedDeltaTime)
+            : 0f;
+        rb.linearVelocity = new Vector2(currentSwimSpeed, currentSwimVerticalSpeed) + SwimmingFlowField.At(rb.position);
     }
 
     private void QueueSwimSprint()
@@ -1395,7 +1427,7 @@ public class JonCharacterController : MonoBehaviour
         return facing == 0f ? 1f : facing;
     }
 
-    IEnumerator DashCoroutine(float seconds)
+    IEnumerator DashCoroutine(float seconds, bool secondWind = false)
     {
 //        Debug.Log("Starting dash coroutine");
         if (isDashing)
@@ -1404,11 +1436,15 @@ public class JonCharacterController : MonoBehaviour
             yield break;
         }
         isDashing = true;
+        isSecondWindBurst = secondWind;
+        if (secondWind) SecondWindBurstVisual.Spawn(transform.position, dashDirection);
         BeamHazard.IgnorePlayerCollisionsForDash(this);
         isJumpSustaining = false;
         didAirHang = false;
         rb.gravityScale = 0; // Disable gravity
-        rb.linearVelocity = new Vector2(dashDirection * dashSpeed, 0); // Apply force
+        rb.linearVelocity = secondWind
+            ? new Vector2(dashDirection * dashSpeed * secondWindHorizontalMultiplier, secondWindRiseSpeed)
+            : new Vector2(dashDirection * dashSpeed, 0);
         yield return new WaitForSeconds(seconds); // Wait for dash duration
 
         Vector2 dashExitVelocity = rb.linearVelocity;
@@ -1425,6 +1461,7 @@ public class JonCharacterController : MonoBehaviour
 
         rb.gravityScale = defaultGravityScale; // Restore gravity
         isDashing = false;
+        isSecondWindBurst = false;
         dashCoroutine = null;
     }
 
@@ -1465,7 +1502,7 @@ public class JonCharacterController : MonoBehaviour
         if (isAttacking || isPogoing || isUpSlashing || isSpellCasting || SpellCastRequested || isLedgeGrabbing || isLedgePullingUp)
             return;
 
-        if (PlayerData.Energy < spellEnergyCost)
+        if (PlayerData.Energy < TravelEquipment.SpellCost(spellEnergyCost))
         {
             PlayInsufficientSpellEnergyVoice();
             Debug.Log("Not enough energy to cast spell.");
@@ -1487,7 +1524,7 @@ public class JonCharacterController : MonoBehaviour
         isSpellCasting = false;
         GameObject spell = Instantiate(SpellPrefab, rb.position, Quaternion.identity);
         PlayerData.RestoreFullHP(); //do the effect now
-        PlayerData.RemoveEnergy(spellEnergyCost);
+        PlayerData.RemoveEnergy(TravelEquipment.SpellCost(spellEnergyCost));
         yield return new WaitForSeconds(3f); // visual after effect
         Destroy(spell);
         
@@ -1512,6 +1549,7 @@ public class JonCharacterController : MonoBehaviour
         isSwimSprinting = false;
         decelerateFromSwimSprint = false;
         currentSwimSpeed = 0f;
+        currentSwimVerticalSpeed = 0f;
         ClearExtraHorizontalMovementVelocities();
 
         if (gettingHitCoroutine != null)
@@ -1577,6 +1615,8 @@ public class JonCharacterController : MonoBehaviour
 
         ClearBufferedJump();
         dashRequested = false;
+        secondWindRequested = false;
+        secondWindAvailable = true;
         attackRequested = false;
         jumpcutRequested = false;
         pogoRequested = false;
@@ -2106,6 +2146,8 @@ public class JonCharacterController : MonoBehaviour
         }
 
         isDashing = false;
+        isSecondWindBurst = false;
+        secondWindRequested = false;
         if (!isLedgeGrabbing && !isLedgePullingUp && !isSwimming)
         {
             rb.gravityScale = defaultGravityScale;
@@ -2732,6 +2774,22 @@ public class JonCharacterController : MonoBehaviour
             //            Debug.Log($"Attack hit detected on {hit.gameObject.name} at position {hit.transform.position}");
             if (hit == null)//||hit.isTrigger == true)
                 continue;
+            // A living nursery spring is a traversal prop, not an enemy. It
+            // must accept the actual down-strike before giving the normal pogo
+            // impulse. Ordinary targets retain their existing behavior below.
+            var spring=hit.attachedRigidbody!=null?hit.attachedRigidbody.GetComponent<CultureSpringBud>():null;
+            if(spring!=null)
+            {
+                if(Time.time>=nextPogoBounceTime&&spring.TryPogo(rb.position))
+                {
+                    rb.gravityScale=defaultGravityScale;
+                    rb.linearVelocity=new Vector2(rb.linearVelocity.x,1.2f*jumpForce);
+                    isJumpSustaining=false;
+                    didAirHang=false;
+                    nextPogoBounceTime=Time.time+pogoBounceCooldown;
+                }
+                continue;
+            }
             if (hit.attachedRigidbody != null)
                 if (Time.time >= nextPogoBounceTime)
                 {
@@ -2854,7 +2912,9 @@ public class JonCharacterController : MonoBehaviour
                 return false;
             }
 
-            PlayerData.AddEnergy(energyGainPerSuccessfulHit);
+            if (trackedHealthBeforeDamage && component is EnemyBase enemy && TryGetTrackedHealthValue(component, out int bestiaryHpAfter))
+                BestiaryProgress.ObservePlayerHit(enemy, healthBeforeDamage, bestiaryHpAfter);
+            if (!(component is BrindleChalkTile)) PlayerData.AddEnergy(energyGainPerSuccessfulHit);
             //            Debug.Log($"Energy gained. Total energy: {PlayerData.Energy}");
             return true;
         }
@@ -2924,7 +2984,7 @@ public class JonCharacterController : MonoBehaviour
 
     private bool ShouldIgnorePlayerAttackPushback(Rigidbody2D hitRigidbody)
     {
-        return hitRigidbody != null && hitRigidbody.GetComponentInParent<BossBase>() != null;
+        return hitRigidbody != null && (hitRigidbody.GetComponentInParent<BossBase>() != null || hitRigidbody.GetComponent<BrindleChalkTile>() != null || hitRigidbody.GetComponent<BrindleDropCaptain>() != null);
     }
 
 

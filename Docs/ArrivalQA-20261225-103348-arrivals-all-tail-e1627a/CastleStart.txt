@@ -1,0 +1,8 @@
+Room: CastleStart
+Fixture entry: authored scene default
+Entry selection: Actual authored new-game start
+Hero: (-80.70, 4.74, 0.00)
+Camera viewport: (0.33, 0.46, 10.00)
+Grounded: True Swimming: False
+HP: 3/3
+No active slot. No enemies disabled or rewards granted.

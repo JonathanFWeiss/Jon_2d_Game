@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/MainMenu.unity
+    guid: 80a22401ca884964f9f2178da1b2a092
+  - enabled: 1
+    path: Assets/Scenes/SampleScene.unity
+    guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Scenes/Mario1-1.unity
+    guid: 51e21f87fe3bbc943ad4737279780b59
+  - enabled: 1
+    path: Assets/Scenes/AllTheMechanics.unity
+    guid: 1fd4ef7168d1ad747a1f783c42f66473
+  - enabled: 1
+    path: Assets/Scenes/CastleStart.unity
+    guid: ca3ea2fedbd0749419dfac66bd79563c
+  - enabled: 1
+    path: Assets/Scenes/Castle2.unity
+    guid: 4647873a5430f3b4cba63cab057d029f
+  - enabled: 1
+    path: Assets/Scenes/Castle3.unity
+    guid: 557a62e0a8529574b90d0d7a40e545bd
+  - enabled: 1
+    path: Assets/Scenes/Castle4.unity
+    guid: 5bc4510c1d0a1854fb09212dec10d464
+  - enabled: 1
+    path: Assets/Scenes/Castle5.unity
+    guid: 343054a7abd7cb248aec03338fed224c
+  - enabled: 1
+    path: Assets/Scenes/Castle6.unity
+    guid: 9880ceb19c82f1a46bf885a1041bafda
+  - enabled: 1
+    path: Assets/Scenes/Castle7.unity
+    guid: 02e4a2cae3445184da855ffa8fd051b9
+  - enabled: 1
+    path: Assets/Scenes/Castle8.unity
+    guid: eda551a3380b9f1469201dab7a761941
+  - enabled: 1
+    path: Assets/Scenes/Castle9.unity
+    guid: 9b583b418dad2684abb48c555680b34c
+  - enabled: 1
+    path: Assets/Scenes/Castle10.unity
+    guid: 96bfbfea975c96f4ea2a75409c582c41
+  - enabled: 1
+    path: Assets/Scenes/Castle11.unity
+    guid: 782c6fab98d59554fb2dd19bd1253d2e
+  - enabled: 1
+    path: Assets/Scenes/Castle12.unity
+    guid: 1fa090c3bd7a39e44b6f5651c4028bf3
+  - enabled: 1
+    path: Assets/Scenes/SyrupworksRailhead.unity
+    guid: ef10eb7ea13785b42ac02eb47799d83c
+  - enabled: 1
+    path: Assets/Scenes/SyrupworksPressureLock.unity
+    guid: cfd24424d250a87478765c0b0e12affa
+  - enabled: 1
+    path: Assets/Scenes/SyrupworksPumpHall.unity
+    guid: b77ff083eecc91c408907307135abf5f
+  - enabled: 1
+    path: Assets/Scenes/SyrupworksServiceTunnel.unity
+    guid: 10db3de9b39bb9041ace9d7ff005ff88
+  - enabled: 1
+    path: Assets/Scenes/CastleMillAnnex.unity
+    guid: 2b73f6594e4f0ef4295b411322c6ac36
+  - enabled: 1
+    path: Assets/Scenes/CastleGarrisonBattlements.unity
+    guid: 0d945a3cc0c6d1948bb79f34847b7d59
+  - enabled: 1
+    path: Assets/Scenes/YeastProofingGalleries.unity
+    guid: 3f03e03ae38caf94b9e8ccd155a9332e
+  - enabled: 1
+    path: Assets/Scenes/YeastRestOven.unity
+    guid: 3e0aafb5a8e9b8141a2daaf62a26357a
+  - enabled: 1
+    path: Assets/Scenes/DropfieldCrosswind.unity
+    guid: bccdef7b1cedc324cb699ce0038e1c0f
+  - enabled: 1
+    path: Assets/Scenes/DropfieldWatchPost.unity
+    guid: b6e867a0dc3768148b1df21c86478508
+  - enabled: 1
+    path: Assets/Scenes/DropfieldLiftWorks.unity
+    guid: 6fa2e8e0a64b4154d8502a3cfa2ad283
+  - enabled: 1
+    path: Assets/Scenes/DropfieldDispatchLanding.unity
+    guid: 53134d213cfd2e747b734c2a3bd3b9d0
+  - enabled: 1
+    path: Assets/Scenes/DropfieldRoyalDispatch.unity
+    guid: af0be4b96d7177540a17b2270f781a29
+  - enabled: 1
+    path: Assets/Scenes/DropfieldWindspan.unity
+    guid: f322c872cd9c07244a1d890c7b0c6f82
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

@@ -17,6 +17,10 @@ public class MaxHealthPickup : MonoBehaviour
     [Tooltip("How many hearts this pickup adds while it remains in the player's inventory.")]
     [SerializeField] private int maxHealthIncrease = 1;
 
+    [Tooltip("Unique stable ID for this one-time reward. Assign a new ID to every new or duplicated health chest; do not rename IDs after release.")]
+    [SerializeField] private string persistentPickupId;
+    public string PersistentPickupId => persistentPickupId;
+
     [Header("UI")]
     [Tooltip("If left empty, the first UIDocument in the scene is used.")]
     [SerializeField] private UIDocument uiDocument;
@@ -30,6 +34,16 @@ public class MaxHealthPickup : MonoBehaviour
     private void Awake()
     {
         currentPickupDelay = pickupDelay;
+        if (string.IsNullOrWhiteSpace(persistentPickupId))
+        {
+            Debug.LogError($"{nameof(MaxHealthPickup)} on '{name}' requires a unique persistent pickup ID.", this);
+            collected = true;
+        }
+        else if (PlayerData.HasCollectedHealthPickup(persistentPickupId))
+        {
+            collected = true;
+            Destroy(gameObject);
+        }
     }
 
     private void Update()
@@ -59,11 +73,19 @@ public class MaxHealthPickup : MonoBehaviour
         if (playerController == null || !IsPlayerLayerMatch(other, playerController))
             return;
 
-        collected = true;
-        PlayerData.AddMaxHealthPickup(maxHealthIncrease);
-        ShowMaxHealthGrantedMessage();
+        if (!PlayerData.TryCollectHealthPickup(persistentPickupId, maxHealthIncrease, out int newlyGrantedHealth))
+        {
+            if (PlayerData.HasCollectedHealthPickup(persistentPickupId))
+            {
+                collected = true;
+                Destroy(gameObject);
+            }
+            return;
+        }
 
-        Debug.Log("Max health increased. Inventory count: " + PlayerData.GetInventoryItemCount(PlayerData.MaxHealthPickupItemName));
+        collected = true;
+        ShowMaxHealthGrantedMessage(newlyGrantedHealth > 0 ? MaxHealthGrantedMessageText : "Health upgrade already credited to this save.");
+        Debug.Log($"Health reward '{persistentPickupId}' recorded. Newly granted hearts: {newlyGrantedHealth}");
         Destroy(gameObject);
     }
 
@@ -102,7 +124,7 @@ public class MaxHealthPickup : MonoBehaviour
         return other.GetComponent<JonCharacterController>();
     }
 
-    private void ShowMaxHealthGrantedMessage()
+    private void ShowMaxHealthGrantedMessage(string message)
     {
         UIDocument resolvedUiDocument = ResolveUiDocument();
         if (resolvedUiDocument == null || resolvedUiDocument.rootVisualElement == null)
@@ -116,7 +138,7 @@ public class MaxHealthPickup : MonoBehaviour
             existingMessage.RemoveFromHierarchy();
         }
 
-        Label maxHealthGrantedMessage = new Label(MaxHealthGrantedMessageText)
+        Label maxHealthGrantedMessage = new Label(message)
         {
             name = MaxHealthGrantedMessageLabelName,
             pickingMode = PickingMode.Ignore

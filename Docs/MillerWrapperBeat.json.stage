@@ -1,0 +1,46 @@
+{
+  "id": "miller-wrapper",
+  "requiredItem": "Millhand",
+  "requiredFlag": "king-contract-signed",
+  "allowSameVisit": true,
+  "grantClue": "miller-wrapper-packing",
+  "grantMessage": "Recorded: The packing-house fork.",
+  "lines": [
+    {
+      "id": "01",
+      "speaker": "The wrapper",
+      "text": "Robin gives her the wrapper. She turns it over without looking at the handwriting.",
+      "actionLabel": "show the wrapper"
+    },
+    {
+      "id": "02",
+      "speaker": "Miller",
+      "text": "Two holes, finger apart. Packing house spikes the orders on a fork. I used to sharpen it."
+    },
+    {
+      "id": "03",
+      "speaker": "Robin",
+      "text": "What's in there?"
+    },
+    {
+      "id": "04",
+      "speaker": "Miller",
+      "text": "Bricked up. Gran did it herself. Look at that course. Straight as a die."
+    },
+    {
+      "id": "05",
+      "speaker": "Miller",
+      "text": "Took a brick out once. Man on the other side put it back."
+    },
+    {
+      "id": "06",
+      "speaker": "The glove",
+      "text": "Bess wipes the glove with the hem of her apron."
+    },
+    {
+      "id": "07",
+      "speaker": "Miller",
+      "text": "Bring that back when you're done. It's my good hand."
+    }
+  ]
+}

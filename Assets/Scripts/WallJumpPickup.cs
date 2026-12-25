@@ -26,6 +26,11 @@ public class WallJumpPickup : MonoBehaviour
     private void Awake()
     {
         currentPickupDelay = pickupDelay;
+        if (PlayerData.HasInventoryItem(PlayerData.WallJumpPickupItemName))
+        {
+            collected = true;
+            Destroy(gameObject);
+        }
     }
 
     private void Update()
@@ -56,8 +61,13 @@ public class WallJumpPickup : MonoBehaviour
             return;
 
         collected = true;
+        if (!PlayerData.TryGrantUniqueInventoryItem(PlayerData.WallJumpPickupItemName))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         playerController.CanWallJump = true;
-        PlayerData.AddInventoryItem(PlayerData.WallJumpPickupItemName);
         ShowWallJumpGrantedMessage();
 
         Debug.Log("Wall jump granted. Inventory count: " + PlayerData.GetInventoryItemCount(PlayerData.WallJumpPickupItemName));

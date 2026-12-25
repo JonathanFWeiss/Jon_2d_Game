@@ -1,0 +1,15 @@
+# Waffle Archive: Index Vault
+
+The Margin Lens deserves gameplay beyond opening a single secret. The Index Vault is an optional 120 x 47 vertical library chamber that branches from the high City of Footnotes. It requires the Lens earned by defeating the Stacker. Three actual inscriptions must be read in order. Each reveals two genuinely solid shelf surfaces, replacing a faint non-colliding outline; the six shelves are individually authored and persist through the same three stable inventory flags. The local world chart bakes their exact collider geometry but only draws an unlocked shelf after its item is present. Recoverable lower stacks and a real passenger roller let the player choose an optional high reserve and return loop.
+
+The far records corridor links to the Inspection Office. The final control requires the third index and the existing Windspan return permit, so it cannot bypass the Pancake King/Second Wind storyline or open before the genuine archive puzzle is solved. The office receives a small clear eastern extension; all existing story links remain.
+
+New fictional wildlife: Blot Moth, a parchment-winged archive creature. It telegraphs a fixed column, releases a physical traveling vertical blot that hits only once and stops at real ground, and visibly rests. Changing position or using a shelter ledge defeats the strike. Its stable Bestiary entry has an original portrait, lore and exact defeat count. Ten locally staged encounter zones include four Blot Moths plus existing varied hostiles; five rest beacons, three separately identified caches and six unlockable shelves reward exploration. The backdrop and moth art are original.
+
+## QA
+
+Tools > Scene Map > Smoke Test Index Vault Combat and Shelves (start ArchiveFootnotes directly without an active save) tests real denied and authorized entrance, actual warning/dodge/contact/two sword strikes, Bestiary, an actual out-of-order E denial, physical absence/presence of the first through third shelves, continuous actual traversal, late Windspan prerequisite, reciprocal corridor and entry, JSON. Ordinary enemies are disabled for geometry, with the entry moth tested using actual sword and movement inputs.
+
+Tools > Scene Map > Smoke Test Index Vault High and Low (start ArchiveIndexVault directly without an active slot) tests actual roller boarding and ride, high shelf cache, continuous return, recoverable bottom stacks and cache. The local chart models the folded shelf collider geometry separately from static terrain; prior save exploration IDs stay absolute. The existing Hall/Office local chart regression is updated for the deliberate office extension.
+
+Status: both isolated Play Mode smoke tests passed on Dec 24. Atlas verified six conditional ledges and three index landmarks; world and local map tests passed, all 118 directed links validate across 50 rooms. QA Windows build: Builds\BreakfastWar-Opening-20261224-075200\BreakfastWar.exe (297.2 MiB). A complete new-save human adventure playthrough remains outstanding.

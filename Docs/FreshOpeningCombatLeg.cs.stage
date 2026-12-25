@@ -1,0 +1,71 @@
+    // This extends the genuine title-created and reloaded slot. Unlike local
+    // unpopulated geometry trials, all encounter zones/enemies are left enabled.
+    // The only commands applied to the actual game are ordinary input states.
+    static IEnumerable<double> TraverseOpeningLeg()
+    {
+        var entrance=UnityEngine.Object.FindObjectsByType<RoomTransition>(FindObjectsSortMode.None).Single(d=>d.sceneToLoad=="CastleStart");
+        double end=EditorApplication.timeSinceStartup+18;
+        while(SceneManager.GetActiveScene().name=="Castle6"&&!entrance.IsTransitioning)
+        {
+            var p=Hero().transform.position;
+            if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Garrison return walking timeout at "+p);
+            if(entrance.RequiresInteraction&&Mathf.Abs(p.x-entrance.transform.position.x)<.65f)
+            {Keys();foreach(var w in Interact())yield return w;}
+            else{Keys(Key.A);yield return .035;}
+        }
+        Keys();foreach(var w in NextScene("CastleStart"))yield return w;
+        Check(StoryJournal.IsRecorded("king-contract-letter")&&!Hero().CanDash&&!Hero().CanDoubleJump&&!Hero().CanWallJump,"Actual contract return; base kit and earlier coin retained.");
+        int hp=PlayerData.HP, defeats=BestiaryProgress.Defeated(BestiaryCatalog.WarriorId);
+        var recruit=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<EnemyBase>(true)).Single(e=>e.name=="Recruit pancake");
+        Check(!recruit.gameObject.activeInHierarchy&&recruit.hp==1,"First one-HP recruit dormant at safe return.");
+        foreach(var w in Walk(-74.7f))yield return w;
+        foreach(var w in CombatLegJump(-69.2f,2.74f))yield return w;
+        Check(PlayerData.HP==hp,"Actual base jump over first spike with all hazards enabled, without losing a heart.");
+        end=EditorApplication.timeSinceStartup+10;
+        while(recruit!=null&&recruit.hp>0&&Mathf.Abs(recruit.transform.position.x-Hero().transform.position.x)>2.5f)
+        {
+            if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual recruit approach timeout at "+Hero().transform.position);
+            Keys(Hero().transform.position.x<recruit.transform.position.x?Key.D:Key.A);yield return .035;
+        }
+        Keys();yield return .08;
+        if(recruit!=null&&recruit.hp>0)
+        {
+            var dir=Hero().transform.position.x<recruit.transform.position.x?Key.D:Key.A;
+            Keys(dir);yield return .055;Keys();yield return .035;
+            var attack=InputSystem.actions.FindAction("Attack");attack.Disable();attack.Enable();
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));InputSystem.Update();yield return .24;
+            InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .55;
+        }
+        Check((recruit==null||recruit.hp<=0)&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)==defeats+1,
+            "Actual sword defeats original recruit and Bestiary counts one. HP="+PlayerData.HP);
+        foreach(var w in Walk(-64f))yield return w;
+        foreach(var w in CombatLegJump(-59f,2.74f))yield return w;
+        foreach(var w in Walk(-56f))yield return w;
+        foreach(var w in CombatLegJump(-51f,2.74f))yield return w;
+        foreach(var w in CombatLegJump(-49.2f,4.74f))yield return w;
+        foreach(var w in CombatLegJump(-46f,6.74f))yield return w;
+        var anchorData=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(anchorData);
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        var hero=Hero();
+        Check(!hero.isDead&&hero.isGrounded&&PlayerData.HP>0&&anchorData.hasCheckpointRespawnPosition&&anchorData.checkpointRespawnSceneName=="CastleStart"&&
+            Mathf.Abs(anchorData.checkpointRespawnPosition.x+46)<2&&disk.hasCheckpointRespawnPosition&&disk.checkpointRespawnSceneName=="CastleStart"&&
+            Vector3.Distance(disk.checkpointRespawnPosition,anchorData.checkpointRespawnPosition)<.05f,
+            "Actual live climb reaches and auto-saves the first recovery beacon; HP="+PlayerData.HP+", anchor="+anchorData.checkpointRespawnPosition);
+    }
+    static IEnumerable<double> CombatLegJump(float x,float y)
+    {
+        var start=Hero().transform.position;
+        Check(Hero().isGrounded&&!Hero().isDead,"Actual jump started grounded at "+start);
+        double end=EditorApplication.timeSinceStartup+5;
+        bool started=false;
+        while(Mathf.Abs(Hero().transform.position.x-x)>.25f||!started)
+        {
+            var p=Hero().transform.position;
+            if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual enemy-on jump timeout at "+p+" toward "+x+","+y+" HP="+PlayerData.HP);
+            Keys(p.x<x?Key.D:Key.A,Key.Space);started=true;yield return .035;
+        }
+        Keys();yield return 1.1;
+        var dest=Hero().transform.position;
+        Check(!Hero().isDead&&Hero().isGrounded&&Mathf.Abs(dest.x-x)<1f&&Mathf.Abs(dest.y-y)<.9f,
+            "Actual jump from "+start+" to "+dest+", target="+x+","+y+"; HP="+PlayerData.HP);
+    }

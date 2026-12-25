@@ -1,0 +1,68 @@
+    {
+      "id": "quiet-acre-collector",
+      "displayName": "The Collector",
+      "beats": [
+        {
+          "id": "a-clean-plate",
+          "requiredItem": "Millhand",
+          "requiredFlag": "conversation:pip-quiet-acre:the-quiet-acre:complete",
+          "grantFlag": "clean-plate-road-seen",
+          "grantClue": "clean-plate-under-road",
+          "grantMessage": "There is a brass ring where the cart was.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "The cart",
+              "text": "A white-coated Collector kneels by an overturned cart, humming five notes. The Knight supplies a sixth. The Collector turns.",
+              "actionLabel": "approach"
+            },
+            {
+              "id": "02",
+              "speaker": "Collector",
+              "text": "Oh, good. How does the rest of it go?"
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "Where’d you hear that?"
+            },
+            {
+              "id": "04",
+              "speaker": "Collector",
+              "text": "At work. Sorry, would you mind stepping back a little? There’s a wheel coming."
+            },
+            {
+              "id": "05",
+              "speaker": "Robin",
+              "text": "My mother used to sing it when she cooked. Is there a woman down there? Human, like me?"
+            },
+            {
+              "id": "06",
+              "speaker": "Collector",
+              "text": "You’d have to ask her."
+            },
+            {
+              "id": "07",
+              "speaker": "The Collector",
+              "text": "He considers what he’s just said."
+            },
+            {
+              "id": "08",
+              "speaker": "Collector",
+              "text": "Could we leave my name out, if it’s all the same? I’m on a month’s trial."
+            },
+            {
+              "id": "09",
+              "speaker": "The cart",
+              "text": "The cart rights itself. A gloved hand slides out from beneath the lid. The Collector tucks it in with exquisite care."
+            },
+            {
+              "id": "10",
+              "speaker": "Collector",
+              "text": "Excuse us.",
+              "actionLabel": "step aside"
+            }
+          ]
+        }
+      ]
+    }

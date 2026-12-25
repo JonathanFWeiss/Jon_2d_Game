@@ -1,0 +1,7 @@
+Room: ExportYard
+Fixture entry: ArchiveQuillCourttoExportYard
+Hero: (-71.00, 2.74, 0.00)
+Camera viewport: (0.45, 0.46, 10.00)
+Grounded: True Swimming: False
+HP: 3/3
+No active slot. No enemies disabled or rewards granted.

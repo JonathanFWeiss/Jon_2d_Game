@@ -4,6 +4,8 @@ using UnityEngine;
 [RequireComponent(typeof(Collider2D))]
 public class SwimmableWater : MonoBehaviour
 {
+    [Tooltip("Enable four-direction swimming in deep water. Existing shallow water remains horizontal-only.")]
+    [SerializeField] private bool allowVerticalMovement;
     private readonly Dictionary<Collider2D, JonCharacterController> swimmingColliders =
         new Dictionary<Collider2D, JonCharacterController>();
 
@@ -36,7 +38,7 @@ public class SwimmableWater : MonoBehaviour
         }
 
         swimmerContactCounts[playerController]++;
-        playerController.SetSwimming(true);
+        playerController.SetSwimming(true, allowVerticalMovement);
     }
 
     private void OnTriggerStay2D(Collider2D other)
@@ -44,7 +46,7 @@ public class SwimmableWater : MonoBehaviour
         if (!swimmingColliders.TryGetValue(other, out JonCharacterController playerController))
             return;
 
-        playerController.SetSwimming(true);
+        playerController.SetSwimming(true, allowVerticalMovement);
     }
 
     private void OnTriggerExit2D(Collider2D other)

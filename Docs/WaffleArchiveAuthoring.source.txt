@@ -1,0 +1,152 @@
+    [MenuItem("Tools/Room Design/Author Waffle Archive Region")]
+    private static void AuthorWaffleArchive()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        const string foot="ArchiveFootnotes",court="ArchiveQuillCourt",stack="ArchiveSpecialCollections",annex="ArchiveErasedAnnex",neutral="Castle12";
+        string P(string n)=>"Assets/Scenes/"+n+".unity";
+        foreach(string path in new[]{"Assets/Art/WaffleArchiveBackdrop.png","Assets/Art/ProfessorQuill.png","Assets/Art/ArchiveStacker.png"})
+        {
+            var importer=AssetImporter.GetAtPath(path) as TextureImporter;if(importer==null){Debug.LogError("Missing archive art: "+path);return;}
+            importer.textureType=TextureImporterType.Sprite;importer.spriteImportMode=SpriteImportMode.Single;importer.filterMode=FilterMode.Point;importer.textureCompression=TextureImporterCompression.Uncompressed;importer.mipmapEnabled=false;importer.alphaIsTransparency=path!="Assets/Art/WaffleArchiveBackdrop.png";importer.maxTextureSize=2048;importer.SaveAndReimport();
+        }
+        Sprite vista=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/WaffleArchiveBackdrop.png"),quill=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/ProfessorQuill.png"),stacker=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/ArchiveStacker.png"),beacon=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/FieldCheckpointBeacon.png");
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab"),rest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab"),coin=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab"),thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab"),flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab"),crow=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Crow.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(vista==null||quill==null||stacker==null||beacon==null||portal==null||rest==null||coin==null||warrior==null||thrower==null||flyer==null||crow==null||font==null||outline==null){Debug.LogError("Waffle Archive asset missing.");return;}
+        foreach(string n in new[]{foot,court,stack,annex})
+        {
+            string path=P(n);string name=n==foot?"Waffle Archive - City of Footnotes":n==court?"Waffle Archive - Reading Court":n==stack?"Waffle Archive - Special Collections":"Waffle Archive - Erased Annex";bool big=n==foot,arena=n==stack;
+            if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/Castle8.unity",path))return;
+            var scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);var roots=scene.GetRootGameObjects();if(roots.Any(g=>g.name==name))continue;
+            var old=roots.SingleOrDefault(g=>g.name=="Sky Archive");var ground=roots.SingleOrDefault(g=>g.name=="Ground")?.GetComponentInChildren<Tilemap>();var bounds=roots.SingleOrDefault(g=>g.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+            TileBase floor=ground?.GetTile(new Vector3Int(-64,0,0)),wall=ground?.GetTile(new Vector3Int(-87,3,0));Sprite tile=ground?.GetSprite(new Vector3Int(-64,0,0));
+            if(old==null||ground==null||bounds==null||floor==null||wall==null||tile==null){Debug.LogError("Archive scene template invalid.");return;}
+            Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author "+name);Undo.DestroyObjectImmediate(old);var root=NewObject(name,null,Vector3.zero);
+            RebuildFlatChapterTerrain(ground,bounds,floor,wall,big?32:arena?-17:n==court?-49:-54);
+            if(big)
+            {
+                for(int x=-87;x<=32;x++)ground.SetTile(new Vector3Int(x,12,0),null);RailLedge(ground,floor,-87,32,39);
+                for(int y=13;y<=39;y++){ground.SetTile(new Vector3Int(-87,y,0),wall);ground.SetTile(new Vector3Int(32,y,0),wall);}
+                // Lower library moat and branching recovery steps.
+                for(int x=-54;x<=-34;x++)ground.SetTile(new Vector3Int(x,0,0),null);RailLedge(ground,floor,-54,-34,-3);
+                for(int y=-3;y<=0;y++){ground.SetTile(new Vector3Int(-55,y,0),wall);ground.SetTile(new Vector3Int(-33,y,0),wall);}
+                RailLedge(ground,floor,-54,-50,-1);RailLedge(ground,floor,-38,-34,-1);
+                // Book ferry and map-roller elevator are real moving surfaces, not scenery.
+                RailLedge(ground,floor,-77,-71,2);RailLedge(ground,floor,-69,-63,4);RailLedge(ground,floor,-61,-56,6);
+                RailLedge(ground,floor,-33,-26,6);RailLedge(ground,floor,-23,-17,8);
+                RailLedge(ground,floor,-9,-2,21);RailLedge(ground,floor,1,7,23);RailLedge(ground,floor,10,16,25);RailLedge(ground,floor,19,25,23);RailLedge(ground,floor,27,31,25);
+                RailLedge(ground,floor,-32,-29,2);RailLedge(ground,floor,-26,-23,4);RailLedge(ground,floor,-20,-16,4);
+                RailLedge(ground,floor,-9,-4,2);RailLedge(ground,floor,0,5,4);RailLedge(ground,floor,8,13,2);RailLedge(ground,floor,16,21,4);RailLedge(ground,floor,24,29,2);
+                RefreshSyrupCollision(ground);Undo.RecordObject(bounds,"Fit Footnotes camera bounds");bounds.pathCount=1;bounds.SetPath(0,new[]{(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-5,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(33,-5,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(33,40,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,40,0))});
+                CreateArchiveVista(root.transform,vista,new Vector3(-57,17.5f,0),60,45,false);CreateArchiveVista(root.transform,vista,new Vector3(3,17.5f,0),60,45,true);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),neutral,foot+"to"+neutral,neutral+"to"+foot,false);
+                AddFreightDoor(root.transform,portal,new Vector3(29,28.55f,0),new Vector3(30.4f,27.8f,0),court,foot+"to"+court,court+"to"+foot,false);
+                AddFreightDoor(root.transform,portal,new Vector3(28.4f,5.55f,0),new Vector3(26.3f,4.8f,0),annex,foot+"to"+annex,annex+"to"+foot,false);SetRegionDoorRequirement(root,annex,MarginLensReveal.SeamItem);
+                NewLiftWorksMover(root.transform,tile,ground.gameObject.layer,"Suspended folio ferry",new Vector2(-52.5f,7.5f),new Vector2(-36,7.5f),2.5f);
+                NewLiftWorksMover(root.transform,tile,ground.gameObject.layer,"Map roller lift",new Vector2(-13.5f,9.5f),new Vector2(-13.5f,21.5f),2.2f);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-78,2.35f,0),"Footnotes station rest",true,beacon,font,outline);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-28.5f,8.35f,0),"Folio landing recovery",false,beacon,font,outline);
+                AddHarvestBeacon(root.transform,rest,new Vector3(30.2f,27.35f,0),"Reading court landing rest",true,beacon,font,outline);
+                AddHarvestBeacon(root.transform,rest,new Vector3(18.2f,6.35f,0),"Lower stacks recovery",false,beacon,font,outline);
+                CreateLabel(root.transform,"Footnotes arrival",new Vector3(-79,7.65f,0),"<color=#DCCEFF><b>CITY OF FOOTNOTES</b></color>\n<size=76%>Ride the folio ferry and map roller to the reading court.</size>",font,outline,4.4f,15);
+                CreateLabel(root.transform,"Folio ferry sign",new Vector3(-58,11.5f,0),"<color=#E7CA89>FOLIO FERRY</color>\n<size=76%>Board as the carriage reaches the platform.</size>",font,outline,3.6f,11);
+                CreateLabel(root.transform,"Map roller sign",new Vector3(-19.5f,14.3f,0),"<color=#E7CA89>MAP ROLLER LIFT</color>\n<size=76%>Ride to the reading galleries.</size>",font,outline,3.6f,11);
+                CreateLabel(root.transform,"Moat hint",new Vector3(-44,1.9f,0),"<color=#C5C7F4>OLD MOAT - LOWER ROUTE</color>",font,outline,3.1f,15);
+                CreateRailEncounter(root.transform,warrior,"Archive entrance guard",new Vector3(-74,4.25f,0),new Vector3(-74,4.4f,0),new Vector2(8,5),1,1.6f);
+                CreateRailEncounter(root.transform,thrower,"Folio balcony lookout",new Vector3(-66,6.25f,0),new Vector3(-66,6.4f,0),new Vector2(7,5),2,1f);
+                CreateRailEncounter(root.transform,flyer,"Moat air watch",new Vector3(-44,12,0),new Vector3(-44,9.4f,0),new Vector2(10,6),2,2f);
+                CreateRailEncounter(root.transform,crow,"Moat scavenger",new Vector3(-44,-.75f,0),new Vector3(-44,0,0),new Vector2(8,5),1,1.6f);
+                CreateRailEncounter(root.transform,warrior,"Map lift lower guard",new Vector3(-19.5f,10.25f,0),new Vector3(-19.5f,10.4f,0),new Vector2(8,5),1,1.6f);
+                CreateRailEncounter(root.transform,flyer,"Reading balcony scout",new Vector3(-4,26,0),new Vector3(-4,23.4f,0),new Vector2(10,8),2,2f);
+                CreateRailEncounter(root.transform,thrower,"High shelves lookout",new Vector3(4,25.25f,0),new Vector3(4,25.4f,0),new Vector2(7,5),2,1f);
+                CreateRailEncounter(root.transform,warrior,"Reading court sentry",new Vector3(20.5f,25.25f,0),new Vector3(20.5f,25.4f,0),new Vector2(7,5),1,1.6f);
+                CreateRailEncounter(root.transform,thrower,"Lower stacks guard",new Vector3(3,6.25f,0),new Vector3(3,6.4f,0),new Vector2(7,5),2,1f);
+                CreateRailEncounter(root.transform,crow,"Lower archive crawler",new Vector3(19,6.25f,0),new Vector3(19,6.4f,0),new Vector2(7,5),1,1.6f);
+                ArchiveCache(root.transform,coin,"Moat cache","archive-moat-cache",new Vector3(-44,-.26f,0),12);ArchiveCache(root.transform,coin,"High reading shelf cache","archive-high-shelf-cache",new Vector3(13,27.74f,0),22);ArchiveCache(root.transform,coin,"Lower stacks cache","archive-lower-stacks-cache",new Vector3(18.3f,6.74f,0),14);
+                foreach(var pos in new[]{new Vector3(-78,4.3f,0),new Vector3(-28.5f,10.3f,0),new Vector3(30.2f,29.3f,0),new Vector3(18.2f,8.3f,0)})CreateWarmLight(root.transform,pos,"Archive reading lamp");
+            }
+            else if(n==court)
+            {
+                CreateArchiveVista(root.transform,vista,new Vector3(-68,5,0),39,18,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),foot,court+"to"+foot,foot+"to"+court,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-52.7f,3.55f,0),new Vector3(-56.2f,2.8f,0),stack,court+"to"+stack,stack+"to"+court,false);SetRegionDoorRequirement(root,stack,MillhandPullSwitch.AbilityItemName);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-75.5f,2.35f,0),"Reading court rest",true,beacon,font,outline);
+                var npc=NewObject("Professor Quill",root.transform,new Vector3(-67.5f,2.95f,0));var sr=Undo.AddComponent<SpriteRenderer>(npc);sr.sprite=quill;sr.sortingLayerName="Ground Structure";sr.sortingOrder=2;npc.transform.localScale=Vector3.one*(3.9f/quill.bounds.size.y);
+                var talk=Undo.AddComponent<PersistentConversation>(npc);var settings=new SerializedObject(talk);settings.FindProperty("conversationId").stringValue="quill-correspondence";settings.FindProperty("interactionRadius").floatValue=3.5f;settings.ApplyModifiedProperties();
+                CreateLabel(root.transform,"Quill name",new Vector3(-67.5f,6.3f,0),"<color=#DCCEFF>PROFESSOR QUILL</color>",font,outline,3.8f,13);
+                CreateLabel(root.transform,"Reading court title",new Vector3(-76,7.9f,0),"<color=#E7CA89><b>READING COURT</b></color>\n<size=76%>Rest beneath the atlas windows.</size>",font,outline,4.4f,11);
+                CreateLabel(root.transform,"Collections sign",new Vector3(-53.5f,7.3f,0),"<color=#E7CA89>SPECIAL COLLECTIONS</color>\n<size=76%>Millhand glove required.</size>",font,outline,3.4f,11);
+                ArchiveCache(root.transform,coin,"Reading court cache","archive-court-cache",new Vector3(-60,2.74f,0),12);
+                foreach(var pos in new[]{new Vector3(-75.5f,4.3f,0),new Vector3(-67.5f,4.3f,0)})CreateWarmLight(root.transform,pos,"Reading court lamp");
+            }
+            else if(arena)
+            {
+                for(int x=-87;x<=-17;x++)ground.SetTile(new Vector3Int(x,12,0),null);RailLedge(ground,floor,-87,-17,17);for(int y=13;y<=17;y++){ground.SetTile(new Vector3Int(-87,y,0),wall);ground.SetTile(new Vector3Int(-17,y,0),wall);}
+                RailLedge(ground,floor,-63,-57,5);RailLedge(ground,floor,-43,-37,5);RefreshSyrupCollision(ground);
+                Undo.RecordObject(bounds,"Collections tall arena bounds");bounds.pathCount=1;bounds.SetPath(0,new[]{(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-3,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-16,-3,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-16,18,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,18,0))});
+                CreateArchiveVista(root.transform,vista,new Vector3(-51.5f,7.5f,0),72,24,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),court,stack+"to"+court,court+"to"+stack,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-21.5f,3.55f,0),new Vector3(-24.9f,2.8f,0),annex,stack+"to"+annex,annex+"to"+stack,false);SetRegionDoorRequirement(root,annex,MarginLensReveal.SeamItem);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-76,2.35f,0),"Collections retry rest",true,beacon,font,outline);AddHarvestBeacon(root.transform,rest,new Vector3(-32,2.35f,0),"Census cage rest",true,beacon,font,outline);
+                CreateLabel(root.transform,"Collections entrance title",new Vector3(-76,7.9f,0),"<color=#DCCEFF><b>SPECIAL COLLECTIONS</b></color>\n<size=76%>The index is guarded by the old bread engine.</size>",font,outline,4.5f,13);
+                CreateLabel(root.transform,"Stacker encounter hint",new Vector3(-69,5.7f,0),"<color=#E7CA89>WATCH THE FORK</color>\n<size=76%>Jump over the sweep. Pull a rack while it reloads.</size>",font,outline,3.4f,12);
+                var left=CreateArchiveGate(root.transform,tile,-66.5f);var right=CreateArchiveGate(root.transform,tile,-34.5f);
+                var boss=NewObject("The Stacker",root.transform,new Vector3(-50,3.55f,0));boss.layer=LayerMask.NameToLayer("NPCs");var rb=Undo.AddComponent<Rigidbody2D>(boss);rb.bodyType=RigidbodyType2D.Kinematic;rb.gravityScale=0;var box=Undo.AddComponent<BoxCollider2D>(boss);box.isTrigger=true;box.size=new Vector2(6,4.4f);
+                var art=NewObject("Original Stacker bread engine",boss.transform,boss.transform.position);var sr=Undo.AddComponent<SpriteRenderer>(art);sr.sprite=stacker;sr.sortingLayerName="NPCs";sr.sortingOrder=1;art.transform.localScale=Vector3.one*(5.15f/stacker.bounds.size.y);
+                var fight=Undo.AddComponent<ArchiveStackerBoss>(boss);fight.hp=10;fight.contactDamage=0;fight.arenaGates=new[]{left,right};
+                var a=CreateArchiveRack(boss.transform,tile,new Vector3(-55.2f,2.6f,0));var b=CreateArchiveRack(boss.transform,tile,new Vector3(-44.8f,2.6f,0));fight.racks=new[]{a.transform,b.transform};fight.rackIndicators=new[]{a.GetComponent<SpriteRenderer>(),b.GetComponent<SpriteRenderer>()};
+                var reward=NewObject("Margin Lens reward",root.transform,new Vector3(-30,2.74f,0));var trigger=Undo.AddComponent<BoxCollider2D>(reward);trigger.isTrigger=true;trigger.size=new Vector2(1.7f,2.3f);Undo.AddComponent<MarginLensPickup>(reward);
+                CreateArchiveLensProp(reward.transform,tile,reward.transform.position);CreateLabel(reward.transform,"Margin Lens reward label",new Vector3(-30,5.15f,0),"<color=#C3DFFF>MARGIN LENS</color>\n<size=76%>Reveal erased ink and hidden seams.</size>",font,outline,3.6f,9);
+                reward.SetActive(false);fight.completionReward=reward;
+                var mark=NewObject("Erased census record",root.transform,new Vector3(-26,2.35f,0));var marker=Undo.AddComponent<SpriteRenderer>(mark);marker.sprite=tile;marker.color=new Color(.35f,.30f,.50f);marker.sortingLayerName="Ground Structure";marker.sortingOrder=2;mark.transform.localScale=new Vector3(1.5f/tile.bounds.size.x,2.0f/tile.bounds.size.y,1);
+                var reveal=Undo.AddComponent<MarginLensReveal>(mark);reveal.marker=marker;reveal.markLabel=CreateLabel(root.transform,"Erased record inscription",new Vector3(-26,7.2f,0),"<color=#8F8AA9>ERASED CENSUS</color>\n<size=76%>The writing is illegible.</size>",font,outline,3.4f,10).GetComponent<TextMeshPro>();
+                foreach(var pos in new[]{new Vector3(-76,4.3f,0),new Vector3(-50,6.5f,0),new Vector3(-32,4.3f,0)})CreateWarmLight(root.transform,pos,"Special collections lamp");
+            }
+            else
+            {
+                CreateArchiveVista(root.transform,vista,new Vector3(-70,5,0),35,18,true);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),stack,annex+"to"+stack,stack+"to"+annex,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-57.5f,3.55f,0),new Vector3(-61,2.8f,0),foot,annex+"to"+foot,foot+"to"+annex,false);
+                SetRegionDoorRequirement(root,stack,MarginLensReveal.SeamItem);SetRegionDoorRequirement(root,foot,MarginLensReveal.SeamItem);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-72,2.35f,0),"Erased annex rest",true,beacon,font,outline);
+                CreateLabel(root.transform,"Erased annex title",new Vector3(-74,7.8f,0),"<color=#DCCEFF><b>ERASED ANNEX</b></color>\n<size=76%>A forgotten passage back to the lower shelves.</size>",font,outline,4.6f,13);
+                ArchiveCache(root.transform,coin,"Erased annex cache","archive-erased-annex-cache",new Vector3(-63.5f,2.74f,0),26);CreateWarmLight(root.transform,new Vector3(-72,4.3f,0),"Hidden annex lamp");
+            }
+            Undo.CollapseUndoOperations(group);EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene))return;
+        }
+        var station=EditorSceneManager.OpenScene(P(neutral),OpenSceneMode.Single);
+        if(!station.GetRootGameObjects().Any(g=>g.name=="Waffle Archive passage"))
+        {
+            var root=NewObject("Waffle Archive passage",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(-69.2f,3.55f,0),new Vector3(-71.7f,2.8f,0),foot,neutral+"to"+foot,foot+"to"+neutral,false);
+            CreateLabel(root.transform,"Waffle Archive sign",new Vector3(-69.2f,9.7f,0),"<color=#DCCEFF>WAFFLE ARCHIVE</color>",font,outline,3.2f,10);
+            EditorSceneManager.MarkSceneDirty(station);if(!EditorSceneManager.SaveScene(station))return;
+        }
+        var build=EditorBuildSettings.scenes.ToList();foreach(string n in new[]{foot,court,stack,annex}){string path=P(n);int idx=build.FindIndex(s=>s.path==path);if(idx<0)build.Add(new EditorBuildSettingsScene(path,true));else build[idx].enabled=true;}
+        EditorBuildSettings.scenes=build.ToArray();AssetDatabase.SaveAssets();EditorSceneManager.OpenScene(P(foot),OpenSceneMode.Single);
+        Debug.Log("WAFFLE ARCHIVE AUTHORED: four original rooms, 120 x 45 Footnotes with two moving decks and ten enemies, Quill dialogue, Stacker fork/rack encounter, Margin Lens and hidden return annex.");
+    }
+    private static void CreateArchiveVista(Transform parent,Sprite sprite,Vector3 position,float width,float height,bool flip)
+    {
+        var obj=NewObject("Original Waffle Archive panorama",parent,position);var sr=Undo.AddComponent<SpriteRenderer>(obj);sr.sprite=sprite;sr.color=new Color(.78f,.77f,.85f);sr.sortingLayerName="Background";sr.sortingOrder=8;sr.flipX=flip;obj.transform.localScale=new Vector3(width/sprite.bounds.size.x,height/sprite.bounds.size.y,1);
+    }
+    private static void ArchiveCache(Transform parent,GameObject prefab,string name,string id,Vector3 pos,int value)
+    {var cache=InstantiatePrefab(prefab,parent,pos);cache.name=name;ConfigureWindspanCache(cache,id,value);}
+    private static GameObject CreateArchiveGate(Transform parent,Sprite tile,float x)
+    {
+        var gate=NewObject("Stacker arena interlock",parent,new Vector3(x,9.1f,0));gate.layer=LayerMask.NameToLayer("Ground");var box=Undo.AddComponent<BoxCollider2D>(gate);box.size=new Vector2(.95f,16.2f);
+        for(int y=1;y<=16;y++){var beam=NewObject("Archive brass shutter panel",gate.transform,new Vector3(x,y+.5f,0));var r=Undo.AddComponent<SpriteRenderer>(beam);r.sprite=tile;r.color=new Color(.72f,.53f,.35f);r.sortingLayerName="Ground Structure";beam.transform.localScale=new Vector3(.95f/tile.bounds.size.x,1/tile.bounds.size.y,1);}
+        gate.SetActive(false);return gate;
+    }
+    private static GameObject CreateArchiveRack(Transform parent,Sprite tile,Vector3 pos)
+    {
+        var g=NewObject("Pullable toast rack",parent,pos);var sr=Undo.AddComponent<SpriteRenderer>(g);sr.sprite=tile;sr.sortingLayerName="Foreground";sr.sortingOrder=4;g.transform.localScale=new Vector3(1.25f/tile.bounds.size.x,.85f/tile.bounds.size.y,1);return g;
+    }
+    private static void CreateArchiveLensProp(Transform parent,Sprite tile,Vector3 pos)
+    {
+        for(int i=0;i<12;i++){float angle=2*Mathf.PI*i/12;var obj=NewObject("Bronze lens rim",parent,pos+new Vector3(Mathf.Cos(angle),Mathf.Sin(angle),0)*.62f);var sr=Undo.AddComponent<SpriteRenderer>(obj);sr.sprite=tile;sr.color=new Color(.95f,.72f,.34f);sr.sortingLayerName="Foreground";sr.sortingOrder=3;obj.transform.localScale=new Vector3(.34f/tile.bounds.size.x,.19f/tile.bounds.size.y,1);obj.transform.rotation=Quaternion.Euler(0,0,angle*Mathf.Rad2Deg+90);}
+        var center=NewObject("Margin glass",parent,pos);var cr=Undo.AddComponent<SpriteRenderer>(center);cr.sprite=tile;cr.color=new Color(.56f,.86f,1f,.70f);cr.sortingLayerName="Foreground";cr.sortingOrder=2;center.transform.localScale=new Vector3(.98f/tile.bounds.size.x,.98f/tile.bounds.size.y,1);
+        var handle=NewObject("Lens handle",parent,pos+new Vector3(.69f,-.69f,0));var hr=Undo.AddComponent<SpriteRenderer>(handle);hr.sprite=tile;hr.color=new Color(.81f,.55f,.23f);hr.sortingLayerName="Foreground";hr.sortingOrder=3;handle.transform.localScale=new Vector3(.28f/tile.bounds.size.x,.82f/tile.bounds.size.y,1);handle.transform.rotation=Quaternion.Euler(0,0,45);
+    }
+

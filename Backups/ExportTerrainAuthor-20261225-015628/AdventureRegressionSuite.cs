@@ -1,0 +1,268 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>Serially executes the existing actual-input regressions, each in a
+/// fresh direct scene Play Mode. The result must be explicitly logged by its
+/// existing test, not inferred from a menu invocation or Play Mode exit.</summary>
+[InitializeOnLoad]
+public static class AdventureRegressionSuite
+{
+    const string Prefix="BreakfastWar.QA.", SaveRoot=Prefix+"SaveRoot";
+    sealed class Test
+    {
+        public string scene,menu,result; public int seconds;
+        public Test(string s,string m,string r,int limit){scene=s;menu=m;result=r;seconds=limit;}
+    }
+    static readonly Test[] CheckpointToast={new Test("GarrisonQuietAcre","Tools/Adventure QA/Smoke Test Compact Checkpoint Toast","CHECKPOINT TOAST SMOKE TEST",35)};
+    static readonly Test[] Core={
+        new Test("Castle6","Tools/Opening Chapter/Smoke Test Pause Menu","PAUSE MENU SMOKE TEST",75),
+        new Test("Castle6","Tools/Scene Map/Smoke Test World Map","WORLD MAP SMOKE TEST",90),
+        new Test("HarvestReceivingHall","Tools/Scene Map/Smoke Test Room Footprint Chart","ROOM FOOTPRINT SMOKE TEST",120),
+        new Test("DropfieldWindspan","Tools/Bestiary/Smoke Test Windspan Bestiary","BESTIARY SMOKE TEST",150),
+        new Test("Castle6","Tools/Adventure QA/Smoke Test Field Dispatches","FIELD DISPATCH SMOKE TEST",270),
+        new Test("Castle12","Tools/Travel/Smoke Test All Freight Arrivals","ALL FREIGHT ARRIVALS SMOKE TEST",270)
+    };
+    static readonly Test[] Recent={
+        new Test("Castle6","Tools/Adventure QA/Smoke Test Bell Foundry Combat","BELL FOUNDRY COMBAT SMOKE TEST",430),
+        new Test("GarrisonBellFoundry","Tools/Adventure QA/Smoke Test Bell Foundry Routes","BELL FOUNDRY ROUTES SMOKE TEST",430)
+    };
+    static readonly Test[] Syrup={
+        new Test("SyrupworksRailhead","Tools/Scene Map/Smoke Test Expanded Railhead","EXPANDED RAILHEAD SMOKE TEST",220),
+        new Test("SyrupworksPressureLock","Tools/Room Design/Smoke Test Expanded Pressure Lock","EXPANDED PRESSURE LOCK SMOKE TEST",290),
+        new Test("SyrupworksPumpHall","Tools/Scene Map/Smoke Test Pressure Regulator","PRESSURE REGULATOR SMOKE TEST",130),
+        new Test("Castle12","Tools/Scene Map/Smoke Test Syrupworks Region","SYRUPWORKS REGION SMOKE TEST",130),
+        new Test("SyrupworksPressureLock","Tools/Scene Map/Smoke Test Reservoir Current Combat and Dry Route","COUNTERFLOW RESERVOIR CURRENT COMBAT DRY SMOKE TEST",490),
+        new Test("SyrupworksCounterflowReservoir","Tools/Scene Map/Smoke Test Reservoir Swim and Loft","COUNTERFLOW RESERVOIR SWIM LOFT SMOKE TEST",490),
+        new Test("SyrupworksCounterflowReservoir","Tools/Adventure QA/Smoke Test Decanting Guardian","DECANTING GUARDIAN SMOKE TEST",490),
+        new Test("SyrupworksDecantingGallery","Tools/Adventure QA/Smoke Test Decanting Routes","DECANTING ROUTES SMOKE TEST",490)
+    };
+    static AdventureRegressionSuite(){EditorApplication.update+=Tick;Application.logMessageReceived+=OnLog;}
+    static readonly Test[] Switchyard={
+        new Test("HarvestServiceOutlet","Tools/Adventure QA/Smoke Test Switchyard Fork and Return","RAIL SWITCHYARD FORK RETURN SMOKE TEST",510),
+        new Test("HarvestRailSwitchyard","Tools/Adventure QA/Smoke Test Switchyard Catch Route","RAIL SWITCHYARD CATCH ROUTE SMOKE TEST",510),
+        new Test("HarvestRailSwitchyard","Tools/Adventure QA/Smoke Test Switchyard High Gallery","RAIL SWITCHYARD HIGH GALLERY SMOKE TEST",510),
+        new Test("HarvestRailSwitchyard","Tools/Adventure QA/Smoke Test Switchyard Local Combat","RAIL SWITCHYARD LOCAL COMBAT SMOKE TEST",100)
+    };
+    static readonly Test[] Harvest={
+        new Test("HarvestReceivingHall","Tools/Room Design/Smoke Test Harvestworks Mechanics","HARVESTWORKS MECHANICS SMOKE TEST",100),
+        new Test("DropfieldWindspan","Tools/Room Design/Smoke Test Harvestworks Routes","HARVESTWORKS ROUTE SMOKE TEST",320),
+        new Test("HarvestReceivingHall","Tools/Room Design/Smoke Test Harvestworks Lower Return","HARVESTWORKS LOWER SMOKE TEST",200),
+        new Test("HarvestInspectionOffice","Tools/Room Design/Smoke Test Stamping Gallery and Service Shortcut","STAMPING GALLERY MAIN SMOKE TEST",330),
+        new Test("HarvestStampingGallery","Tools/Room Design/Smoke Test Stamping Gallery Lower Cargo","STAMPING GALLERY LOWER SMOKE TEST",330),
+        new Test("HarvestPersonnelOffice","Tools/Scene Map/Smoke Test Reject Foundry Combat","REJECT FOUNDRY COMBAT SMOKE TEST",360),
+        new Test("HarvestRejectFoundry","Tools/Scene Map/Smoke Test Reject Foundry High Routes","REJECT FOUNDRY HIGH ROUTES SMOKE TEST",360),
+        new Test("HarvestServiceOutlet","Tools/Archive/Smoke Test Sorting Gallery Main","SORTING GALLERY MAIN SMOKE TEST",270),
+        new Test("HarvestSortingGallery","Tools/Archive/Smoke Test Bell Climb","BELL CLIMB SMOKE TEST",155)
+    };
+    static readonly Test[] Yeast={
+        new Test("SyrupworksServiceTunnel","Tools/Scene Map/Smoke Test Yeast Proofing","YEAST PROOFING SMOKE TEST",310),
+        new Test("YeastProofingGalleries","Tools/Scene Map/Smoke Test Spore Hollows Main","SPORE HOLLOWS MAIN SMOKE TEST",230),
+        new Test("YeastSporeHollows","Tools/Scene Map/Smoke Test Spore Hollows High and Low","SPORE HOLLOWS HIGH LOW SMOKE TEST",230),
+        new Test("YeastSporeHollows","Tools/Scene Map/Smoke Test Starter Vault Combat","STARTER VAULT COMBAT SMOKE TEST",260),
+        new Test("YeastStarterVault","Tools/Scene Map/Smoke Test Starter Vault High Loop","STARTER VAULT HIGH LOOP SMOKE TEST",260),
+        new Test("YeastRestOven","Tools/Adventure QA/Smoke Test Chimneys Primary","CHIMNEYS PRIMARY SMOKE TEST",450),
+        new Test("YeastFermentationChimneys","Tools/Adventure QA/Smoke Test Chimneys Branches","CHIMNEYS BRANCHES SMOKE TEST",450),
+        new Test("YeastProofingGalleries","Tools/Adventure QA/Smoke Test Nursery Root Chain","NURSERY ROOT CHAIN SMOKE TEST",450),
+        new Test("YeastCultureNursery","Tools/Adventure QA/Smoke Test Nursery Alternative Routes","NURSERY ALTERNATIVE ROUTES SMOKE TEST",450)
+    };
+    static readonly Test[] Carousel={
+        new Test("YeastCultureNursery","Tools/Adventure QA/Smoke Test Carousel Transfer and Return","PROOFING CAROUSEL TRANSFER RETURN SMOKE TEST",510),
+        new Test("YeastProofingCarousel","Tools/Adventure QA/Smoke Test Carousel Catch Route","PROOFING CAROUSEL CATCH ROUTE SMOKE TEST",510),
+        new Test("YeastProofingCarousel","Tools/Adventure QA/Smoke Test Carousel High Lookout","PROOFING CAROUSEL HIGH LOOKOUT SMOKE TEST",510),
+        new Test("YeastProofingCarousel","Tools/Adventure QA/Smoke Test Carousel Local Combat","PROOFING CAROUSEL LOCAL COMBAT SMOKE TEST",100)
+    };
+    static readonly Test[] Garrison={
+        new Test("Castle6","Tools/Scene Map/Smoke Test Millhand Progression","MILLHAND PROGRESSION SMOKE TEST",130),
+        new Test("CastleGarrisonBattlements","Tools/Scene Map/Smoke Test Garrison Battlements","GARRISON BATTLEMENT SMOKE TEST",260),
+        new Test("CastleMillAnnex","Tools/Scene Map/Smoke Test Flooded Barracks Dry and Combat","FLOODED BARRACKS DRY COMBAT SMOKE TEST",270),
+        new Test("GarrisonFloodedBarracks","Tools/Scene Map/Smoke Test Flooded Barracks Swim and Loft","FLOODED BARRACKS SWIM LOFT SMOKE TEST",270),
+        new Test("GarrisonFloodedBarracks","Tools/Adventure QA/Smoke Test Roofworks Combat and Main Roofs","ROOFWORKS COMBAT MAIN ROOFS SMOKE TEST",340),
+        new Test("GarrisonRoofworks","Tools/Adventure QA/Smoke Test Roofworks Ropewalk and Bridge","ROOFWORKS ROPEWALK BRIDGE SMOKE TEST",340)
+    };
+    static readonly Test[] EqualizationLowDecks={
+        new Test("SyrupworksEqualizationHall","Tools/Adventure QA/Smoke Test Equalization Initial Low East Recovery","EQUALIZATION LOW EAST RECOVERY SMOKE TEST",240),
+        new Test("SyrupworksEqualizationHall","Tools/Adventure QA/Smoke Test Equalization Drained West Recovery","EQUALIZATION LOW WEST RECOVERY SMOKE TEST",240)
+    };
+    static readonly Test[] Equalization={
+        new Test("SyrupworksDecantingGallery","Tools/Adventure QA/Smoke Test Equalization Transfer and Return","EQUALIZATION TRANSFER RETURN SMOKE TEST",480),
+        new Test("SyrupworksEqualizationHall","Tools/Adventure QA/Smoke Test Equalization Wet Routes","EQUALIZATION WET ROUTES SMOKE TEST",480),
+        new Test("SyrupworksEqualizationHall","Tools/Adventure QA/Smoke Test Equalization Recovery and Combat","EQUALIZATION RECOVERY COMBAT SMOKE TEST",480)
+    };
+    static readonly Test[] QuietAcreEnemyOn={
+        new Test("CastleGarrisonBattlements","Tools/Adventure QA/Smoke Test Quiet Acre Continuous Combat","QUIET ACRE CONTINUOUS COMBAT SMOKE TEST",430)
+    };
+    static readonly Test[] QuietAcreTrenchRests={
+        new Test("GarrisonQuietAcre","Tools/Adventure QA/Smoke Test Quiet Acre West Trench Rest","QUIET ACRE WEST TRENCH REST SMOKE TEST",150),
+        new Test("GarrisonQuietAcre","Tools/Adventure QA/Smoke Test Quiet Acre Second Trench Rest","QUIET ACRE SECOND TRENCH REST SMOKE TEST",150)
+    };
+    static readonly Test[] QuietAcre={
+        new Test("CastleGarrisonBattlements","Tools/Adventure QA/Smoke Test Quiet Acre Low Route and Story","QUIET ACRE LOW STORY RETURN SMOKE TEST",475),
+        new Test("GarrisonQuietAcre","Tools/Adventure QA/Smoke Test Quiet Acre High Lookout","QUIET ACRE HIGH LOOKOUT SMOKE TEST",475),
+        new Test("GarrisonQuietAcre","Tools/Adventure QA/Smoke Test Quiet Acre Local Combat","QUIET ACRE LOCAL COMBAT SMOKE TEST",150)
+    };
+    static readonly Test[] OpeningNarrative={
+        new Test("Castle6","Tools/Adventure QA/Smoke Test Opening Employer","OPENING EMPLOYER SMOKE TEST",175),
+        new Test("Castle6","Tools/Scene Map/Smoke Test Pip Conversations","PIP CONVERSATION SMOKE TEST",130),
+        new Test("CastleStart","Tools/Scene Map/Smoke Test Agnes Drawbridge","AGNES DRAWBRIDGE SMOKE TEST",155),
+        new Test("Castle6","Tools/Scene Map/Smoke Test Millhand Progression","MILLHAND PROGRESSION SMOKE TEST",130),
+        new Test("Castle3","Tools/Adventure QA/Smoke Test Miller Wrapper","MILLER WRAPPER SMOKE TEST",180)
+    };
+    static readonly Test[] Dropfields={
+        new Test("YeastRestOven","Tools/Room Design/Smoke Test Pancake Dropfields","DROPFIELDS SMOKE TEST",300),
+        new Test("DropfieldCrosswind","Tools/Room Design/Smoke Test Dropfields Fallback","DROPFIELDS FALLBACK SMOKE TEST",200),
+        new Test("DropfieldWatchPost","Tools/Room Design/Smoke Test Lift Works","LIFT WORKS SMOKE TEST",340),
+        new Test("DropfieldLiftWorks","Tools/Room Design/Smoke Test Lift Works Lower Return","LIFT WORKS LOWER SMOKE TEST",180),
+        new Test("DropfieldRoyalDispatch","Tools/Room Design/Smoke Test Pancake King Flight","PANCAKE KING FLIGHT SMOKE TEST",300),
+        new Test("DropfieldRoyalDispatch","Tools/Room Design/Smoke Test Windspan","WINDSPAN SMOKE TEST",340),
+        new Test("DropfieldWindspan","Tools/Room Design/Smoke Test Windspan Receiver","WINDSPAN RECEIVER SMOKE TEST",220),
+        new Test("DropfieldWindspan","Tools/Room Design/Smoke Test Windspan Lower Return","WINDSPAN LOWER SMOKE TEST",220),
+        new Test("DropfieldWatchPost","Tools/Scene Map/Smoke Test Tether Spire Combat and Lift","TETHER SPIRE COMBAT LIFT SMOKE TEST",340),
+        new Test("DropfieldTetherSpire","Tools/Scene Map/Smoke Test Tether Spire Wheel and Summit","TETHER SPIRE WHEEL SUMMIT SMOKE TEST",340),
+        new Test("DropfieldTetherSpire","Tools/Scene Map/Smoke Test Tether Spire Upper Section","TETHER SPIRE UPPER SECTION SMOKE TEST",340),
+        new Test("DropfieldTetherSpire","Tools/Adventure QA/Smoke Test Airmail Wind and Return","AIRMAIL WIND RETURN SMOKE TEST",400),
+        new Test("DropfieldAirmailYards","Tools/Adventure QA/Smoke Test Airmail Lower and Gantry","AIRMAIL LOWER GANTRY SMOKE TEST",400),
+        new Test("DropfieldAirmailYards","Tools/Adventure QA/Smoke Test Airmail High Cage","AIRMAIL HIGH CAGE SMOKE TEST",400)
+    };
+    static readonly Test[] Archive={
+        new Test("Castle12","Tools/Archive/Smoke Test Footnotes Traversal","ARCHIVE FOOTNOTES SMOKE TEST",260),
+        new Test("ArchiveQuillCourt","Tools/Archive/Smoke Test Stacker Progression","ARCHIVE STACKER SMOKE TEST",250),
+        new Test("ArchiveFootnotes","Tools/Scene Map/Smoke Test Index Vault Combat and Shelves","INDEX VAULT COMBAT SHELVES SMOKE TEST",260),
+        new Test("ArchiveIndexVault","Tools/Scene Map/Smoke Test Index Vault High and Low","INDEX VAULT HIGH LOW SMOKE TEST",260),
+        new Test("ArchiveErasedAnnex","Tools/Archive/Smoke Test Bindery Combat","SEALED BINDERY COMBAT SMOKE TEST",400),
+        new Test("ArchiveSealedBindery","Tools/Archive/Smoke Test Bindery Routes","SEALED BINDERY ROUTES SMOKE TEST",400),
+        new Test("ArchiveSealedBindery","Tools/Adventure QA/Smoke Test Palimpsest Registers and Return","PALIMPSEST REGISTERS RETURN SMOKE TEST",370),
+        new Test("ArchivePalimpsestStacks","Tools/Adventure QA/Smoke Test Palimpsest Galleries","PALIMPSEST GALLERIES SMOKE TEST",370),
+        new Test("ArchivePalimpsestStacks","Tools/Adventure QA/Smoke Test Palimpsest Witness Lift","PALIMPSEST WITNESS LIFT SMOKE TEST",370),
+        new Test("ArchivePalimpsestStacks","Tools/Adventure QA/Smoke Test Palimpsest Carriage","PALIMPSEST CARRIAGE SMOKE TEST",370)
+    };
+    static string Get(string k)=>SessionState.GetString(Prefix+k,"");
+    static void Set(string k,string value)=>SessionState.SetString(Prefix+k,value);
+    static int Index{get=>SessionState.GetInt(Prefix+"Index",0);set=>SessionState.SetInt(Prefix+"Index",value);}
+    static double Deadline{get=>double.TryParse(Get("Deadline"),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var n)?n:0;set=>Set("Deadline",value.ToString("R",System.Globalization.CultureInfo.InvariantCulture));}
+    static Test[] Tests=>Get("Mode")=="checkpoint-toast"?CheckpointToast:Get("Mode")=="recent"?Recent:Get("Mode")=="syrup"?Syrup:Get("Mode")=="decanting-routes"?Syrup.Skip(7).ToArray():Get("Mode")=="switchyard"?Switchyard:Get("Mode")=="harvest"?Harvest.Concat(Switchyard).ToArray():Get("Mode")=="yeast"?Yeast.Concat(Carousel).ToArray():Get("Mode")=="carousel"?Carousel:Get("Mode")=="opening-narrative"?OpeningNarrative:Get("Mode")=="archive"?Archive:Get("Mode")=="dropfields"?Dropfields:Get("Mode")=="equalization-low"?EqualizationLowDecks:Get("Mode")=="equalization"?Equalization.Concat(EqualizationLowDecks).ToArray():Get("Mode")=="equalization-wet"?Equalization.Skip(1).ToArray():Get("Mode")=="quiet-acre-enemy-on"?QuietAcreEnemyOn:Get("Mode")=="quiet-acre-rests"?QuietAcreTrenchRests:Get("Mode")=="quiet-acre"?QuietAcre:Get("Mode")=="garrison"?Garrison.Concat(Recent).Concat(QuietAcre).ToArray():Core;
+    static bool Active=>Get("Stage")!="";
+    static string ScenePath(Test t)=>"Assets/Scenes/"+t.scene+".unity";
+
+    [MenuItem("Tools/Adventure QA/Run Isolated Core Regression Suite")]
+    static void StartCore()=>Start("core");
+    [MenuItem("Tools/Adventure QA/Run Isolated Bell Foundry Regression Suite")]
+    static void StartRecent()=>Start("recent");
+    [MenuItem("Tools/Adventure QA/Run Isolated Syrupworks Regression Suite")]
+    static void StartSyrup()=>Start("syrup");
+    [MenuItem("Tools/Adventure QA/Run Isolated Decanting Routes Regression")]
+    static void StartDecantingRoutes()=>Start("decanting-routes");
+    [MenuItem("Tools/Adventure QA/Run Isolated Switchyard Regression Suite")]
+    static void StartSwitchyard()=>Start("switchyard");
+    [MenuItem("Tools/Adventure QA/Run Isolated Harvestworks Regression Suite")]
+    static void StartHarvest()=>Start("harvest");
+    [MenuItem("Tools/Adventure QA/Run Isolated Yeast Warrens Regression Suite")]
+    static void StartYeast()=>Start("yeast");
+    [MenuItem("Tools/Adventure QA/Run Isolated Carousel Regression Suite")]
+    static void StartCarousel()=>Start("carousel");
+    [MenuItem("Tools/Adventure QA/Run Isolated Opening Narrative Regression Suite")]
+    static void StartOpeningNarrative()=>Start("opening-narrative");
+    [MenuItem("Tools/Adventure QA/Run Isolated Waffle Archive Regression Suite")]
+    static void StartArchive()=>Start("archive");
+    [MenuItem("Tools/Adventure QA/Run Isolated Quiet Acre Regression Suite")]
+    static void StartQuietAcre()=>Start("quiet-acre");
+    [MenuItem("Tools/Adventure QA/Run Isolated Garrison Regression Suite")]
+    static void StartGarrison()=>Start("garrison");
+    [MenuItem("Tools/Adventure QA/Run Isolated Pancake Dropfields Regression Suite")]
+    static void StartDropfields()=>Start("dropfields");
+    [MenuItem("Tools/Adventure QA/Run Isolated Checkpoint Toast Regression")]
+    static void StartCheckpointToast()=>Start("checkpoint-toast");
+    [MenuItem("Tools/Adventure QA/Run Isolated Equalization Regression Suite")]
+    static void StartEqualization()=>Start("equalization");
+    [MenuItem("Tools/Adventure QA/Run Isolated Equalization Wet and Recovery")]
+    static void StartEqualizationWet()=>Start("equalization-wet");
+    [MenuItem("Tools/Adventure QA/Run Isolated Equalization Low Tank Recovery")]
+    static void StartEqualizationLow()=>Start("equalization-low");
+    [MenuItem("Tools/Adventure QA/Run Isolated Quiet Acre Enemy-On Regression")]
+    static void StartQuietAcreEnemyOn()=>Start("quiet-acre-enemy-on");
+    [MenuItem("Tools/Adventure QA/Run Isolated Quiet Acre Trench Rest Regression")]
+    static void StartQuietAcreTrenchRests()=>Start("quiet-acre-rests");
+    [MenuItem("Tools/Adventure QA/Cancel Running Regression Suite")]
+    static void Cancel(){if(Active)Abort("Cancelled by editor operator");else Debug.Log("No adventure regression suite running.");}
+    static void Start(string mode)
+    {
+        if(Active||EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling||EditorSceneManager.playModeStartScene!=null||SceneManager.sceneCount!=1||SceneManager.GetActiveScene().isDirty||string.IsNullOrEmpty(SceneManager.GetActiveScene().path))
+        {Debug.LogWarning("Start the suite with one saved Edit Mode scene and no Play Mode scene override.");return;}
+        Set("Mode",mode);if(Tests.Any(t=>AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath(t))==null)){Debug.LogError("Regression suite scene asset missing.");return;}
+        Set("Original",SceneManager.GetActiveScene().path);Set("RunId",DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+mode+"-"+Guid.NewGuid().ToString("N").Substring(0,6));
+        Set("SaveRoot",Path.Combine(Path.GetTempPath(),"BreakfastWar-QA-"+Guid.NewGuid().ToString("N")));Set("Results","");Set("Failure","");Index=0;
+        Set("Stage","prepare");Debug.Log("ADVENTURE SUITE STARTED: "+mode+", "+Tests.Length+" independent fresh Play Mode tests, real slots redirected to a unique temporary root.");
+    }
+    static void Tick()
+    {
+        if(!Active||EditorApplication.isCompiling||EditorApplication.isUpdating)return;
+        try
+        {
+            var stage=Get("Stage");var now=EditorApplication.timeSinceStartup;
+            if(stage=="abort") { if(!EditorApplication.isPlayingOrWillChangePlaymode)Finish(false);return; }
+            if(Index>=Tests.Length){Finish(true);return;}
+            Test t=Tests[Index];
+            if(stage=="prepare")
+            {
+                if(EditorApplication.isPlayingOrWillChangePlaymode)return;
+                if(SceneManager.GetActiveScene().isDirty){Abort("Unexpected unsaved scene; refusing to replace it.");return;}
+                EditorSceneManager.OpenScene(ScenePath(t),OpenSceneMode.Single);
+                Set("Stage","enter");Deadline=now+90;
+                Debug.Log($"ADVENTURE SUITE {Index+1}/{Tests.Length}: {t.result} (fresh {t.scene})");EditorApplication.EnterPlaymode();return;
+            }
+            if(stage=="enter")
+            {
+                if(now>Deadline){Abort("Play Mode entry timed out: "+t.result);return;}
+                if(!EditorApplication.isPlaying||SceneManager.GetActiveScene().name!=t.scene||UnityEngine.Object.FindAnyObjectByType<GameMaster>()==null)return;
+                if(PlayerSaveSystem.HasActiveSlot||!string.Equals(PlayerSaveSystem.SaveDirectoryPath,Get("SaveRoot"),StringComparison.Ordinal)){Abort("Isolation guard refused to start "+t.result);return;}
+                Set("Stage","ready");Deadline=now+1.2;return;
+            }
+            if(stage=="ready")
+            {
+                if(!EditorApplication.isPlaying||PlayerSaveSystem.HasActiveSlot){Abort("Play Mode or no-slot isolation lost before "+t.result);return;}
+                if(now<Deadline)return;Set("Stage","run");Deadline=now+t.seconds;
+                if(!EditorApplication.ExecuteMenuItem(t.menu))Abort("Could not invoke "+t.menu);return;
+            }
+            if(stage=="run")
+            {
+                if((EditorApplication.isPlaying&&PlayerSaveSystem.HasActiveSlot)||now>Deadline){Abort("Isolation lost or timed out: "+t.result);return;}
+                if(!EditorApplication.isPlayingOrWillChangePlaymode){Abort("Play Mode exited without the expected result: "+t.result);return;}
+            }
+            else if(stage=="pass")
+            {
+                if(EditorApplication.isPlayingOrWillChangePlaymode){if(now>Deadline)Abort("Passed test did not leave Play Mode: "+t.result);return;}
+                Set("Results",Get("Results")+"- PASS: "+t.result+" ("+t.scene+")\n");Index++;Set("Stage","prepare");
+            }
+        }
+        catch(Exception ex){Abort("Suite coordinator exception: "+ex.Message);}
+    }
+    static void OnLog(string condition,string stack,LogType type)
+    {
+        if(!Active||Get("Stage")!="run"||Index>=Tests.Length)return;
+        string expected=Tests[Index].result;
+        if(type==LogType.Log&&condition.StartsWith(expected+" PASSED",StringComparison.Ordinal)){Set("Stage","pass");Deadline=EditorApplication.timeSinceStartup+55;}
+        else if((type==LogType.Error||type==LogType.Exception)&&condition.StartsWith(expected+" FAILED",StringComparison.Ordinal))
+        {Set("Failure",condition);Set("Stage","abort");EditorApplication.delayCall+=()=>{if(EditorApplication.isPlaying)EditorApplication.ExitPlaymode();};}
+    }
+    static void Abort(string reason)
+    {
+        Set("Failure",reason);Set("Stage","abort");if(EditorApplication.isPlayingOrWillChangePlaymode)EditorApplication.ExitPlaymode();
+    }
+    static void Finish(bool passed)
+    {
+        string mode=Get("Mode"),original=Get("Original"),runId=Get("RunId"),results=Get("Results"),reason=Get("Failure"),root=Get("SaveRoot");
+        if(Directory.Exists(root)&&Directory.GetFiles(root,"*",SearchOption.AllDirectories).Length>0){passed=false;reason+="; Unexpected test writes were contained in the isolated temp save root.";}
+        Set("Stage","");Set("SaveRoot","");
+        if(!SceneManager.GetActiveScene().isDirty&&!string.IsNullOrEmpty(original))EditorSceneManager.OpenScene(original,OpenSceneMode.Single);
+        string report="# Adventure regression suite - "+runId+"\n\n"+(passed?"PASS":"FAILED / CANCELLED")+": "+Index+" of "+Tests.Length+" explicit live tests passed.\n\n"+results+(passed?"":"\nFailure: "+reason+"\n")+"\nEvery test starts in its own Play Mode with no active slot; the save root is redirected for the duration. The individual tests use actual input with documented fixtures, not a continuous enemy-on run.\n";
+        string reportPath=Path.Combine("Docs","QA-Suite-"+runId+".md");
+        try{Directory.CreateDirectory("Docs");File.WriteAllText(reportPath,report);}catch(Exception e){Debug.LogError("Unable to save regression suite report: "+e.Message);}
+        if(passed)Debug.Log("ADVENTURE SUITE PASSED: "+mode+" "+Index+"/"+Tests.Length+" explicit live tests. "+reportPath);else Debug.LogError("ADVENTURE SUITE FAILED: "+reason+". "+reportPath);
+    }
+}
+#endif

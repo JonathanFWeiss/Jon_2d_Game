@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dde41d0e40fb16e4891b2f34a81cc6e8, type: 3}
+  m_Name: BestiaryPortraits
+  m_EditorClassIdentifier: Assembly-CSharp::BestiaryPortraits
+  portraits:
+  - speciesId: beetle
+    sprite: {fileID: 21300006, guid: a50747b7090647445a1aa71f3aefd771, type: 3}
+  - speciesId: ground-crow
+    sprite: {fileID: 21300000, guid: 7ed863ccbdc96f0438cc78a3c684e3e0, type: 3}
+  - speciesId: pancake-warrior
+    sprite: {fileID: 1097129322, guid: a523aef9d1e56c248b113301389a3dd7, type: 3}
+  - speciesId: pancake-thrower
+    sprite: {fileID: 8005423554311179781, guid: 440c5fed48ac4244a8efff5ed438427c, type: 3}
+  - speciesId: pancake-shouter
+    sprite: {fileID: 21300000, guid: b43d0e0574a55de48913123b359b18f9, type: 3}
+  - speciesId: pancake-jetpack
+    sprite: {fileID: -938034844230648822, guid: f1deb55a6068a1c40b8db064d0891b30, type: 3}
+  - speciesId: syrup-slime
+    sprite: {fileID: 21300000, guid: 747708609647b794bb46083b5d623b94, type: 3}
+  - speciesId: stack-warrior
+    sprite: {fileID: 3653149543378533645, guid: 028042e9115c991458b385b3b3144ef6, type: 3}
+  - speciesId: pressure-regulator
+    sprite: {fileID: 21300000, guid: 6a90325bd01d43abb36ce866aac6051f, type: 3}
+  - speciesId: pancake-king
+    sprite: {fileID: -938034844230648822, guid: f1deb55a6068a1c40b8db064d0891b30, type: 3}
+  - speciesId: inspection-automaton
+    sprite: {fileID: 21300000, guid: 6a90325bd01d43abb36ce866aac6051f, type: 3}

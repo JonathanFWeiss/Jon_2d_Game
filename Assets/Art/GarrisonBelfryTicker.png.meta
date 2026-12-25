@@ -1,0 +1,637 @@
+fileFormatVersion: 2
+guid: 3efd3ba1a690a2c4f9cb023d0426ce11
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5495284938492817
+    second: GarrisonBelfryTicker_0
+  - first:
+      213: 5015018469966993081
+    second: GarrisonBelfryTicker_1
+  - first:
+      213: 2159135236654431880
+    second: GarrisonBelfryTicker_2
+  - first:
+      213: 4597153384702379436
+    second: GarrisonBelfryTicker_3
+  - first:
+      213: -6719560114556998842
+    second: GarrisonBelfryTicker_4
+  - first:
+      213: -3111291789394076493
+    second: GarrisonBelfryTicker_5
+  - first:
+      213: 1094244441587257878
+    second: GarrisonBelfryTicker_6
+  - first:
+      213: -747490809460706952
+    second: GarrisonBelfryTicker_7
+  - first:
+      213: 5063843111249348626
+    second: GarrisonBelfryTicker_8
+  - first:
+      213: 2061180281103569997
+    second: GarrisonBelfryTicker_9
+  - first:
+      213: -3151503856049462364
+    second: GarrisonBelfryTicker_10
+  - first:
+      213: -2597818009178596079
+    second: GarrisonBelfryTicker_11
+  - first:
+      213: 6845673075924665547
+    second: GarrisonBelfryTicker_12
+  - first:
+      213: -5048765345794908762
+    second: GarrisonBelfryTicker_13
+  - first:
+      213: 6814782714769249622
+    second: GarrisonBelfryTicker_14
+  - first:
+      213: -3220729200849339660
+    second: GarrisonBelfryTicker_15
+  - first:
+      213: -7310517667164417693
+    second: GarrisonBelfryTicker_16
+  - first:
+      213: -3460973025094419278
+    second: GarrisonBelfryTicker_17
+  - first:
+      213: 5269623786130926843
+    second: GarrisonBelfryTicker_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1491
+        height: 1024
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19bc2babee5831000800000000000000
+      internalID: 5495284938492817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_1
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 1009
+        width: 23
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b6d76c4abce89540800000000000000
+      internalID: 5015018469966993081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 885
+        width: 67
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88ef0d2ee0ac6fd10800000000000000
+      internalID: 2159135236654431880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_3
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 773
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca58b2985ae5ccf30800000000000000
+      internalID: 4597153384702379436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_4
+      rect:
+        serializedVersion: 2
+        x: 1318
+        y: 661
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64b62f47da35fb2a0800000000000000
+      internalID: -6719560114556998842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 463
+        width: 5
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bc93941a9872d4d0800000000000000
+      internalID: -3111291789394076493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_6
+      rect:
+        serializedVersion: 2
+        x: 1318
+        y: 366
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6121146a5898f2f00800000000000000
+      internalID: 1094244441587257878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_7
+      rect:
+        serializedVersion: 2
+        x: 1326
+        y: 337
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 871b935b11160a5f0800000000000000
+      internalID: -747490809460706952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_8
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 305
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2188354fa72664640800000000000000
+      internalID: 5063843111249348626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_9
+      rect:
+        serializedVersion: 2
+        x: 1374
+        y: 255
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d44d7398b88ca9c10800000000000000
+      internalID: 2061180281103569997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_10
+      rect:
+        serializedVersion: 2
+        x: 1400
+        y: 253
+        width: 27
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a3e5e7b0fb9344d0800000000000000
+      internalID: -3151503856049462364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_11
+      rect:
+        serializedVersion: 2
+        x: 1396
+        y: 222
+        width: 19
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11d1cc3d842b2fbd0800000000000000
+      internalID: -2597818009178596079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_12
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 225
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc402f28467b00f50800000000000000
+      internalID: 6845673075924665547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_13
+      rect:
+        serializedVersion: 2
+        x: 1422
+        y: 205
+        width: 25
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ad9791eaae2fe9b0800000000000000
+      internalID: -5048765345794908762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_14
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 198
+        width: 17
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6551b47d5c8f29e50800000000000000
+      internalID: 6814782714769249622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_15
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 198
+        width: 7
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fab5a12bdbad43d0800000000000000
+      internalID: -3220729200849339660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_16
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 123
+        width: 23
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 361927c1ae2db8a90800000000000000
+      internalID: -7310517667164417693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_17
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 69
+        width: 10
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bcb906ee5728ffc0800000000000000
+      internalID: -3460973025094419278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GarrisonBelfryTicker_18
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 83
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfc6840f9e6712940800000000000000
+      internalID: 5269623786130926843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GarrisonBelfryTicker_0: 5495284938492817
+      GarrisonBelfryTicker_1: 5015018469966993081
+      GarrisonBelfryTicker_10: -3151503856049462364
+      GarrisonBelfryTicker_11: -2597818009178596079
+      GarrisonBelfryTicker_12: 6845673075924665547
+      GarrisonBelfryTicker_13: -5048765345794908762
+      GarrisonBelfryTicker_14: 6814782714769249622
+      GarrisonBelfryTicker_15: -3220729200849339660
+      GarrisonBelfryTicker_16: -7310517667164417693
+      GarrisonBelfryTicker_17: -3460973025094419278
+      GarrisonBelfryTicker_18: 5269623786130926843
+      GarrisonBelfryTicker_2: 2159135236654431880
+      GarrisonBelfryTicker_3: 4597153384702379436
+      GarrisonBelfryTicker_4: -6719560114556998842
+      GarrisonBelfryTicker_5: -3111291789394076493
+      GarrisonBelfryTicker_6: 1094244441587257878
+      GarrisonBelfryTicker_7: -747490809460706952
+      GarrisonBelfryTicker_8: 5063843111249348626
+      GarrisonBelfryTicker_9: 2061180281103569997
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

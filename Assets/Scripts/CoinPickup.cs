@@ -9,42 +9,66 @@ public class CoinPickup : MonoBehaviour
     [Tooltip("Layer mask used to identify the player object.")]
     public LayerMask playerLayer;
 
-    [Tooltip("Time in seconds before the coin can be picked up after spawning.")]
+    [Tooltip("Time in seconds before the pickup can be collected after spawning.")]
     public float pickupDelay = 5f;
 
+    [Tooltip("Optional unique ID for a hand-placed one-time reward. Leave blank for enemy drops.")]
+    [SerializeField] private string persistentPickupId;
+    public string PersistentPickupId=>persistentPickupId;
+
     private float currentPickupDelay;
+    private bool collected;
 
     void Awake()
     {
         currentPickupDelay = pickupDelay;
-//        Debug.Log("Coin " + gameObject.name + " pickup delay: " + currentPickupDelay.ToString("F2") + " seconds");
-    
+        if (PlayerData.HasCollectedCoinPickup(persistentPickupId))
+        {
+            collected = true;
+            Destroy(gameObject);
+        }
     }
 
     void Update()
     {
         if (currentPickupDelay > 0)
-        {
             currentPickupDelay -= Time.deltaTime;
-        }
-        //Debug.Log("Coin " + gameObject.name + " pickup delay: " + currentPickupDelay.ToString("F2") + " seconds");
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (currentPickupDelay > 0) return;
+        TryCollect(collision.gameObject);
+    }
 
+    // Hand-authored fixed treasure may use a nonblocking trigger; dropped coins
+    // preserve their existing collision behavior and pickup delay.
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if (!string.IsNullOrWhiteSpace(persistentPickupId)) TryCollect(other.gameObject);
+    }
 
-        GameObject other = collision.gameObject;
+    void OnTriggerStay2D(Collider2D other)
+    {
+        if (!string.IsNullOrWhiteSpace(persistentPickupId)) TryCollect(other.gameObject);
+    }
 
-        // Check if the object is on the player layer
-        if ((playerLayer.value & (1 << other.layer)) != 0)
-        {
+    private void TryCollect(GameObject other)
+    {
+        if (collected || currentPickupDelay > 0 || other == null)
+            return;
+        if ((playerLayer.value & (1 << other.layer)) == 0)
+            return;
+
+        collected = true;
+        if (string.IsNullOrWhiteSpace(persistentPickupId))
             PlayerData.AddCoins(coinValue);
-            Debug.Log("Coin collected! Total coins: " + PlayerData.Coins);
-            //Debug.Log("currentPickupDelay: " + currentPickupDelay.ToString("F2") + " seconds");
+        else if (!PlayerData.TryCollectCoinPickup(persistentPickupId, coinValue))
+        {
             Destroy(gameObject);
+            return;
         }
 
+        Debug.Log("Coin collected! Total coins: " + PlayerData.Coins);
+        Destroy(gameObject);
     }
 }

@@ -1,0 +1,7 @@
+Room: ExportHighChain
+Fixture entry: ExportYardtoExportHighChain
+Hero: (27.70, 32.74, 0.00)
+Camera viewport: (0.47, 0.47, 10.00)
+Grounded: True Swimming: False
+HP: 3/3
+No active slot. No enemies disabled or rewards granted.

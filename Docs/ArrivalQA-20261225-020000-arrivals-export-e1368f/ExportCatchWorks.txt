@@ -1,0 +1,7 @@
+Room: ExportCatchWorks
+Fixture entry: ExportReflectionGallerytoExportCatchWorks
+Hero: (27.15, 22.74, 0.00)
+Camera viewport: (0.72, 0.47, 10.00)
+Grounded: True Swimming: False
+HP: 3/3
+No active slot. No enemies disabled or rewards granted.

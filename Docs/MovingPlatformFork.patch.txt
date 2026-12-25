@@ -1,0 +1,47 @@
+*** Begin Patch
+*** Update File: C:/Users/jonat/2d Stickman/Jon_2d_Game/Assets/Scripts/MovingPlatform2D.cs
+@@
+     public Transform waypoint5;
++
++    [Header("Optional fixed-depot branch")]
++    [Tooltip("If set and all five waypoints are assigned, select rail 1-2-3-2-1 or 1-4-5-4-1 at the depot only.")]
++    public string forkRouteItem;
++    [Min(0)]public float forkDepotDwell=1.25f;
++    private float forkDepotHold;
++    private int forkLeg;
++    private bool forkHigh;
++    public bool HasForkRoute => !string.IsNullOrWhiteSpace(forkRouteItem) && waypoint1!=null && waypoint2!=null && waypoint3!=null && waypoint4!=null && waypoint5!=null;
++    public bool HighForkCommitted => HasForkRoute && forkHigh;
++    public int ActiveWaypointIndex => currentWaypointIndex;
+@@
+         if (rb2d == null || speed <= 0f)
+             return;
++
++        if(HasForkRoute&&forkDepotHold>0f)
++        {
++            forkDepotHold=Mathf.Max(0f,forkDepotHold-Time.fixedDeltaTime);
++            return;
++        }
+@@
+     private int GetNextValidWaypointIndex(int currentIndex)
+     {
++        // Only opt-in five-waypoint carriers use this path. The selected rail
++        // is committed at depot arrival, then remains fixed for the whole
++        // outbound and inbound journey, even if the player moves the switch.
++        if(HasForkRoute)
++        {
++            if(currentIndex==0)
++            {
++                forkHigh=PlayerData.HasInventoryItem(forkRouteItem);
++                forkDepotHold=Mathf.Max(0f,forkDepotDwell);
++                forkLeg=1;
++                return forkHigh?3:1;
++            }
++            if(forkLeg==1){forkLeg=2;return forkHigh?4:2;}
++            if(forkLeg==2){forkLeg=3;return forkHigh?3:1;}
++            if(forkLeg==3){forkLeg=4;return 0;}
++            // Recover an unexpected index via the physical depot, not a snap.
++            forkLeg=0;return 0;
++        }
+         for (int offset = 1; offset <= MaxWaypointCount; offset++)
+*** End Patch

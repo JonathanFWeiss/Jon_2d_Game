@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+/// <summary>Region membership is derived from the authored scene namespace, not a
+/// second graph. Only reachable enabled scenes can appear on the exploration map.</summary>
+public static class WorldRegionCatalog
+{
+    public const string Castle = "Siege Castle";
+    public const string Syrupworks = "Syrupworks";
+    public static string RegionFor(string scene)
+    {
+        if (string.IsNullOrWhiteSpace(scene)) return null;
+        if (scene.StartsWith("Castle", StringComparison.Ordinal)) return Castle;
+        if (scene.StartsWith("Syrupworks", StringComparison.Ordinal)) return Syrupworks;
+        if (scene.StartsWith("Garrison", StringComparison.Ordinal)) return "Donut Garrison";
+        if (scene.StartsWith("Yeast", StringComparison.Ordinal)) return "Yeast Warrens";
+        if (scene.StartsWith("Dropfield", StringComparison.Ordinal)) return "Pancake Dropfields";
+        if (scene.StartsWith("Harvest", StringComparison.Ordinal)) return "Harvestworks";
+        if (scene.StartsWith("Export", StringComparison.Ordinal)) return "Export Gate";
+        return null;
+    }
+
+    public static List<string> AvailableRegions(SceneMapGraph graph)
+    {
+        if (graph == null) return new List<string>();
+        return graph.GetReachableSceneNames().Select(RegionFor)
+            .Where(region=>!string.IsNullOrEmpty(region)).Distinct().OrderBy(region=>Array.IndexOf(new[]{Castle,"Donut Garrison",Syrupworks,"Yeast Warrens","Pancake Dropfields","Harvestworks","Export Gate"},region)).ToList();
+    }
+
+    public static SceneMapGraph GetRegionGraph(SceneMapGraph graph, string region)
+    {
+        if (graph==null || string.IsNullOrEmpty(region)) return graph;
+        var scenes=graph.GetReachableSceneNames().Where(scene=>RegionFor(scene)==region).ToList();
+        if(scenes.Count==0) return graph;
+        var connections=graph.GetReachableConnections().Where(link=>
+            RegionFor(link.fromScene)==region && RegionFor(link.toScene)==region);
+        string entry = region==Syrupworks && scenes.Contains("SyrupworksRailhead") ? "SyrupworksRailhead" : region=="Pancake Dropfields" && scenes.Contains("DropfieldCrosswind") ? "DropfieldCrosswind" : scenes[0];
+        return new SceneMapGraph(entry,connections);
+    }
+
+    public static string NextRegion(SceneMapGraph graph,string selected)
+    {
+        List<string> regions=AvailableRegions(graph);
+        if(regions.Count==0) return null;
+        return regions[(regions.IndexOf(selected)+1)%regions.Count];
+    }
+
+    public static string DescribeRegionExits(SceneMapGraph graph,string region)
+    {
+        if(graph==null||string.IsNullOrEmpty(region))return string.Empty;
+        var descriptions=graph.GetReachableConnections()
+            .Where(link=>RegionFor(link.fromScene)==region && RegionFor(link.toScene)!=region &&
+                RegionFor(link.toScene)!=null)
+            .Select(link=>$"{SceneMapOverlay.GetDisplaySceneName(link.fromScene)} -> {RegionFor(link.toScene)}" +
+                (!string.IsNullOrWhiteSpace(link.requiredInventoryItem)&&!PlayerData.HasInventoryItem(link.requiredInventoryItem)?" (locked)":""))
+            .Distinct().ToArray();
+        return descriptions.Length==0?"": "Region exits: "+string.Join("  |  ",descriptions);
+    }
+}

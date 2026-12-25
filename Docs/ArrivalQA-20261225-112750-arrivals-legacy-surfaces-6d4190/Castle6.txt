@@ -1,0 +1,8 @@
+Room: Castle6
+Fixture entry: CastleStartToCastle6
+Entry selection: Documented primary route from CastleStart
+Hero: (-79.24, 2.74, 0.00)
+Camera viewport: (0.37, 0.46, 10.00)
+Grounded: True Swimming: False
+HP: 3/3
+No active slot. No enemies disabled or rewards granted.

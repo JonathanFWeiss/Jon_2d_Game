@@ -1,0 +1,189 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+/// <summary>Replay-safe conversational NPC. Interact advances lines, walking
+/// away pauses without consuming the unread line, and a later scene visit
+/// allows the next eligible beat. Map/pause overlays suspend the prompt.</summary>
+public sealed class PersistentConversation : MonoBehaviour
+{
+    [SerializeField] private string conversationId="pip-correspondence";
+    [SerializeField, Min(.1f)] private float interactionRadius=3.6f;
+    [SerializeField] private string requiredVisibilityFlag;
+    [SerializeField] private bool autoStartWhenNear;
+    private static readonly List<PersistentConversation> Active=new List<PersistentConversation>();
+    private static int consumedInteractFrame=-1;
+    private ConversationTrack track;
+    private ConversationBeat activeBeat;
+    private JonCharacterController player;
+    private UIDocument document;
+    private VisualElement panel, card;
+    private Label speakerLabel,lineLabel,footerLabel;
+    private int lineIndex,choiceIndex;
+    private InputAction choiceAction;
+    private bool completedThisVisit;
+    private string completionMessage;
+    private float nextSearch;
+    public string ActiveBeatId=>activeBeat?.id;
+    public string ActiveLineId=>activeBeat!=null&&lineIndex>=0&&lineIndex<activeBeat.lines.Length?activeBeat.lines[lineIndex].id:null;
+    public int ActiveChoiceIndex=>choiceIndex;
+    public bool CompletedThisVisit=>completedThisVisit;
+
+    private void OnEnable()
+    {
+        if(!Active.Contains(this))Active.Add(this);
+        track=ConversationCatalog.Get(conversationId);
+        activeBeat=null;completedThisVisit=false;lineIndex=0;choiceIndex=0;completionMessage=null;
+        SubscribeChoice();
+    }
+
+    private void OnDisable()
+    {
+        Active.Remove(this);panel?.RemoveFromHierarchy();panel=null;card=null;activeBeat=null;
+        if(choiceAction!=null){choiceAction.performed-=SelectNextChoice;choiceAction.Dispose();choiceAction=null;}
+    }
+
+    private void Update()
+    {
+        if(track==null)return;
+        if(choiceAction==null||choiceAction.bindings.Count==0||!choiceAction.enabled||(choiceAction.controls.Count==0&&(Keyboard.current!=null||Gamepad.current!=null)))SubscribeChoice();
+        if(player==null&&Time.unscaledTime>=nextSearch)
+        {
+            nextSearch=Time.unscaledTime+.4f;player=FindAnyObjectByType<JonCharacterController>();
+        }
+        bool near=player!=null&&HasFocus(player.transform.position);
+        if(!near||PlayerData.HP<=0)
+        {
+            activeBeat=null;Hide();return;
+        }
+        if(Time.timeScale<=0){Hide();return;}
+        if(document==null)document=FindAnyObjectByType<UIDocument>();
+        if(document==null||document.rootVisualElement==null)return;
+
+        ConversationBeat nextBeat=ConversationProgress.NextAvailable(track);
+        InputAction interact=InputSystem.actions?.FindAction("Interact",throwIfNotFound:false);
+        bool pressed=interact!=null&&interact.enabled&&interact.WasPressedThisFrame();
+        if(activeBeat==null && CanBegin(nextBeat) && (pressed||(!completedThisVisit&&autoStartWhenNear)))
+        {
+            consumedInteractFrame=Time.frameCount;
+            activeBeat=nextBeat;
+            lineIndex=ConversationProgress.FirstUnread(track,activeBeat);
+            choiceIndex=0;
+            Debug.Log("Conversation opened: "+activeBeat.id+" at line "+lineIndex);
+        }
+        else if(activeBeat!=null&&pressed)
+        {
+            consumedInteractFrame=Time.frameCount;
+            if(!ConversationProgress.Advance(track,activeBeat,lineIndex,choiceIndex))return;
+            choiceIndex=0;
+            if(ConversationProgress.IsComplete(track,activeBeat))
+            {
+                Debug.Log("Conversation finished: "+activeBeat.id);
+                completionMessage=activeBeat.grantMessage;
+                activeBeat=null;completedThisVisit=true;
+            }
+            else lineIndex=ConversationProgress.FirstUnread(track,activeBeat);
+        }
+
+        EnsurePanel();
+        if(activeBeat!=null&&lineIndex>=0&&lineIndex<activeBeat.lines.Length)
+        {
+            ConversationLine line=activeBeat.lines[lineIndex];
+            bool hasChoices=line.choices!=null&&line.choices.Length>0;
+            speakerLabel.text=line.speaker;
+            speakerLabel.style.fontSize=20;
+            lineLabel.text=line.text;
+            lineLabel.style.display=DisplayStyle.Flex;
+            string action=string.IsNullOrWhiteSpace(line.actionLabel)?"next":line.actionLabel;
+            if(hasChoices)
+            {
+                string options="";
+                for(int i=0;i<line.choices.Length;i++)options+=(i==0?"":"   |   ")+(i==choiceIndex?"> ":"  ")+line.choices[i].label;
+                footerLabel.text=options+"\nTab / LB: choose   E / north: confirm   |   Walk away to pause";
+            }
+            else footerLabel.text=$"E / north button: {action}   {lineIndex+1} / {activeBeat.lines.Length}   |   Walk away to pause";
+            footerLabel.style.display=DisplayStyle.Flex;
+            card.style.width=Length.Percent(78);
+        }
+        else
+        {
+            speakerLabel.style.fontSize=17;
+            speakerLabel.text=track.displayName;
+            lineLabel.style.display=DisplayStyle.None;
+            nextBeat=ConversationProgress.NextAvailable(track);
+            footerLabel.text=completedThisVisit?(!string.IsNullOrEmpty(completionMessage)?completionMessage:CanBegin(nextBeat)?"There is more to discuss.":"Talk again on a later visit")+(CanBegin(nextBeat)?"\nE / north button: continue":""):nextBeat!=null?"E / north button: talk":"No new conversation yet";
+            footerLabel.style.display=DisplayStyle.Flex;
+            card.style.width=StyleKeyword.Auto;
+        }
+        panel.style.display=DisplayStyle.Flex;
+    }
+
+    public static bool HasVisibleFocus(Vector2 position)
+    {
+        foreach(var npc in Active)if(npc!=null&&npc.isActiveAndEnabled&&npc.HasFocus(position))return true;
+        return false;
+    }
+    public static bool ClaimsInteract(Vector2 position)
+    {
+        if(consumedInteractFrame==Time.frameCount)return true;
+        foreach(var npc in Active)
+            if(npc!=null&&npc.isActiveAndEnabled&&npc.HasFocus(position)&&
+                (npc.activeBeat!=null||npc.CanBegin(ConversationProgress.NextAvailable(npc.track))))return true;
+        return false;
+    }
+
+    private bool CanBegin(ConversationBeat beat)=>beat!=null&&(!completedThisVisit||beat.allowSameVisit);
+    private bool Visible=>track!=null&&(string.IsNullOrWhiteSpace(requiredVisibilityFlag)||PlayerData.HasTriggeredDiscoverableVisibility(requiredVisibilityFlag));
+    private void SubscribeChoice()
+    {
+        if(choiceAction!=null){choiceAction.performed-=SelectNextChoice;choiceAction.Dispose();}
+        choiceAction=new InputAction("Conversation choice",InputActionType.Button);
+        choiceAction.AddBinding("<Keyboard>/tab");choiceAction.AddBinding("<Gamepad>/leftShoulder");choiceAction.performed+=SelectNextChoice;choiceAction.Enable();
+    }
+    private void SelectNextChoice(InputAction.CallbackContext context)
+    {
+        if(timePausedOrNotNear()||activeBeat==null||lineIndex<0||lineIndex>=activeBeat.lines.Length)return;
+        var choices=activeBeat.lines[lineIndex].choices;if(choices!=null&&choices.Length>0)choiceIndex=(choiceIndex+1)%choices.Length;
+    }
+    private bool timePausedOrNotNear()=>Time.timeScale<=0||player==null||PlayerData.HP<=0||!HasFocus(player.transform.position);
+    private bool HasFocus(Vector2 position)
+    {
+        if(!Visible)return false;
+        float distance=((Vector2)transform.position-position).sqrMagnitude;
+        if(distance>interactionRadius*interactionRadius)return false;
+        foreach(var other in Active)
+        {
+            if(other==null||other==this||!other.isActiveAndEnabled||!other.Visible)continue;
+            float candidate=((Vector2)other.transform.position-position).sqrMagnitude;
+            if(candidate>other.interactionRadius*other.interactionRadius)continue;
+            if(candidate<distance-.0001f || (Mathf.Abs(candidate-distance)<=.0001f&&other.GetInstanceID()<GetInstanceID()))return false;
+        }
+        return true;
+    }
+
+    private void Hide(){if(panel!=null)panel.style.display=DisplayStyle.None;}
+
+    private void EnsurePanel()
+    {
+        if(panel!=null&&panel.parent==document.rootVisualElement)return;
+        panel?.RemoveFromHierarchy();
+        document.rootVisualElement.Q<VisualElement>("ConversationPanel")?.RemoveFromHierarchy();
+        panel=new VisualElement{name="ConversationPanel",pickingMode=PickingMode.Ignore};
+        panel.style.position=Position.Absolute;panel.style.left=Length.Percent(7);panel.style.right=Length.Percent(7);
+        panel.style.bottom=18;panel.style.alignItems=Align.Center;
+        card=new VisualElement{pickingMode=PickingMode.Ignore};
+        card.style.minWidth=180;card.style.maxWidth=860;card.style.paddingLeft=20;card.style.paddingRight=20;
+        card.style.paddingTop=13;card.style.paddingBottom=12;
+        card.style.backgroundColor=new Color(.035f,.041f,.038f,.97f);
+        card.style.borderTopWidth=1;card.style.borderBottomWidth=1;card.style.borderLeftWidth=1;card.style.borderRightWidth=1;
+        Color border=new Color(.60f,.55f,.41f);card.style.borderTopColor=border;card.style.borderBottomColor=border;card.style.borderLeftColor=border;card.style.borderRightColor=border;
+        card.style.borderTopLeftRadius=7;card.style.borderTopRightRadius=7;card.style.borderBottomLeftRadius=7;card.style.borderBottomRightRadius=7;
+        speakerLabel=StoryJournalOverlay.Text("",20,new Color(.98f,.82f,.53f),true);speakerLabel.name="ConversationSpeaker";
+        speakerLabel.style.unityTextAlign=TextAnchor.MiddleLeft;card.Add(speakerLabel);
+        lineLabel=StoryJournalOverlay.Text("",19,new Color(.94f,.94f,.88f));lineLabel.name="ConversationLine";lineLabel.style.marginTop=5;lineLabel.style.marginBottom=10;card.Add(lineLabel);
+        footerLabel=StoryJournalOverlay.Text("",13,new Color(.70f,.83f,.76f));footerLabel.name="ConversationFooter";
+        footerLabel.style.unityTextAlign=TextAnchor.MiddleLeft;card.Add(footerLabel);
+        panel.Add(card);document.rootVisualElement.Add(panel);
+    }
+}

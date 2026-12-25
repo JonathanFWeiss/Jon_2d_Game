@@ -1,0 +1,7 @@
+Room: ExportLastDispatchViaduct
+Fixture entry: ExportYardtoExportLastDispatchViaduct
+Hero: (28.00, 45.74, 0.00)
+Camera viewport: (0.78, 0.73, 10.00)
+Grounded: True Swimming: False
+HP: 3/3
+No active slot. No enemies disabled or rewards granted.

@@ -1,0 +1,8 @@
+Room: ArchivePalimpsestStacks
+Fixture entry: ArchiveSealedBinderytoArchivePalimpsestStacks
+Entry selection: Documented primary route from ArchiveSealedBindery
+Hero: (-79.30, 2.74, 0.00)
+Camera viewport: (0.36, 0.46, 10.00)
+Grounded: True Swimming: False
+HP: 3/3
+No active slot. No enemies disabled or rewards granted.

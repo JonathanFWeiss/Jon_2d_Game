@@ -1,0 +1,86 @@
+// Staged additions to QuietAcreSmokeTest (do not import as an independent class).
+// This is an extra fixture, not a replacement for the existing isolated routes.
+// Start in the same disposable suite save root and never disable any encounters
+// in either prior room or Quiet Acre; initial Place is only the documented
+// fixture start at the far Battlements connector.
+    [MenuItem("Tools/Adventure QA/Smoke Test Quiet Acre Continuous Combat")]
+    static void EnemyOn()=>Begin(Battlements,"CONTINUOUS COMBAT",EnemyOnTrail());
+    static int damageTaken,deathCount,previousHp;
+    static void CountDeath(){deathCount++;}
+    static void TrackDamage()
+    {
+        var now=PlayerData.HP;if(now<previousHp)damageTaken+=previousHp-now;previousHp=now;
+    }
+    static int TotalDefeats()=>BestiaryCatalog.Species.Sum(s=>BestiaryProgress.Defeated(s.Id));
+    static EnemyBase Threat(float maxX=4.5f)
+    {
+        var p=Hero().transform.position;
+        return All<EnemyBase>().Where(e=>e!=null&&e.gameObject.activeInHierarchy&&e.hp>0&&
+            BestiaryCatalog.Resolve(e)!=null&&
+            Mathf.Abs(e.transform.position.y-p.y)<1.8f&&Mathf.Abs(e.transform.position.x-p.x)<maxX)
+            .OrderBy(e=>Mathf.Abs(e.transform.position.x-p.x)).FirstOrDefault();
+    }
+    static IEnumerable<double> EnemyOnTrail()
+    {
+        Devices();Place(40.8f,2.74f);yield return .5;
+        foreach(var w in Move(44.4f,2.74f,false))yield return w;
+        foreach(var w in Press(false))yield return w;yield return 2.5;
+        Check(SceneManager.GetActiveScene().name==Room&&Hero().isGrounded,"Real entry to Quiet Acre with all encounters enabled.");
+        Check(All<EncounterActivationZone>().All(z=>z.gameObject.activeInHierarchy),"No encounter zones disabled.");
+        Check(!PlayerData.HasInventoryItem(PlayerData.DashPickupItemName)&&!PlayerData.HasInventoryItem(MillhandPullSwitch.AbilityItemName),"Base equipment only.");
+        int initialDefeats=TotalDefeats();damageTaken=deathCount=0;previousHp=PlayerData.HP;
+        PlayerData.PlayerDied+=CountDeath;
+        try
+        {
+            // Meet Pip normally to test the quiet portion even with all later
+            // combat present; this is not a fixture grant of the journal item.
+            foreach(var w in Move(-73.8f,2.74f,false)){yield return w;TrackDamage();}
+            foreach(var w in Press(false)){yield return w;TrackDamage();}
+            for(int i=0;i<6;i++)foreach(var w in Press(i%2==0)){yield return w;TrackDamage();}
+            Check(StoryJournal.IsRecorded(Clue)&&deathCount==0,"Actual field conversation ends safely.");
+            var inRoom=All<EncounterActivationZone>().Length;
+            var route=new[]{(-58.5f,2.74f,false),(-56f,1.74f,false),(-52.5f,-.26f,false),(-51.2f,-.26f,false),(-49.4f,1.74f,true),(-46.5f,2.74f,true),(-15.4f,2.74f,false),(-13.1f,1.74f,false),(-8f,-.26f,false),(-6.3f,-.26f,false),(-4.3f,1.74f,true),(-1.4f,2.74f,true),(18.2f,2.74f,false),(20.2f,1.74f,false)};
+            foreach(var t in route)foreach(var w in CombatMove(t.Item1,t.Item2,t.Item3))yield return w;
+            Check(PlayerData.HasCollectedCoinPickup("quiet-acre-west"),"Enemy-on traversal earns western reserve.");
+            var lift=Lift();foreach(var w in Until(()=>lift.CurrentPosition.y>5,20,"Wait for actual empty east trench")){yield return w;TrackDamage();}
+            foreach(var w in CombatMove(22.55f,-.26f,false))yield return w;
+            Check(PlayerData.HasCollectedCoinPickup("quiet-acre-east"),"Enemy-on descent earns eastern reserve.");
+            foreach(var w in Until(()=>lift.CurrentPosition.y<-1.0f,22,"Actual lower lift arrival")){yield return w;TrackDamage();}
+            foreach(var w in Board(lift)){yield return w;TrackDamage();}
+            foreach(var w in Until(()=>lift.CurrentPosition.y>14,25,"Actual ride to upper ledge")){yield return w;TrackDamage();}
+            Check(Mathf.Abs(Hero().transform.position.y-lift.CurrentPosition.y-2.24f)<.95f,"Actual passenger remains on moving deck.");
+            foreach(var w in JumpThen(27.6f,18.74f)){yield return w;TrackDamage();}
+            foreach(var t in new[]{(30.5f,18.74f,false),(31.8f,6.74f,false),(34.8f,2.74f,false)})foreach(var w in CombatMove(t.Item1,t.Item2,t.Item3))yield return w;
+            Check(!PlayerData.HasInventoryItem(Permit)&&All<EncounterActivationZone>().Length==inRoom&&All<EncounterActivationZone>().All(z=>z.gameObject.activeInHierarchy),"All encounter zones remain enabled, return unearned.");
+            foreach(var w in Press(false))yield return w;Check(PlayerData.HasInventoryItem(Permit),"Real lever grants return.");
+            foreach(var w in CombatMove(39.4f,2.74f,false))yield return w;
+            Check(TotalDefeats()>initialDefeats,"At least one real local enemy defeat is recorded in Bestiary.");
+            Debug.Log($"QUIET ACRE ENEMY-ON MEASUREMENTS: damage {damageTaken}, deaths {deathCount}, defeats {TotalDefeats()-initialDefeats} before actual exit.");
+            foreach(var w in Press(false))yield return w;yield return 2.5;
+            Check(SceneManager.GetActiveScene().name==Cross&&Hero().isGrounded,"Actual continuous enemy-on route reaches Castle Crossroads.");
+        }
+        finally { PlayerData.PlayerDied-=CountDeath;Debug.Log($"QUIET ACRE ENEMY-ON FINAL: damage {damageTaken}, deaths {deathCount}, defeats {TotalDefeats()-initialDefeats}; no health/save fixture grants."); }
+    }
+    static IEnumerable<double> CombatMove(float x,float y,bool jump)
+    {
+        // Fight only ordinary same-level enemies within actual horizontal
+        // sword reach; use the existing movement fixture for platform jumps.
+        // Do not pause, change health, disable entities or teleport.
+        double end=EditorApplication.timeSinceStartup+35;bool started=false;
+        while(Mathf.Abs(Hero().transform.position.x-x)>.25f||(jump&&!started))
+        {
+            if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Enemy-on movement timeout toward "+x+","+y);
+            if(deathCount>0)throw new InvalidOperationException("Enemy-on death; inspect actual checkpoint recovery before retrying. "+Hero().transform.position);
+            var h=Hero();var enemy=h.isGrounded?Threat():null;
+            if(enemy!=null)
+            {
+                var direction=enemy.transform.position.x>=h.transform.position.x?Key.D:Key.A;
+                Keys(direction);yield return .055;TrackDamage();Keys(Key.Enter);yield return .22;TrackDamage();Keys();yield return .32;TrackDamage();continue;
+            }
+            var dir=h.transform.position.x<x?Key.D:Key.A;
+            Keys(jump?new[]{dir,Key.Space}:new[]{dir});started=true;yield return .035;TrackDamage();
+        }
+        Keys();double settle=EditorApplication.timeSinceStartup+1.1;
+        while(EditorApplication.timeSinceStartup<settle){yield return .035;TrackDamage();}
+        var p=Hero().transform.position;Check(deathCount==0&&Mathf.Abs(p.x-x)<1&&Mathf.Abs(p.y-y)<.9f&&Hero().isGrounded,"Enemy-on actual landing "+p+" expected "+x+","+y);
+    }

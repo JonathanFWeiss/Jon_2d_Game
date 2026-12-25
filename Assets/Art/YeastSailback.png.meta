@@ -1,0 +1,819 @@
+fileFormatVersion: 2
+guid: 535b5a5a5b675894ab37823fa7e0fdea
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1678590140654174109
+    second: YeastSailback_0
+  - first:
+      213: -8801792666379590086
+    second: YeastSailback_1
+  - first:
+      213: -5658989756341798456
+    second: YeastSailback_2
+  - first:
+      213: 6046833836606778008
+    second: YeastSailback_3
+  - first:
+      213: 3003319099230546129
+    second: YeastSailback_4
+  - first:
+      213: -5934075619282924457
+    second: YeastSailback_5
+  - first:
+      213: -6317503622586162674
+    second: YeastSailback_6
+  - first:
+      213: -2168169456682014039
+    second: YeastSailback_7
+  - first:
+      213: 2076443017025155810
+    second: YeastSailback_8
+  - first:
+      213: -1332947772974353250
+    second: YeastSailback_9
+  - first:
+      213: -7724813456227609211
+    second: YeastSailback_10
+  - first:
+      213: 4501763034744882213
+    second: YeastSailback_11
+  - first:
+      213: 5006308825538864701
+    second: YeastSailback_12
+  - first:
+      213: -1208236792892838221
+    second: YeastSailback_13
+  - first:
+      213: 3712271790206764761
+    second: YeastSailback_14
+  - first:
+      213: 6733798067365729064
+    second: YeastSailback_15
+  - first:
+      213: -4849987367216920403
+    second: YeastSailback_16
+  - first:
+      213: -8068343071241248388
+    second: YeastSailback_17
+  - first:
+      213: -3080654008571932719
+    second: YeastSailback_18
+  - first:
+      213: 7761681632439632597
+    second: YeastSailback_19
+  - first:
+      213: -9129060164949913803
+    second: YeastSailback_20
+  - first:
+      213: 2738596825672186374
+    second: YeastSailback_21
+  - first:
+      213: 1768769722821617854
+    second: YeastSailback_22
+  - first:
+      213: -3747039288092150696
+    second: YeastSailback_23
+  - first:
+      213: 3493049233898821744
+    second: YeastSailback_24
+  - first:
+      213: 7174216769676176170
+    second: YeastSailback_25
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: YeastSailback_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1299
+        height: 1192
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9f3a21e6dc8b4710800000000000000
+      internalID: 1678590140654174109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_1
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1172
+        width: 53
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a366ecd2430c9d580800000000000000
+      internalID: -8801792666379590086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_2
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 1186
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c93ca99cca3771b0800000000000000
+      internalID: -5658989756341798456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_3
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 1184
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89a62ce365baae350800000000000000
+      internalID: 6046833836606778008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_4
+      rect:
+        serializedVersion: 2
+        x: 1119
+        y: 1188
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d868c8feceeda920800000000000000
+      internalID: 3003319099230546129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_5
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1160
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75cc5521aade5ada0800000000000000
+      internalID: -5934075619282924457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_6
+      rect:
+        serializedVersion: 2
+        x: 1224
+        y: 1058
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0222844de7b358a0800000000000000
+      internalID: -6317503622586162674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_7
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 989
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9aaed99dd5d19e1e0800000000000000
+      internalID: -2168169456682014039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_8
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 997
+        width: 19
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e2ff1a2ce101dc10800000000000000
+      internalID: 2076443017025155810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_9
+      rect:
+        serializedVersion: 2
+        x: 1236
+        y: 984
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9437bf001b608de0800000000000000
+      internalID: -1332947772974353250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_10
+      rect:
+        serializedVersion: 2
+        x: 1240
+        y: 987
+        width: 72
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5855561e613fbc490800000000000000
+      internalID: -7724813456227609211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_11
+      rect:
+        serializedVersion: 2
+        x: 1214
+        y: 922
+        width: 23
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52404f4f0a9797e30800000000000000
+      internalID: 4501763034744882213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_12
+      rect:
+        serializedVersion: 2
+        x: 1240
+        y: 795
+        width: 53
+        height: 143
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d36a52e2a5bf97540800000000000000
+      internalID: 5006308825538864701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_13
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 701
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bea013d90b7b3fe0800000000000000
+      internalID: -1208236792892838221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_14
+      rect:
+        serializedVersion: 2
+        x: 1262
+        y: 602
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d64af45683a48330800000000000000
+      internalID: 3712271790206764761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_15
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 565
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 823db824aa1437d50800000000000000
+      internalID: 6733798067365729064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_16
+      rect:
+        serializedVersion: 2
+        x: 1276
+        y: 574
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da847e39f2261bcb0800000000000000
+      internalID: -4849987367216920403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_17
+      rect:
+        serializedVersion: 2
+        x: 1282
+        y: 566
+        width: 19
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c716ea089bc770090800000000000000
+      internalID: -8068343071241248388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_18
+      rect:
+        serializedVersion: 2
+        x: 1222
+        y: 473
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1dfcf2f40815f35d0800000000000000
+      internalID: -3080654008571932719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_19
+      rect:
+        serializedVersion: 2
+        x: 1238
+        y: 459
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d20d31525807bb60800000000000000
+      internalID: 7761681632439632597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_20
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 342
+        width: 17
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53fcdf6d5201f4180800000000000000
+      internalID: -9129060164949913803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_21
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 250
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60af331ad43710620800000000000000
+      internalID: 2738596825672186374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_22
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 232
+        width: 21
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb8af3a01beeb8810800000000000000
+      internalID: 1768769722821617854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_23
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 31
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 854b5d1ce97dffbc0800000000000000
+      internalID: -3747039288092150696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_24
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 23
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0785d7175cdc97030800000000000000
+      internalID: 3493049233898821744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: YeastSailback_25
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 35
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2be2323420ff8360800000000000000
+      internalID: 7174216769676176170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      YeastSailback_0: 1678590140654174109
+      YeastSailback_1: -8801792666379590086
+      YeastSailback_10: -7724813456227609211
+      YeastSailback_11: 4501763034744882213
+      YeastSailback_12: 5006308825538864701
+      YeastSailback_13: -1208236792892838221
+      YeastSailback_14: 3712271790206764761
+      YeastSailback_15: 6733798067365729064
+      YeastSailback_16: -4849987367216920403
+      YeastSailback_17: -8068343071241248388
+      YeastSailback_18: -3080654008571932719
+      YeastSailback_19: 7761681632439632597
+      YeastSailback_2: -5658989756341798456
+      YeastSailback_20: -9129060164949913803
+      YeastSailback_21: 2738596825672186374
+      YeastSailback_22: 1768769722821617854
+      YeastSailback_23: -3747039288092150696
+      YeastSailback_24: 3493049233898821744
+      YeastSailback_25: 7174216769676176170
+      YeastSailback_3: 6046833836606778008
+      YeastSailback_4: 3003319099230546129
+      YeastSailback_5: -5934075619282924457
+      YeastSailback_6: -6317503622586162674
+      YeastSailback_7: -2168169456682014039
+      YeastSailback_8: 2076443017025155810
+      YeastSailback_9: -1332947772974353250
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

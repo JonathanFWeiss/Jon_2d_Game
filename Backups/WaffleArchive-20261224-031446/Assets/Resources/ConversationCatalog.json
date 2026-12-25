@@ -1,0 +1,323 @@
+{
+  "tracks": [
+    {
+      "id": "pip-correspondence",
+      "displayName": "Pip",
+      "beats": [
+        {
+          "id": "pip-first-letter",
+          "requiredItem": "",
+          "requiredFlag": "",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Pip",
+              "text": "How many P's in 'appalling'?"
+            },
+            {
+              "id": "02",
+              "speaker": "Robin",
+              "text": "Two. Who's appalling?"
+            },
+            {
+              "id": "03",
+              "speaker": "Pip",
+              "text": "Fellow opposite. Keeps shooting my hat off. I've put a very great deal of myself into this hat."
+            },
+            {
+              "id": "04",
+              "speaker": "Robin",
+              "text": "Is he likely to take criticism well?"
+            },
+            {
+              "id": "05",
+              "speaker": "Pip",
+              "text": "He's asked for it. Look."
+            },
+            {
+              "id": "06",
+              "speaker": "Card pinned to the hat",
+              "text": "HOW WAS MY AIM?"
+            }
+          ]
+        },
+        {
+          "id": "pip-reply",
+          "requiredItem": "DashPickup",
+          "requiredFlag": "",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Pip",
+              "text": "His name's Hob. He does the balls as well. Says he's sorry about the hat."
+            },
+            {
+              "id": "02",
+              "speaker": "Robin",
+              "text": "Was the ball necessary?"
+            },
+            {
+              "id": "03",
+              "speaker": "Pip",
+              "text": "He's enclosed a little something for the postage."
+            },
+            {
+              "id": "04",
+              "speaker": "Robin notices",
+              "text": "A pressed yellow flower falls out."
+            },
+            {
+              "id": "04b",
+              "speaker": "Pip",
+              "text": "Oh."
+            },
+            {
+              "id": "05",
+              "speaker": "Pip",
+              "text": "How many L's in 'delighted'?"
+            }
+          ]
+        },
+        {
+          "id": "pip-practical-education",
+          "requiredItem": "TransitSeal",
+          "requiredFlag": "",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Pip",
+              "text": "Hob's coming over. I've offered him a job."
+            },
+            {
+              "id": "02",
+              "speaker": "Robin",
+              "text": "What's the arrangement?"
+            },
+            {
+              "id": "03",
+              "speaker": "Pip",
+              "text": "Relief bridge. And there's the other thing."
+            },
+            {
+              "id": "04",
+              "speaker": "Pip",
+              "text": "He's teaching me to shoot through. You can send anything through if someone holds the far end."
+            },
+            {
+              "id": "05",
+              "speaker": "Robin",
+              "text": "Anything?"
+            },
+            {
+              "id": "06",
+              "speaker": "Pip",
+              "text": "Well, he won't do a second cow."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "miller-equipment",
+      "displayName": "Miller",
+      "beats": [
+        {
+          "id": "miller-millhand",
+          "requiredItem": "",
+          "requiredGauntlet": "castle3-first-stack",
+          "requiredFlag": "",
+          "grantItem": "Millhand",
+          "grantMessage": "Millhand acquired. Pull marked chains with E / north button.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Miller",
+              "text": "Slip that on. Catch hold of the chain there. Give it a good yank."
+            },
+            {
+              "id": "02",
+              "speaker": "Robin",
+              "text": "What's the other one run?"
+            },
+            {
+              "id": "03",
+              "speaker": "Miller",
+              "text": "Other side of the wall's been bricked up since my gran was little."
+            },
+            {
+              "id": "04",
+              "speaker": "Robin",
+              "text": "You've never wondered?"
+            },
+            {
+              "id": "05",
+              "speaker": "Miller",
+              "text": "I married her apprentice. I've wondered about almost every decision the woman made."
+            },
+            {
+              "id": "06",
+              "speaker": "Miller",
+              "text": "Try the old mill annex in the Garrison. The chain by its gate ought to work for you now."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agnes-near-bank",
+      "displayName": "The drawbridge",
+      "beats": [
+        {
+          "id": "agnes-spur",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Bridge",
+              "text": "Take it off."
+            },
+            {
+              "id": "02",
+              "speaker": "Knight",
+              "text": "I'm wearing quite a lot. Could you start at one end?"
+            },
+            {
+              "id": "03",
+              "speaker": "Bridge",
+              "text": "The spur. Left heel. It's in my eye.",
+              "actionLabel": "remove the spur"
+            },
+            {
+              "id": "04",
+              "speaker": "Knight",
+              "text": "Oh, Christ. I'm sorry."
+            },
+            {
+              "id": "05",
+              "speaker": "Bridge",
+              "text": "Well, we've already had a better conversation than I generally get out of the cavalry."
+            },
+            {
+              "id": "06",
+              "speaker": "Knight",
+              "text": "I was told there weren't any horses here."
+            },
+            {
+              "id": "07",
+              "speaker": "Bridge",
+              "text": "There aren't. I've written to the King about the continued existence of the cavalry."
+            }
+          ]
+        },
+        {
+          "id": "agnes-name",
+          "grantFlag": "agnes-name-known",
+          "grantMessage": "Walk across to the far bank to introduce yourself again.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Robin",
+              "text": "What do they call you?"
+            },
+            {
+              "id": "02",
+              "speaker": "Bridge",
+              "text": "In an emergency? Down, usually."
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "I'm Robin."
+            },
+            {
+              "id": "04",
+              "speaker": "Bridge",
+              "text": "Agnes."
+            },
+            {
+              "id": "05",
+              "speaker": "Robin",
+              "text": "Pleased to meet you, Agnes."
+            },
+            {
+              "id": "06",
+              "speaker": "Agnes",
+              "text": "Would you do me a very small kindness, Robin?"
+            },
+            {
+              "id": "07",
+              "speaker": "Robin",
+              "text": "Certainly."
+            },
+            {
+              "id": "08",
+              "speaker": "Agnes",
+              "text": "Go over to the far end and say it again. I'm a little deaf this side."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agnes-far-bank",
+      "displayName": "Agnes",
+      "beats": [
+        {
+          "id": "agnes-far-hello",
+          "requiredFlag": "agnes-name-known",
+          "grantFlag": "agnes-greeted-far-bank",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Robin",
+              "text": "Pleased to meet you, Agnes."
+            },
+            {
+              "id": "02",
+              "speaker": "Agnes",
+              "text": "Oh, I like that very much."
+            }
+          ]
+        },
+        {
+          "id": "agnes-first-crossing",
+          "requiredItem": "Millhand",
+          "requiredFlag": "agnes-greeted-far-bank",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Agnes",
+              "text": "Could you scratch just under the chain?",
+              "actionLabel": "scratch with Millhand",
+              "grantFlag": "agnes-chain-scratched"
+            },
+            {
+              "id": "02",
+              "speaker": "Agnes",
+              "text": "Oh, you exquisite little mammal."
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "How long have you been doing this?"
+            },
+            {
+              "id": "04",
+              "speaker": "Agnes",
+              "text": "I volunteered for a fortnight. There was a flood. People were passing babies hand to hand over my head in little baskets."
+            },
+            {
+              "id": "05",
+              "speaker": "Robin",
+              "text": "And then?"
+            },
+            {
+              "id": "06",
+              "speaker": "Agnes",
+              "text": "Well, by the time the river went down I'd acquired a tollbooth."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

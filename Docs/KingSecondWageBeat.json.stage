@@ -1,0 +1,93 @@
+        {
+          "id": "the-second-wage",
+          "requiredItem": "Millhand",
+          "requiredFlags": ["king-contract-signed", "clean-plate-road-seen"],
+          "grantFlag": "king-second-wage",
+          "grantItem": "JulianGraveWarrant",
+          "grantClue": "julian-grave-warrant",
+          "grantMessage": "Julian's warrant and seven crowns. Follow the carts.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "The wage",
+              "text": "The King pays six crowns, then adds a seventh.",
+              "actionLabel": "listen"
+            },
+            {
+              "id": "02",
+              "speaker": "King of Donuts",
+              "text": "For your spur. The lady at the gate has furnished me with a separate account for the eye."
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "There’s a road under your road."
+            },
+            {
+              "id": "04",
+              "speaker": "King of Donuts",
+              "text": "The undertakers. My grandfather secured them right of passage in both kingdoms. Anything under a white sheet goes through without inspection."
+            },
+            {
+              "id": "05",
+              "speaker": "Robin",
+              "text": "And that was the peace settlement?"
+            },
+            {
+              "id": "06",
+              "speaker": "King of Donuts",
+              "text": "They adjourned for lunch. My grandfather kept his place at the table till October."
+            },
+            {
+              "id": "07",
+              "speaker": "Robin",
+              "text": "I’d like to go down there."
+            },
+            {
+              "id": "08",
+              "speaker": "King of Donuts",
+              "text": "I have a second commission. This one I shall pay for myself."
+            },
+            {
+              "id": "09",
+              "speaker": "The portrait",
+              "text": "He sets a portrait on the desk. A young Donut with one blue sprinkle growing at a ludicrous angle."
+            },
+            {
+              "id": "10",
+              "speaker": "King of Donuts",
+              "text": "He fell at the mill nine years ago. Every spring they send me a bill for the upkeep of a grave. I went to put flowers on it yesterday."
+            },
+            {
+              "id": "11",
+              "speaker": "Robin",
+              "text": "Empty?"
+            },
+            {
+              "id": "12",
+              "speaker": "King of Donuts",
+              "text": "A tennis court. I stood there with the flowers until somebody kindly explained the rules."
+            },
+            {
+              "id": "13",
+              "speaker": "The warrant",
+              "text": "He signs a warrant permitting Robin to open one grave. He leaves the name blank."
+            },
+            {
+              "id": "14",
+              "speaker": "King of Donuts",
+              "text": "If you find your lady first, will you still look for my boy?"
+            },
+            {
+              "id": "15",
+              "speaker": "Robin",
+              "text": "Yes."
+            },
+            {
+              "id": "16",
+              "speaker": "The warrant",
+              "text": "He writes JULIAN in the space. The King puts out a hand as if to stop him. Then he sands the ink.",
+              "actionLabel": "accept warrant"
+            }
+          ]
+        }

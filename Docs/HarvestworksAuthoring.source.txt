@@ -1,0 +1,147 @@
+    [MenuItem("Tools/Room Design/Author Harvestworks Receiving Hall")]
+    private static void AuthorHarvestworksReceiving()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        const string hall="HarvestReceivingHall",office="HarvestInspectionOffice",wind="DropfieldWindspan";
+        const string hallPath="Assets/Scenes/HarvestReceivingHall.unity",officePath="Assets/Scenes/HarvestInspectionOffice.unity",windPath="Assets/Scenes/DropfieldWindspan.unity";
+        Sprite vista=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/FreightDepotBackdrop.png"),inspectorArt=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/PressureRegulator.png");
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab"),rest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab"),coin=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab"),thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab"),flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab"),slime=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Syrup Slime.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        Sprite beaconArt=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/FieldCheckpointBeacon.png");
+        if(vista==null||inspectorArt==null||portal==null||rest==null||coin==null||warrior==null||thrower==null||flyer==null||slime==null||font==null||outline==null||beaconArt==null){Debug.LogError("Harvestworks assets are missing.");return;}
+        foreach(string path in new[]{hallPath,officePath})
+        {
+            bool safe=path==officePath;string rootName=safe?"Harvestworks - Inspection Office":"Harvestworks - Receiving Hall";
+            if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/Castle8.unity",path))return;
+            var scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);var roots=scene.GetRootGameObjects();
+            if(roots.Any(r=>r.name==rootName))continue;
+            var old=roots.SingleOrDefault(r=>r.name=="Sky Archive");
+            var ground=roots.SingleOrDefault(r=>r.name=="Ground")?.GetComponentInChildren<Tilemap>();
+            var bounds=roots.SingleOrDefault(r=>r.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+            TileBase floor=ground?.GetTile(new Vector3Int(-64,0,0)),wall=ground?.GetTile(new Vector3Int(-87,3,0));
+            Sprite tile=ground?.GetSprite(new Vector3Int(-64,0,0));
+            if(old==null||ground==null||bounds==null||floor==null||wall==null||tile==null){Debug.LogError("Harvestworks scene template invalid.");return;}
+            Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author original Harvestworks room");
+            Undo.DestroyObjectImmediate(old);var root=NewObject(rootName,null,Vector3.zero);
+            RebuildFlatChapterTerrain(ground,bounds,floor,wall,safe?-61:32);
+            if(safe)
+            {
+                CreateHarvestBackdrop(root.transform,vista,new Vector3(-74,6.0f,0),28,18,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),hall,"HarvestInspectionOfficetoHarvestReceivingHall","HarvestReceivingHalltoHarvestInspectionOffice",false);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-70,2.35f,0),"Inspection refuge rest",true,beaconArt,font,outline);
+                CreateWarmLight(root.transform,new Vector3(-70,4.4f,0),"Inspection shelter lamp");
+                CreateLabel(root.transform,"Inspection title",new Vector3(-73,7.2f,0),"<color=#E8D99E><b>INSPECTION OFFICE</b></color>\n<size=76%>Rest beyond the sorting line.</size>",font,outline,4.4f,12);
+                var cache=InstantiatePrefab(coin,root.transform,new Vector3(-65,2.74f,0));cache.name="Inspection office cache";ConfigureWindspanCache(cache,"harvestworks-inspection-office-cache",12);
+            }
+            else
+            {
+                for(int x=-87;x<=32;x++)ground.SetTile(new Vector3Int(x,12,0),null);
+                RailLedge(ground,floor,-87,32,33);for(int y=13;y<=33;y++){ground.SetTile(new Vector3Int(-87,y,0),wall);ground.SetTile(new Vector3Int(32,y,0),wall);}
+                // Deliberate main upper route: two belt decks, three clear alternating ascents.
+                RailLedge(ground,floor,-77,-72,2);RailLedge(ground,floor,-69,-63,4);RailLedge(ground,floor,-60,-42,6);
+                RailLedge(ground,floor,-39,-34,8);RailLedge(ground,floor,-31,-24,10);RailLedge(ground,floor,-21,-5,12);
+                RailLedge(ground,floor,-2,4,14);RailLedge(ground,floor,7,13,16);RailLedge(ground,floor,16,22,18);RailLedge(ground,floor,25,31,20);
+                // Lower route, maintenance cut, local cover and optional side shelf.
+                for(int x=-40;x<=-30;x++)ground.SetTile(new Vector3Int(x,0,0),null);
+                RailLedge(ground,floor,-40,-30,-3);for(int y=-3;y<=0;y++){ground.SetTile(new Vector3Int(-41,y,0),wall);ground.SetTile(new Vector3Int(-29,y,0),wall);}
+                RailLedge(ground,floor,-40,-37,-1);RailLedge(ground,floor,-33,-30,-1);
+                RailLedge(ground,floor,-59,-53,2);RailLedge(ground,floor,-50,-44,2);RailLedge(ground,floor,-27,-22,2);
+                RailLedge(ground,floor,-19,-14,4);RailLedge(ground,floor,-9,-3,2);RailLedge(ground,floor,1,6,4);
+                RailLedge(ground,floor,11,17,2);RailLedge(ground,floor,21,26,4);
+                RefreshSyrupCollision(ground);Undo.RecordObject(bounds,"Fit Harvestworks confiner");
+                bounds.pathCount=1;bounds.SetPath(0,new[]{(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-5,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(33,-5,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(33,34,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,34,0))});
+                CreateHarvestBackdrop(root.transform,vista,new Vector3(-57,14,0),60,39,false);CreateHarvestBackdrop(root.transform,vista,new Vector3(3,14,0),60,39,true);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),wind,"HarvestReceivingHalltoDropfieldWindspan","DropfieldWindspantoHarvestReceivingHall",false);
+                SetRegionDoorRequirement(root,wind,WindspanReturnControl.PermitItemName);
+                AddFreightDoor(root.transform,portal,new Vector3(29,23.55f,0),new Vector3(30.5f,22.8f,0),office,"HarvestReceivingHalltoHarvestInspectionOffice","HarvestInspectionOfficetoHarvestReceivingHall",false);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-78,2.35f,0),"Receiving hall rest",true,beaconArt,font,outline);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-36.5f,10.35f,0),"First sorter recovery",false,beaconArt,font,outline);
+                AddHarvestBeacon(root.transform,rest,new Vector3(28.7f,22.35f,0),"Inspection landing rest",true,beaconArt,font,outline);
+                AddHarvestBeacon(root.transform,rest,new Vector3(-24.5f,4.35f,0),"Service trench recovery",false,beaconArt,font,outline);
+                CreateHarvestBelt(root.transform,tile,-59.6f,-41.4f,7f,3.0f,"Feed conveyor");
+                CreateHarvestBelt(root.transform,tile,-20.6f,-4.4f,13f,-2.8f,"Reverse sorter conveyor");
+                CreateHarvestPress(root.transform,tile,-48.5f,7f,"Feed stamp press",.4f);
+                CreateHarvestPress(root.transform,tile,-11.5f,13f,"Reverse stamp press",1.65f);
+                CreateLabel(root.transform,"Receiving hall title",new Vector3(-79,7.2f,0),"<color=#E8D99E><b>HARVESTWORKS</b></color>\n<size=76%>Receiving Hall - reach the inspection office.</size>",font,outline,4.6f,11);
+                CreateLabel(root.transform,"Feed conveyor title",new Vector3(-55.5f,11f,0),"<color=#B2F2D8><b>FEED CONVEYOR &gt;</b></color>\n<size=76%>Move with the belt; jump clear of presses.</size>",font,outline,3.9f,10);
+                CreateLabel(root.transform,"Reverse conveyor title",new Vector3(-17,17f,0),"<color=#B2F2D8><b>&lt; REVERSE SORTER</b></color>\n<size=76%>Walk against the belt or use your momentum.</size>",font,outline,3.9f,10);
+                CreateLabel(root.transform,"Press safety sign",new Vector3(-48.5f,13.1f,0),"<color=#F5C078>AMBER: WARNING   RED: PRESS DOWN</color>",font,outline,3.2f,13);
+                CreateLabel(root.transform,"Inspector hint",new Vector3(10,21.5f,0),"<color=#F5C078>INSPECTOR</color>\n<size=76%>Wait for the green hatch.</size>",font,outline,3.5f,8);
+                CreateRailEncounter(root.transform,warrior,"Receiving gate patrol",new Vector3(-74,4.25f,0),new Vector3(-74,4.4f,0),new Vector2(8,5),1,1.6f);
+                CreateRailEncounter(root.transform,thrower,"Feed deck lookout",new Vector3(-65,6.25f,0),new Vector3(-65,6.4f,0),new Vector2(7,5),2,1f);
+                CreateRailEncounter(root.transform,flyer,"Receiving hall flight scout",new Vector3(-34,16,0),new Vector3(-34,11,0),new Vector2(9,7),2,2f);
+                CreateRailEncounter(root.transform,warrior,"Sorter approach guard",new Vector3(-27,12.25f,0),new Vector3(-27,12.4f,0),new Vector2(7,5),1,1.6f);
+                CreateHarvestInspector(root.transform,inspectorArt,"High inspection automaton",new Vector3(10,18.3f,0),new Vector3(10,18.4f,0),new Vector2(8,6));
+                CreateRailEncounter(root.transform,thrower,"Upper office lookout",new Vector3(19,20.25f,0),new Vector3(19,20.4f,0),new Vector2(8,5),2,1f);
+                CreateRailEncounter(root.transform,slime,"Service channel crawler",new Vector3(-46,4.25f,0),new Vector3(-46,3.4f,0),new Vector2(8,5),1,1.3f);
+                CreateHarvestInspector(root.transform,inspectorArt,"Lower inspection automaton",new Vector3(4,6.3f,0),new Vector3(4,6.4f,0),new Vector2(8,6));
+                CreateRailEncounter(root.transform,warrior,"Maintenance patrol",new Vector3(14,4.25f,0),new Vector3(14,4.4f,0),new Vector2(8,5),1,1.6f);
+                var low=InstantiatePrefab(coin,root.transform,new Vector3(-35.5f,-.26f,0));low.name="Maintenance cut cache";ConfigureWindspanCache(low,"harvestworks-maintenance-cut",10);
+                var high=InstantiatePrefab(coin,root.transform,new Vector3(-8.5f,14.74f,0));high.name="Reverse sorter cache";ConfigureWindspanCache(high,"harvestworks-sorter-cache",22);
+                var east=InstantiatePrefab(coin,root.transform,new Vector3(15.5f,4.74f,0));east.name="Inspection shelf cache";ConfigureWindspanCache(east,"harvestworks-inspection-shelf",14);
+                foreach(var point in new[]{new Vector3(-78,4.5f,0),new Vector3(-36.5f,12.5f,0),new Vector3(-24.5f,6.5f,0),new Vector3(28.7f,24.5f,0)})CreateWarmLight(root.transform,point,"Harvestworks signal lamp");
+            }
+            Undo.CollapseUndoOperations(group);EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene))return;
+        }
+        var from=EditorSceneManager.OpenScene(windPath,OpenSceneMode.Single);
+        if(!from.GetRootGameObjects().Any(g=>g.name=="Harvestworks entry passage"))
+        {
+            var root=NewObject("Harvestworks entry passage",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(29,3.55f,0),new Vector3(27.8f,2.8f,0),hall,"DropfieldWindspantoHarvestReceivingHall","HarvestReceivingHalltoDropfieldWindspan",false);
+            SetRegionDoorRequirement(root,hall,WindspanReturnControl.PermitItemName);
+            CreateLabel(root.transform,"Harvestworks lift sign",new Vector3(28.6f,7.4f,0),"<color=#E8D99E>HARVESTWORKS FREIGHT</color>",font,outline,3.5f,8);
+            EditorSceneManager.MarkSceneDirty(from);if(!EditorSceneManager.SaveScene(from))return;
+        }
+        var build=EditorBuildSettings.scenes.ToList();foreach(string path in new[]{hallPath,officePath}){int idx=build.FindIndex(s=>s.path==path);if(idx<0)build.Add(new EditorBuildSettingsScene(path,true));else build[idx].enabled=true;}
+        EditorBuildSettings.scenes=build.ToArray();EditorSceneManager.OpenScene(hallPath,OpenSceneMode.Single);
+        Debug.Log("HARVESTWORKS AUTHORED: receiving hall and safe inspection office; two grounded conveyors, two timed presses, nine local enemies, new inspector species, four caches and reciprocal Windspan link.");
+    }
+    private static void CreateHarvestBackdrop(Transform parent,Sprite sprite,Vector3 pos,float width,float height,bool flip)
+    {
+        var obj=NewObject("Harvestworks industrial panorama prototype",parent,pos);var sr=Undo.AddComponent<SpriteRenderer>(obj);
+        sr.sprite=sprite;sr.sortingLayerName="Background";sr.sortingOrder=8;sr.flipX=flip;sr.color=new Color(.64f,.82f,.76f);
+        obj.transform.localScale=new Vector3(width/sprite.bounds.size.x,height/sprite.bounds.size.y,1);
+    }
+    private static void AddHarvestBeacon(Transform parent,GameObject rest,Vector3 pos,string name,bool healing,Sprite art,TMP_FontAsset font,Material outline)
+    {
+        var beacon=InstantiatePrefab(rest,parent,pos);beacon.name=name;var cp=beacon.GetComponent<Checkpoint>();
+        var settings=new SerializedObject(cp);settings.FindProperty("minimumSpawnUpdateDistance").floatValue=0;settings.FindProperty("restoreHealthOnActivate").boolValue=healing;
+        var anchor=NewObject("Safe standing anchor",beacon.transform,pos+Vector3.up*.39f);
+        settings.FindProperty("fixedRespawnAnchor").objectReferenceValue=anchor.transform;settings.ApplyModifiedProperties();PrefabUtility.RecordPrefabInstancePropertyModifications(cp);
+        if(!CheckpointBeaconVisual.ConfigureEditorPreview(cp,art,font,outline))throw new InvalidOperationException("Harvestworks checkpoint art preview missing.");
+        foreach(string child in new[]{CheckpointBeaconVisual.BeaconChildName,CheckpointBeaconVisual.LabelChildName})
+        {
+            var t=beacon.transform.Find(child);if(t==null)continue;
+            foreach(var component in t.GetComponents<Component>())if(component!=null&&PrefabUtility.IsPartOfPrefabInstance(component))PrefabUtility.RecordPrefabInstancePropertyModifications(component);
+        }
+    }
+    private static void CreateHarvestBelt(Transform parent,Sprite tile,float left,float right,float y,float speed,string name)
+    {
+        var obj=NewObject(name,parent,new Vector3((left+right)*.5f,y,0));var belt=Undo.AddComponent<ConveyorBelt>(obj);
+        belt.length=right-left;belt.surfaceY=y;belt.speed=speed;
+        var art=NewObject("Conveyor deck edge",obj.transform,new Vector3((left+right)*.5f,y-.25f,0));
+        var sr=Undo.AddComponent<SpriteRenderer>(art);sr.sprite=tile;sr.sortingLayerName="Ground Structure";sr.sortingOrder=2;sr.color=new Color(.50f,.82f,.72f);
+        art.transform.localScale=new Vector3((right-left)/tile.bounds.size.x,.32f/tile.bounds.size.y,1);
+    }
+    private static void CreateHarvestPress(Transform parent,Sprite tile,float x,float y,string name,float delay)
+    {
+        var obj=NewObject(name,parent,new Vector3(x,y,0));
+        var press=Undo.AddComponent<TimedStampPress>(obj);press.initialDelay=delay;press.width=3.3f;press.travel=4.2f;
+        var track=NewObject("Press guide column",obj.transform,new Vector3(x,y+3.25f,0));var tr=Undo.AddComponent<SpriteRenderer>(track);tr.sprite=tile;tr.color=new Color(.42f,.55f,.54f);tr.sortingLayerName="Background";tr.sortingOrder=10;track.transform.localScale=new Vector3(.65f/tile.bounds.size.x,6.3f/tile.bounds.size.y,1);
+        var head=NewObject("Press descending head",obj.transform,new Vector3(x,y+5.55f,0));var hr=Undo.AddComponent<SpriteRenderer>(head);hr.sprite=tile;hr.color=new Color(.91f,.73f,.43f);hr.sortingLayerName="Foreground";hr.sortingOrder=2;head.transform.localScale=new Vector3(3.3f/tile.bounds.size.x,1.1f/tile.bounds.size.y,1);
+        var marker=NewObject("Press warning lane",obj.transform,new Vector3(x,y+.10f,0));var mr=Undo.AddComponent<SpriteRenderer>(marker);mr.sprite=tile;mr.color=new Color(.45f,.75f,.66f);mr.sortingLayerName="Foreground";mr.sortingOrder=4;marker.transform.localScale=new Vector3(3.3f/tile.bounds.size.x,.16f/tile.bounds.size.y,1);
+        press.head=head.transform;press.laneMarker=mr;
+    }
+    private static void CreateHarvestInspector(Transform parent,Sprite sprite,string name,Vector3 spawn,Vector3 zone,Vector2 size)
+    {
+        var obj=NewObject(name,parent,spawn);obj.layer=LayerMask.NameToLayer("NPCs");
+        var rb=Undo.AddComponent<Rigidbody2D>(obj);rb.bodyType=RigidbodyType2D.Kinematic;rb.gravityScale=0;
+        var collider=Undo.AddComponent<BoxCollider2D>(obj);collider.isTrigger=true;collider.size=new Vector2(2.8f,2.35f);
+        var art=NewObject("Blue inspection housing prototype",obj.transform,spawn);
+        var sr=Undo.AddComponent<SpriteRenderer>(art);sr.sprite=sprite;sr.sortingLayerName="NPCs";sr.sortingOrder=1;sr.color=new Color(.58f,.82f,.89f);
+        art.transform.localScale=Vector3.one*(2.55f/sprite.bounds.size.y);
+        var enemy=Undo.AddComponent<InspectionAutomaton>(obj);enemy.hp=2;enemy.contactDamage=0;enemy.moveSpeed=0;
+        SetDormant(obj);CreateZone(parent,name+" approach",zone,size,obj);
+    }
+

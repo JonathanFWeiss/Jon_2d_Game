@@ -1,0 +1,137 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>Serially executes the existing actual-input regressions, each in a
+/// fresh direct scene Play Mode. The result must be explicitly logged by its
+/// existing test, not inferred from a menu invocation or Play Mode exit.</summary>
+[InitializeOnLoad]
+public static class AdventureRegressionSuite
+{
+    const string Prefix="BreakfastWar.QA.", SaveRoot=Prefix+"SaveRoot";
+    sealed class Test
+    {
+        public string scene,menu,result; public int seconds;
+        public Test(string s,string m,string r,int limit){scene=s;menu=m;result=r;seconds=limit;}
+    }
+    static readonly Test[] Core={
+        new Test("Castle6","Tools/Opening Chapter/Smoke Test Pause Menu","PAUSE MENU SMOKE TEST",75),
+        new Test("Castle6","Tools/Scene Map/Smoke Test World Map","WORLD MAP SMOKE TEST",90),
+        new Test("HarvestReceivingHall","Tools/Scene Map/Smoke Test Room Footprint Chart","ROOM FOOTPRINT SMOKE TEST",120),
+        new Test("DropfieldWindspan","Tools/Bestiary/Smoke Test Windspan Bestiary","BESTIARY SMOKE TEST",150),
+        new Test("Castle6","Tools/Adventure QA/Smoke Test Field Dispatches","FIELD DISPATCH SMOKE TEST",270),
+        new Test("Castle12","Tools/Travel/Smoke Test All Freight Arrivals","ALL FREIGHT ARRIVALS SMOKE TEST",270)
+    };
+    static readonly Test[] Recent={
+        new Test("Castle6","Tools/Adventure QA/Smoke Test Bell Foundry Combat","BELL FOUNDRY COMBAT SMOKE TEST",430),
+        new Test("GarrisonBellFoundry","Tools/Adventure QA/Smoke Test Bell Foundry Routes","BELL FOUNDRY ROUTES SMOKE TEST",430)
+    };
+    static readonly Test[] Syrup={
+        new Test("SyrupworksRailhead","Tools/Scene Map/Smoke Test Expanded Railhead","EXPANDED RAILHEAD SMOKE TEST",220),
+        new Test("SyrupworksPressureLock","Tools/Room Design/Smoke Test Expanded Pressure Lock","EXPANDED PRESSURE LOCK SMOKE TEST",290),
+        new Test("SyrupworksPumpHall","Tools/Scene Map/Smoke Test Pressure Regulator","PRESSURE REGULATOR SMOKE TEST",130),
+        new Test("Castle12","Tools/Scene Map/Smoke Test Syrupworks Region","SYRUPWORKS REGION SMOKE TEST",130),
+        new Test("SyrupworksPressureLock","Tools/Scene Map/Smoke Test Reservoir Current Combat and Dry Route","COUNTERFLOW RESERVOIR CURRENT COMBAT DRY SMOKE TEST",490),
+        new Test("SyrupworksCounterflowReservoir","Tools/Scene Map/Smoke Test Reservoir Swim and Loft","COUNTERFLOW RESERVOIR SWIM LOFT SMOKE TEST",490),
+        new Test("SyrupworksCounterflowReservoir","Tools/Adventure QA/Smoke Test Decanting Guardian","DECANTING GUARDIAN SMOKE TEST",490),
+        new Test("SyrupworksDecantingGallery","Tools/Adventure QA/Smoke Test Decanting Routes","DECANTING ROUTES SMOKE TEST",490)
+    };
+    static AdventureRegressionSuite(){EditorApplication.update+=Tick;Application.logMessageReceived+=OnLog;}
+    static string Get(string k)=>SessionState.GetString(Prefix+k,"");
+    static void Set(string k,string value)=>SessionState.SetString(Prefix+k,value);
+    static int Index{get=>SessionState.GetInt(Prefix+"Index",0);set=>SessionState.SetInt(Prefix+"Index",value);}
+    static double Deadline{get=>double.TryParse(Get("Deadline"),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var n)?n:0;set=>Set("Deadline",value.ToString("R",System.Globalization.CultureInfo.InvariantCulture));}
+    static Test[] Tests=>Get("Mode")=="recent"?Recent:Get("Mode")=="syrup"?Syrup:Core;
+    static bool Active=>Get("Stage")!="";
+    static string ScenePath(Test t)=>"Assets/Scenes/"+t.scene+".unity";
+
+    [MenuItem("Tools/Adventure QA/Run Isolated Core Regression Suite")]
+    static void StartCore()=>Start("core");
+    [MenuItem("Tools/Adventure QA/Run Isolated Bell Foundry Regression Suite")]
+    static void StartRecent()=>Start("recent");
+    [MenuItem("Tools/Adventure QA/Run Isolated Syrupworks Regression Suite")]
+    static void StartSyrup()=>Start("syrup");
+    [MenuItem("Tools/Adventure QA/Cancel Running Regression Suite")]
+    static void Cancel(){if(Active)Abort("Cancelled by editor operator");else Debug.Log("No adventure regression suite running.");}
+    static void Start(string mode)
+    {
+        if(Active||EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling||EditorSceneManager.playModeStartScene!=null||SceneManager.sceneCount!=1||SceneManager.GetActiveScene().isDirty||string.IsNullOrEmpty(SceneManager.GetActiveScene().path))
+        {Debug.LogWarning("Start the suite with one saved Edit Mode scene and no Play Mode scene override.");return;}
+        Set("Mode",mode);if(Tests.Any(t=>AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath(t))==null)){Debug.LogError("Regression suite scene asset missing.");return;}
+        Set("Original",SceneManager.GetActiveScene().path);Set("RunId",DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+mode+"-"+Guid.NewGuid().ToString("N").Substring(0,6));
+        Set("SaveRoot",Path.Combine(Path.GetTempPath(),"BreakfastWar-QA-"+Guid.NewGuid().ToString("N")));Set("Results","");Set("Failure","");Index=0;
+        Set("Stage","prepare");Debug.Log("ADVENTURE SUITE STARTED: "+mode+", "+Tests.Length+" independent fresh Play Mode tests, real slots redirected to a unique temporary root.");
+    }
+    static void Tick()
+    {
+        if(!Active||EditorApplication.isCompiling||EditorApplication.isUpdating)return;
+        try
+        {
+            var stage=Get("Stage");var now=EditorApplication.timeSinceStartup;
+            if(stage=="abort") { if(!EditorApplication.isPlayingOrWillChangePlaymode)Finish(false);return; }
+            if(Index>=Tests.Length){Finish(true);return;}
+            Test t=Tests[Index];
+            if(stage=="prepare")
+            {
+                if(EditorApplication.isPlayingOrWillChangePlaymode)return;
+                if(SceneManager.GetActiveScene().isDirty){Abort("Unexpected unsaved scene; refusing to replace it.");return;}
+                EditorSceneManager.OpenScene(ScenePath(t),OpenSceneMode.Single);
+                Set("Stage","enter");Deadline=now+90;
+                Debug.Log($"ADVENTURE SUITE {Index+1}/{Tests.Length}: {t.result} (fresh {t.scene})");EditorApplication.EnterPlaymode();return;
+            }
+            if(stage=="enter")
+            {
+                if(now>Deadline){Abort("Play Mode entry timed out: "+t.result);return;}
+                if(!EditorApplication.isPlaying||SceneManager.GetActiveScene().name!=t.scene||UnityEngine.Object.FindAnyObjectByType<GameMaster>()==null)return;
+                if(PlayerSaveSystem.HasActiveSlot||!string.Equals(PlayerSaveSystem.SaveDirectoryPath,Get("SaveRoot"),StringComparison.Ordinal)){Abort("Isolation guard refused to start "+t.result);return;}
+                Set("Stage","ready");Deadline=now+1.2;return;
+            }
+            if(stage=="ready")
+            {
+                if(!EditorApplication.isPlaying||PlayerSaveSystem.HasActiveSlot){Abort("Play Mode or no-slot isolation lost before "+t.result);return;}
+                if(now<Deadline)return;Set("Stage","run");Deadline=now+t.seconds;
+                if(!EditorApplication.ExecuteMenuItem(t.menu))Abort("Could not invoke "+t.menu);return;
+            }
+            if(stage=="run")
+            {
+                if((EditorApplication.isPlaying&&PlayerSaveSystem.HasActiveSlot)||now>Deadline){Abort("Isolation lost or timed out: "+t.result);return;}
+                if(!EditorApplication.isPlayingOrWillChangePlaymode){Abort("Play Mode exited without the expected result: "+t.result);return;}
+            }
+            else if(stage=="pass")
+            {
+                if(EditorApplication.isPlayingOrWillChangePlaymode){if(now>Deadline)Abort("Passed test did not leave Play Mode: "+t.result);return;}
+                Set("Results",Get("Results")+"- PASS: "+t.result+" ("+t.scene+")\n");Index++;Set("Stage","prepare");
+            }
+        }
+        catch(Exception ex){Abort("Suite coordinator exception: "+ex.Message);}
+    }
+    static void OnLog(string condition,string stack,LogType type)
+    {
+        if(!Active||Get("Stage")!="run"||Index>=Tests.Length)return;
+        string expected=Tests[Index].result;
+        if(type==LogType.Log&&condition.StartsWith(expected+" PASSED",StringComparison.Ordinal)){Set("Stage","pass");Deadline=EditorApplication.timeSinceStartup+55;}
+        else if((type==LogType.Error||type==LogType.Exception)&&condition.StartsWith(expected+" FAILED",StringComparison.Ordinal))
+        {Set("Failure",condition);Set("Stage","abort");EditorApplication.delayCall+=()=>{if(EditorApplication.isPlaying)EditorApplication.ExitPlaymode();};}
+    }
+    static void Abort(string reason)
+    {
+        Set("Failure",reason);Set("Stage","abort");if(EditorApplication.isPlayingOrWillChangePlaymode)EditorApplication.ExitPlaymode();
+    }
+    static void Finish(bool passed)
+    {
+        string mode=Get("Mode"),original=Get("Original"),runId=Get("RunId"),results=Get("Results"),reason=Get("Failure"),root=Get("SaveRoot");
+        if(Directory.Exists(root)&&Directory.GetFiles(root,"*",SearchOption.AllDirectories).Length>0){passed=false;reason+="; Unexpected test writes were contained in the isolated temp save root.";}
+        Set("Stage","");Set("SaveRoot","");
+        if(!SceneManager.GetActiveScene().isDirty&&!string.IsNullOrEmpty(original))EditorSceneManager.OpenScene(original,OpenSceneMode.Single);
+        string report="# Adventure regression suite - "+runId+"\n\n"+(passed?"PASS":"FAILED / CANCELLED")+": "+Index+" of "+Tests.Length+" explicit live tests passed.\n\n"+results+(passed?"":"\nFailure: "+reason+"\n")+"\nEvery test starts in its own Play Mode with no active slot; the save root is redirected for the duration. The individual tests use actual input with documented fixtures, not a continuous enemy-on run.\n";
+        string reportPath=Path.Combine("Docs","QA-Suite-"+runId+".md");
+        try{Directory.CreateDirectory("Docs");File.WriteAllText(reportPath,report);}catch(Exception e){Debug.LogError("Unable to save regression suite report: "+e.Message);}
+        if(passed)Debug.Log("ADVENTURE SUITE PASSED: "+mode+" "+Index+"/"+Tests.Length+" explicit live tests. "+reportPath);else Debug.LogError("ADVENTURE SUITE FAILED: "+reason+". "+reportPath);
+    }
+}
+#endif

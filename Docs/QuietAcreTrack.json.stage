@@ -1,0 +1,43 @@
+{
+  "id": "pip-quiet-acre",
+  "displayName": "Pip",
+  "beats": [
+    {
+      "id": "the-quiet-acre",
+      "grantClue": "quiet-acre-missing-fallen",
+      "grantMessage": "Recorded: The empty field.",
+      "lines": [
+        {
+          "id": "01",
+          "speaker": "Robin",
+          "text": "How long ago was this?"
+        },
+        {
+          "id": "02",
+          "speaker": "Pip",
+          "text": "Just now. You heard us, didn't you? I got three. I think three. Two for certain."
+        },
+        {
+          "id": "03",
+          "speaker": "Robin",
+          "text": "Who cleared the field?"
+        },
+        {
+          "id": "04",
+          "speaker": "Pip",
+          "text": "We held it. They went back up. See, there's one of my arrows."
+        },
+        {
+          "id": "05",
+          "speaker": "Robin",
+          "text": "Pip. Where's the fellow on the end of it?"
+        },
+        {
+          "id": "06",
+          "speaker": "The crow",
+          "text": "Pip looks behind her. The crow tries the string again."
+        }
+      ]
+    }
+  ]
+}

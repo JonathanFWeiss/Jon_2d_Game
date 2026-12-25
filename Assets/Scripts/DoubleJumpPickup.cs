@@ -26,6 +26,11 @@ public class DoubleJumpPickup : MonoBehaviour
     private void Awake()
     {
         currentPickupDelay = pickupDelay;
+        if (PlayerData.HasInventoryItem(PlayerData.DoubleJumpPickupItemName))
+        {
+            collected = true;
+            Destroy(gameObject);
+        }
     }
 
     private void Update()
@@ -56,8 +61,13 @@ public class DoubleJumpPickup : MonoBehaviour
             return;
 
         collected = true;
+        if (!PlayerData.TryGrantUniqueInventoryItem(PlayerData.DoubleJumpPickupItemName))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         playerController.CanDoubleJump = true;
-        PlayerData.AddInventoryItem(PlayerData.DoubleJumpPickupItemName);
         ShowDoubleJumpGrantedMessage();
 
         Debug.Log("Double jump granted. Inventory count: " + PlayerData.GetInventoryItemCount(PlayerData.DoubleJumpPickupItemName));

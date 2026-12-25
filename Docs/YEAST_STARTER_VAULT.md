@@ -1,0 +1,18 @@
+# Yeast Warrens: Starter Vault
+
+## Design
+
+The first major optional regional boss is the Sourdough Keeper, an ancient living culture in a shattered clay crock. This is a distinct 120 x 43 world-unit adventure chamber with a stepping-shelf approach, optional lower patrol path, generous central boss floor, east ascent, passenger hoist and a sprawling high-return route. It is an exploration reward, not a new compulsory story gate. Access is from the high float shelf in Spore Hollows. Defeating the guardian unlocks a distant two-way old cellar shortcut to Ruined Battlements, reconnecting the Yeast Warrens to the Donut Garrison.
+
+Original artwork: `Assets/Art/YeastStarterVaultBackdrop.png` (ancient crocks, porous breadstone and bronze ventilation); `Assets/Art/SourdoughKeeper.png` (transparent sprite of caretaker culture with glowing core). The creature has eight HP and a closed-core warning. Its pulse genuinely propagates out from each side at a readable speed; jump over the moving crest, then strike during the exposed rest. It cannot redirect after release. The second phase emits two distinct spaced pairs. There is no passive contact damage; only the visible traveling crests hurt. A fatal pulse resets the arena and opens shutters, with a safe nearby recovery beacon. Victory grants the permanent `YeastVaultPassage` and stable encounter key `yeast-sourdough-keeper`. The new Bestiary species has original lore and a portrait, and unique boss count must increment only on an accepted actual lethal attack.
+
+The terrain and encounter placement include nine ordinary approach and return zones, several beacons, three separately identified cache pickups, upper and lower approach lanes, and continuous high shelves returning to the entrance. The two reciprocal connections should be validated; Garrison passage must be denied before the actual boss victory, including from its distant side. The existing story route and Spore Hollows ventilation link remain unchanged.
+
+## QA
+
+Tools > Scene Map > Smoke Test Starter Vault Combat (start Spore Hollows directly in Play Mode without an active save slot) exercises real E arrival, denied pre-victory shortcut, upper approach, actual boss activation and shutters, first-wave jump and real damage, real death from a one-heart fixture, eight actual sword hits, phase-two double jump timing, unique Bestiary name/lore/count, actual door and reciprocal return, and JSON state. Ordinary encounters are isolated for the traversal and boss tests.
+
+Tools > Scene Map > Smoke Test Starter Vault High Loop (start Starter Vault directly without an active slot) exercises actual boarding and riding the hoist, climbing through high shelves for a cache, then continuous return to the entrance. No user save files are used.
+
+Status: both isolated live tests PASSED. Actual high Hollows entrance, denied vault exit, upper approach, real first pulse dodge/contact, actual fatal retry to the nearby checkpoint, full boss reset, eight real sword hits and double-pulse dodge, unique Bestiary tally/lore/portrait, continuous east ascent, three reciprocal transitions, and JSON passed. The hoist and continuous high shelf loop also passed, including the upper cache. QA corrected its stale boss reference after the real death reloaded the scene. 48 rooms / 110 links / zero link issues, 7 unique health reward IDs. Room audit: 120 x 43, 26 terrain runs, 12 enemy placements (nine local encounter zones plus the major guardian), five beacons, 22 adventure baselines, zero review candidates. Atlas 455 footprint cells, 687 ledge runs, 205 landmarks. Bestiary 14 species.
+

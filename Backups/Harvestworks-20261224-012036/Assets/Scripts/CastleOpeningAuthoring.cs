@@ -1,0 +1,3974 @@
+#if UNITY_EDITOR
+using System.Linq;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
+using UnityEngine.Rendering.Universal;
+
+public static class CastleOpeningAuthoring
+{
+    private const string RootName = "Opening Chapter - Arrival";
+
+    [MenuItem("Tools/Opening Chapter/Author Castle Approach")]
+    private static void AuthorCastleApproach()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (EditorApplication.isPlayingOrWillChangePlaymode || scene.name != "CastleStart")
+        {
+            Debug.LogWarning("Open CastleStart in Edit Mode before authoring the arrival.");
+            return;
+        }
+
+        GameObject[] roots = scene.GetRootGameObjects();
+        if (roots.Any(root => root.name == RootName))
+        {
+            Debug.LogWarning("Castle approach already exists. No changes made.");
+            return;
+        }
+
+        GameObject jetpack = roots.SingleOrDefault(root => root.name.Trim() == "Jetpack Pancake");
+        GameObject warriorPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Prefabs/Enemies/PancakeWarrior.prefab");
+        GameObject coinPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline = AssetDatabase.LoadAssetAtPath<Material>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+
+        if (jetpack == null || warriorPrefab == null || coinPrefab == null || font == null ||
+            outline == null || warriorPrefab.GetComponent<EnemyBase>() == null ||
+            coinPrefab.GetComponent<CoinPickup>() == null)
+        {
+            Debug.LogError("Opening chapter assets could not be resolved; no changes made.");
+            return;
+        }
+
+        Undo.IncrementCurrentGroup();
+        int undoGroup = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Author castle arrival");
+        GameObject root = NewObject(RootName, null, Vector3.zero);
+
+        // The opening corridor is wide, flat terrain before the existing first spike.
+        CreateLabel(root.transform, "Arrival sign", new Vector3(-76.5f, 7.2f, 0),
+            "<color=#F3C77A><b>THE OUTER APPROACH</b></color>\n<size=80%>Reach the Donut garrison\nMove: A / D or left stick</size>", font, outline, 5.5f, 9f);
+        CreateLabel(root.transform, "Jump sign", new Vector3(-73.8f, 3.7f, 0),
+            "Jump: SPACE / south button", font, outline, 4.5f, 6f);
+        CreateLabel(root.transform, "Combat sign", new Vector3(-67.5f, 5.5f, 0),
+            "Attack: left click / west button", font, outline, 4.5f, 7f);
+
+        int coinIndex = 0;
+        foreach (float x in new[] { -79f, -77f, -75f })
+        {
+            GameObject coin = InstantiatePrefab(coinPrefab, root.transform, new Vector3(x, 2f, 0));
+            coin.name = "Arrival coin";
+            coin.GetComponent<CoinPickup>().pickupDelay = 0f;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(coin.GetComponent<CoinPickup>());
+            AssignArrivalCoinId(coin.GetComponent<CoinPickup>(), ++coinIndex);
+        }
+
+        // First combat: one simple ground foe beyond the spike, not a charging aerial foe.
+        GameObject warrior = InstantiatePrefab(warriorPrefab, root.transform, new Vector3(-66.5f, 3f, 0));
+        warrior.name = "Recruit pancake";
+        EnemyBase stats = warrior.GetComponent<EnemyBase>();
+        stats.hp = 1;
+        stats.moveSpeed = 1.5f;
+        stats.coinDropCount = 1;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(stats);
+        SetDormant(warrior);
+        CreateZone(root.transform, "Recruit encounter", new Vector3(-64.5f, 6f, 0),
+            new Vector2(13f, 14f), warrior);
+
+        // Keep the original aerial opponent, but move it into the later approach.
+        Undo.RecordObject(jetpack.transform, "Relocate aerial encounter");
+        jetpack.transform.position = new Vector3(-54f, 12f, 0);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(jetpack.transform);
+        SetDormant(jetpack);
+        CreateZone(root.transform, "Aerial encounter", new Vector3(-47f, 12f, 0),
+            new Vector2(26f, 28f), jetpack);
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(undoGroup);
+        Selection.activeGameObject = root;
+        Debug.Log("Castle arrival authored: three guide coins, movement/jump/combat signs, ground recruit and delayed aerial encounter. Review and save CastleStart.");
+    }
+
+    [MenuItem("Tools/Opening Chapter/Author Donut Garrison")]
+    private static void AuthorDonutGarrison()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            return;
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.name != "Castle6")
+        {
+            if (Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+            {
+                Debug.LogWarning("Save open scene changes before authoring the garrison.");
+                return;
+            }
+            scene = EditorSceneManager.OpenScene("Assets/Scenes/Castle6.unity", OpenSceneMode.Single);
+        }
+        const string hubName = "Donut Garrison - Safe Haven";
+        GameObject[] roots = scene.GetRootGameObjects();
+        if (roots.Any(go => go.name == hubName))
+        {
+            Debug.LogWarning("Donut garrison already exists. No changes made.");
+            return;
+        }
+
+        Tilemap ground = roots.SingleOrDefault(go => go.name == "Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D cameraBounds = roots.SingleOrDefault(go => go.name == "CameraBounds")?.GetComponent<PolygonCollider2D>();
+        GameObject checkpointPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline = AssetDatabase.LoadAssetAtPath<Material>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        Material lit = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab")
+            ?.GetComponentInChildren<SpriteRenderer>()?.sharedMaterial;
+
+        const string spritePath = "Assets/Art/QuartermasterDonut.png";
+        TextureImporter importer = AssetImporter.GetAtPath(spritePath) as TextureImporter;
+        Sprite mural = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/FranzettaDonuts.png");
+        TileBase floor = ground != null ? ground.GetTile(new Vector3Int(-64, 0, 0)) : null;
+        TileBase wall = ground != null ? ground.GetTile(new Vector3Int(-87, 3, 0)) : null;
+        TileBase roof = ground != null ? ground.GetTile(new Vector3Int(-86, 6, 0)) : null;
+        if (ground == null || cameraBounds == null || checkpointPrefab == null ||
+            font == null || outline == null || lit == null || importer == null || mural == null ||
+            floor == null || wall == null || roof == null)
+        {
+            Debug.LogError("Garrison assets or terrain samples missing; no scene changes made.");
+            return;
+        }
+
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = 42;
+        importer.alphaIsTransparency = true;
+        importer.mipmapEnabled = false;
+        importer.filterMode = FilterMode.Point;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.SaveAndReimport();
+        Sprite quartermaster = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
+        if (quartermaster == null)
+        {
+            Debug.LogError("Quartermaster sprite did not import; no scene changes made.");
+            return;
+        }
+
+        Undo.IncrementCurrentGroup();
+        int undoGroup = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Author Donut garrison");
+        GameObject hub = NewObject(hubName, null, Vector3.zero);
+
+        // Preserve the existing cavern and portal, close the accidental floor gap, and
+        // make the room an enclosed and recognizably safe location.
+        Undo.RegisterCompleteObjectUndo(ground, "Finish garrison terrain");
+        foreach (int x in new[] {-63, -62})
+            ground.SetTile(new Vector3Int(x, 0, 0), floor);
+        for (int y = 1; y <= 12; y++)
+        {
+            if (!ground.HasTile(new Vector3Int(-87, y, 0)))
+                ground.SetTile(new Vector3Int(-87, y, 0), wall);
+            if (!ground.HasTile(new Vector3Int(-17, y, 0)))
+                ground.SetTile(new Vector3Int(-17, y, 0), wall);
+        }
+        for (int x = -86; x < -17; x++)
+        {
+            Vector3Int cell = new Vector3Int(x, 12, 0);
+            if (!ground.HasTile(cell))
+                ground.SetTile(cell, roof);
+        }
+        // The template water surface isn't used in a safe enclosed garrison.
+        GameObject water = roots.SingleOrDefault(go => go.name == "Swimmable Water");
+        if (water != null)
+        {
+            Undo.RecordObject(water, "Disable unused template water");
+            water.SetActive(false);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(water);
+        }
+        GameObject failSafe = roots.SingleOrDefault(go => go.name == "WaterHazard");
+        SpriteRenderer failSafeRenderer = failSafe != null ? failSafe.GetComponent<SpriteRenderer>() : null;
+        if (failSafeRenderer != null)
+        {
+            Undo.RecordObject(failSafeRenderer, "Hide fail-safe hazard surface");
+            failSafeRenderer.enabled = false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(failSafeRenderer);
+        }
+        ground.RefreshAllTiles();
+        EditorUtility.SetDirty(ground);
+
+        Undo.RecordObject(cameraBounds, "Fit camera to garrison");
+        cameraBounds.pathCount = 1;
+        cameraBounds.SetPath(0, new[]
+        {
+            (Vector2)cameraBounds.transform.InverseTransformPoint(new Vector3(-87, -3, 0)),
+            (Vector2)cameraBounds.transform.InverseTransformPoint(new Vector3(-16, -3, 0)),
+            (Vector2)cameraBounds.transform.InverseTransformPoint(new Vector3(-16, 13, 0)),
+            (Vector2)cameraBounds.transform.InverseTransformPoint(new Vector3(-87, 13, 0))
+        });
+
+        CreateLabel(hub.transform, "Garrison welcome", new Vector3(-76.5f, 7.5f, 0),
+            "<color=#F3C77A><b>DONUT GARRISON</b></color>\n<size=80%>A safe haven behind the lines</size>",
+            font, outline, 5.5f, 11f);
+        CreateLabel(hub.transform, "Return route", new Vector3(-81.5f, 4.6f, 0),
+            "← Outer approach", font, outline, 4f, 5.5f);
+
+        GameObject checkpoint = InstantiatePrefab(checkpointPrefab, hub.transform, new Vector3(-73f, 2.35f, 0));
+        checkpoint.name = "Garrison rest station";
+        Checkpoint rest = checkpoint.GetComponent<Checkpoint>();
+        SerializedObject restSettings = new SerializedObject(rest);
+        restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue = 0;
+        restSettings.FindProperty("restoreHealthOnActivate").boolValue = true;
+        restSettings.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(rest);
+        CreateLabel(hub.transform, "Rest station sign", new Vector3(-73f, 5.5f, 0),
+            "<color=#D4E7DE>Rest and recover</color>\n<size=80%>Checkpoint and full health</size>", font, outline, 4.5f, 8f);
+
+        GameObject npc = NewObject("Quartermaster Glaze", hub.transform, new Vector3(-56f, 2.4f, 0));
+        SpriteRenderer npcRenderer = Undo.AddComponent<SpriteRenderer>(npc);
+        npcRenderer.sprite = quartermaster;
+        npcRenderer.sharedMaterial = lit;
+        npcRenderer.sortingLayerName = "Ground Structure";
+        npcRenderer.sortingOrder = 2;
+        CreateLabel(hub.transform, "Quartermaster name", new Vector3(-56f, 4.25f, 0),
+            "<color=#F3C77A>QUARTERMASTER GLAZE</color>", font, outline, 4.2f, 9f);
+        GameObject dialogue = CreateLabel(hub.transform, "Quartermaster dialogue", new Vector3(-56f, 7.1f, 0),
+            "<color=#F3C77A>“Mercenary. You're safe here.”</color>\n<size=85%>The Pancakes hold the old keep.\nIf anyone knows about your missing human,\nit may be their captain.</size>",
+            font, outline, 4.5f, 12f);
+        dialogue.GetComponent<TextMeshPro>().rectTransform.sizeDelta = new Vector2(12, 4);
+        dialogue.SetActive(false);
+        NearbyDialogue nearby = Undo.AddComponent<NearbyDialogue>(npc);
+        SerializedObject dialogueSettings = new SerializedObject(nearby);
+        dialogueSettings.FindProperty("messageObject").objectReferenceValue = dialogue;
+        dialogueSettings.FindProperty("activationRadius").floatValue = 6.5f;
+        dialogueSettings.ApplyModifiedProperties();
+
+        GameObject muralObject = NewObject("War mural", hub.transform, new Vector3(-37f, 6.2f, 0));
+        SpriteRenderer muralRenderer = Undo.AddComponent<SpriteRenderer>(muralObject);
+        muralRenderer.sprite = mural;
+        muralRenderer.sharedMaterial = lit;
+        muralRenderer.sortingLayerName = "Background";
+        muralRenderer.sortingOrder = 20;
+        muralObject.transform.localScale = Vector3.one * 0.75f;
+        CreateLabel(hub.transform, "Mural caption", new Vector3(-37f, 2.5f, 0),
+            "<color=#F3C77A>THE LONG WAR</color>\n<size=80%>No one here remembers how it began.</size>",
+            font, outline, 4.2f, 10f);
+
+        CreateLabel(hub.transform, "Garrison end", new Vector3(-22.5f, 5.8f, 0),
+            "<color=#D4E7DE>SUPPLY POST</color>\n<size=80%>Return to the approach to continue east.</size>",
+            font, outline, 4.2f, 10f);
+        CreateWarmLight(hub.transform, new Vector3(-73f, 4.5f, 0), "Rest station lantern");
+        CreateWarmLight(hub.transform, new Vector3(-56f, 4.5f, 0), "Quartermaster lantern");
+        CreateWarmLight(hub.transform, new Vector3(-37f, 5f, 0), "War mural lantern");
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(undoGroup);
+        Selection.activeGameObject = hub;
+        Debug.Log("Donut garrison authored: enclosed safe terrain, checkpoint/rest, original NPC conversation, mural, warm lighting, and return route. Review and save Castle6.");
+    }
+
+    private static void CreateWarmLight(Transform parent, Vector3 position, string name)
+    {
+        GameObject go = NewObject(name, parent, position);
+        Light2D light = Undo.AddComponent<Light2D>(go);
+        light.lightType = Light2D.LightType.Point;
+        light.color = new Color(1f, 0.79f, 0.48f);
+        light.intensity = 0.85f;
+        light.pointLightInnerRadius = 1.5f;
+        light.pointLightOuterRadius = 9f;
+        SerializedObject lightSettings = new SerializedObject(light);
+        SerializedProperty layers = lightSettings.FindProperty("m_ApplyToSortingLayers");
+        string[] layerNames = { "Background", "Ground Structure", "Hero", "NPCs", "Foreground" };
+        layers.arraySize = layerNames.Length;
+        for (int i = 0; i < layerNames.Length; i++)
+            layers.GetArrayElementAtIndex(i).intValue = SortingLayer.NameToID(layerNames[i]);
+        lightSettings.ApplyModifiedProperties();
+    }
+    [MenuItem("Tools/Opening Chapter/Connect Early Garrison Doorway")]
+    private static void ConnectGarrisonDoorway()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            return;
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.name != "CastleStart")
+        {
+            if (Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+            {
+                Debug.LogWarning("Save open scene changes before connecting the garrison.");
+                return;
+            }
+            scene = EditorSceneManager.OpenScene("Assets/Scenes/CastleStart.unity", OpenSceneMode.Single);
+        }
+
+        GameObject[] roots = scene.GetRootGameObjects();
+        GameObject arrival = roots.SingleOrDefault(go => go.name == RootName);
+        if (arrival == null || arrival.transform.Find("Garrison doorway sign") != null)
+        {
+            Debug.LogWarning("Author the castle approach first, or the garrison doorway is already connected.");
+            return;
+        }
+
+        RoomTransition portal = roots.SelectMany(go => go.GetComponentsInChildren<RoomTransition>(true))
+            .SingleOrDefault(link => link.sceneToLoad == "Castle6");
+        RoomEntryPoint entry = roots.SelectMany(go => go.GetComponentsInChildren<RoomEntryPoint>(true))
+            .SingleOrDefault(point => point.entryId == "Castle6toCastleStart");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline = AssetDatabase.LoadAssetAtPath<Material>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if (portal == null || entry == null || font == null || outline == null)
+        {
+            Debug.LogError("Garrison portal, return entry or font could not be resolved. No changes made.");
+            return;
+        }
+
+        Undo.IncrementCurrentGroup();
+        int undoGroup = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Connect early garrison doorway");
+        // Put the optional hub on the main ground-level corridor, before the first spike.
+        // This no longer demands a movement ability just to access the safe haven.
+        Undo.RecordObject(portal.transform, "Relocate garrison portal");
+        portal.transform.position = new Vector3(-76.3f, 3.2f, 0);
+        portal.transform.localScale = new Vector3(3.4f, 3.4f, 1);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(portal.transform);
+        SerializedObject portalSettings = new SerializedObject(portal);
+        portalSettings.FindProperty("requireInteraction").boolValue = true;
+        portalSettings.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(portal);
+
+        // Enter beside the portal, not inside its trigger, when coming back.
+        Undo.RecordObject(entry.transform, "Move garrison return point");
+        entry.transform.position = new Vector3(-78.7f, 2.8f, 0);
+
+        GameObject doorwaySign = CreateLabel(arrival.transform, "Garrison doorway sign",
+            new Vector3(-76.3f, 5.2f, 0),
+            "<color=#F3C77A>GARRISON</color>  <size=80%>E / north button</size>",
+            font, outline, 4.3f, 6.5f);
+        Transform jumpSign = arrival.transform.Find("Jump sign");
+        if (jumpSign != null)
+        {
+            Undo.RecordObject(jumpSign, "Space the jump hint from the doorway");
+            jumpSign.position = new Vector3(-72.2f, 3.9f, 0);
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(undoGroup);
+        Selection.activeGameObject = doorwaySign;
+        Debug.Log("Early garrison door connected. The same room IDs are preserved; interact to enter and explore normally to pass by.");
+    }
+    [MenuItem("Tools/Opening Chapter/Make Arrival Coins One-Time")]
+    private static void AssignArrivalCoinIds()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            return;
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.name != "CastleStart")
+        {
+            if (Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+            {
+                Debug.LogWarning("Save open scenes first.");
+                return;
+            }
+            scene = EditorSceneManager.OpenScene("Assets/Scenes/CastleStart.unity", OpenSceneMode.Single);
+        }
+        GameObject arrival = scene.GetRootGameObjects().SingleOrDefault(go => go.name == RootName);
+        CoinPickup[] coins = arrival != null
+            ? arrival.GetComponentsInChildren<CoinPickup>(true).OrderBy(coin => coin.transform.position.x).ToArray()
+            : new CoinPickup[0];
+        if (coins.Length != 3)
+        {
+            Debug.LogError("Expected exactly three arrival coins; no changes made.");
+            return;
+        }
+        for (int i = 0; i < coins.Length; i++)
+            AssignArrivalCoinId(coins[i], i + 1);
+        EditorSceneManager.MarkSceneDirty(scene);
+        Debug.Log("Arrival coins now have stable one-time reward IDs.");
+    }
+
+    private static void AssignArrivalCoinId(CoinPickup coin, int index)
+    {
+        SerializedObject serialized = new SerializedObject(coin);
+        serialized.FindProperty("persistentPickupId").stringValue = $"castle-arrival-coin-{index:00}";
+        serialized.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(coin);
+    }
+
+    [MenuItem("Tools/Opening Chapter/Configure First Stack Progression")]
+    private static void ConfigureFirstStackProgression()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            return;
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.name != "Castle3")
+        {
+            if (Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+            {
+                Debug.LogWarning("Save open scenes first.");
+                return;
+            }
+            scene = EditorSceneManager.OpenScene("Assets/Scenes/Castle3.unity", OpenSceneMode.Single);
+        }
+
+        GameObject[] roots = scene.GetRootGameObjects();
+        if (roots.Any(go => go.name == "First Stack - Progression"))
+        {
+            Debug.LogWarning("First Stack progression already configured.");
+            return;
+        }
+        EnemyGauntletRoom bossArena = roots.SelectMany(go => go.GetComponentsInChildren<EnemyGauntletRoom>(true))
+            .SingleOrDefault();
+        DashPickup dashPickup = roots.SelectMany(go => go.GetComponentsInChildren<DashPickup>(true))
+            .SingleOrDefault();
+        RoomTransition nextRoute = roots.SelectMany(go => go.GetComponentsInChildren<RoomTransition>(true))
+            .SingleOrDefault(link => link.sceneToLoad == "Castle4");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline = AssetDatabase.LoadAssetAtPath<Material>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if (bossArena == null || dashPickup == null || nextRoute == null || font == null || outline == null)
+        {
+            Debug.LogError("First Stack arena, dash chest or next route missing; no changes made.");
+            return;
+        }
+
+        Undo.IncrementCurrentGroup();
+        int undoGroup = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Configure First Stack progression");
+        GameObject root = NewObject("First Stack - Progression", null, Vector3.zero);
+        Undo.RecordObject(dashPickup.transform, "Move dash chest after the boss");
+        dashPickup.transform.position = new Vector3(-27.8f, 1.93f, 0);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(dashPickup.transform);
+        SetDormant(dashPickup.gameObject);
+
+        SerializedObject arena = new SerializedObject(bossArena);
+        arena.FindProperty("completionLogKey").stringValue = "castle3-first-stack";
+        SerializedProperty rewards = arena.FindProperty("completionRewardObjects");
+        rewards.arraySize = 1;
+        rewards.GetArrayElementAtIndex(0).objectReferenceValue = dashPickup.gameObject;
+        arena.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(bossArena);
+
+        // Return routes stay unrestricted. The next route waits for the movement reward.
+        SerializedObject route = new SerializedObject(nextRoute);
+        route.FindProperty("requiredInventoryItem").stringValue = PlayerData.DashPickupItemName;
+        route.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(nextRoute);
+        CreateLabel(root.transform, "Arena approach sign", new Vector3(-58f, 5.8f, 0),
+            "<color=#F3C77A><b>THE FIRST STACK</b></color>\n<size=80%>Defeat the captain to claim Dash.</size>",
+            font, outline, 5.2f, 10f);
+        CreateLabel(root.transform, "Dash reward sign", new Vector3(-27.8f, 4.4f, 0),
+            "<color=#F3C77A>DASH</color>\n<size=80%>Claim your reward after victory.</size>", font, outline, 4.8f, 9f);
+        CreateLabel(root.transform, "Signal tower route sign", new Vector3(-20.5f, 3.8f, 0),
+            "<size=80%>Signal tower • Dash required</size>", font, outline, 4.3f, 7f);
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(undoGroup);
+        Selection.activeGameObject = root;
+        Debug.Log("First Stack progression configured: Dash chest is revealed on victory, old completion keys remain supported, and the onward route requires Dash.");
+    }
+
+    [MenuItem("Tools/Opening Chapter/Author Signal Tower")]
+    private static void AuthorSignalTower()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            return;
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.name != "Castle4")
+        {
+            if (Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+            {
+                Debug.LogWarning("Save open scenes first.");
+                return;
+            }
+            scene = EditorSceneManager.OpenScene("Assets/Scenes/Castle4.unity", OpenSceneMode.Single);
+        }
+
+        GameObject[] roots = scene.GetRootGameObjects();
+        const string towerName = "Signal Tower - Dash Trial";
+        if (roots.Any(go => go.name == towerName))
+        {
+            Debug.LogWarning("Signal tower already authored.");
+            return;
+        }
+        Tilemap ground = roots.SingleOrDefault(go => go.name == "Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D cameraBounds = roots.SingleOrDefault(go => go.name == "CameraBounds")?.GetComponent<PolygonCollider2D>();
+        GameObject beamPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Hazards/Beam.prefab");
+        GameObject checkpointPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coinPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline = AssetDatabase.LoadAssetAtPath<Material>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        TileBase floor = ground != null ? ground.GetTile(new Vector3Int(-64, 0, 0)) : null;
+        TileBase wall = ground != null ? ground.GetTile(new Vector3Int(-87, 3, 0)) : null;
+        TileBase roof = ground != null ? ground.GetTile(new Vector3Int(-86, 6, 0)) : null;
+        if (ground == null || cameraBounds == null || beamPrefab == null || checkpointPrefab == null ||
+            coinPrefab == null || font == null || outline == null || floor == null || wall == null || roof == null)
+        {
+            Debug.LogError("Signal Tower assets or terrain samples missing; no scene changes made.");
+            return;
+        }
+
+        Undo.IncrementCurrentGroup();
+        int undoGroup = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Author Signal Tower");
+        GameObject root = NewObject(towerName, null, Vector3.zero);
+
+        Undo.RegisterCompleteObjectUndo(ground, "Finish signal tower terrain");
+        foreach (int x in new[] {-63, -62})
+            ground.SetTile(new Vector3Int(x, 0, 0), floor);
+        for (int y = 1; y <= 12; y++)
+        {
+            Vector3Int left = new Vector3Int(-87, y, 0);
+            Vector3Int right = new Vector3Int(-17, y, 0);
+            if (!ground.HasTile(left)) ground.SetTile(left, wall);
+            if (!ground.HasTile(right)) ground.SetTile(right, wall);
+        }
+        for (int x = -86; x < -17; x++)
+        {
+            Vector3Int cell = new Vector3Int(x, 12, 0);
+            if (!ground.HasTile(cell)) ground.SetTile(cell, roof);
+        }
+        // Raised second crossing: two one-unit steps up and down, both reachable with a base jump.
+        for (int x = -55; x <= -44; x++)
+            ground.SetTile(new Vector3Int(x, 1, 0), floor);
+        for (int x = -54; x <= -45; x++)
+            ground.SetTile(new Vector3Int(x, 2, 0), floor);
+        ground.RefreshAllTiles();
+        EditorUtility.SetDirty(ground);
+
+        Undo.RecordObject(cameraBounds, "Fit camera to tower");
+        cameraBounds.pathCount = 1;
+        cameraBounds.SetPath(0, new[]
+        {
+            (Vector2)cameraBounds.transform.InverseTransformPoint(new Vector3(-87, -3, 0)),
+            (Vector2)cameraBounds.transform.InverseTransformPoint(new Vector3(-16, -3, 0)),
+            (Vector2)cameraBounds.transform.InverseTransformPoint(new Vector3(-16, 13, 0)),
+            (Vector2)cameraBounds.transform.InverseTransformPoint(new Vector3(-87, 13, 0))
+        });
+        GameObject water = roots.SingleOrDefault(go => go.name == "Swimmable Water");
+        if (water != null) SetDormant(water);
+
+        CreateLabel(root.transform, "Signal tower welcome", new Vector3(-76.5f, 7.5f, 0),
+            "<color=#F3C77A><b>SIGNAL TOWER</b></color>\n<size=80%>Master the Dash beyond the captain's keep.</size>",
+            font, outline, 5.4f, 12f);
+        GameObject checkpoint = InstantiatePrefab(checkpointPrefab, root.transform, new Vector3(-74f, 2.35f, 0));
+        checkpoint.name = "Tower recovery checkpoint";
+        Checkpoint rest = checkpoint.GetComponent<Checkpoint>();
+        SerializedObject restSettings = new SerializedObject(rest);
+        restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue = 0;
+        restSettings.FindProperty("restoreHealthOnActivate").boolValue = true;
+        restSettings.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(rest);
+        CreateLabel(root.transform, "Tower rest sign", new Vector3(-74f, 5.35f, 0),
+            "Recover before the trial.", font, outline, 4.4f, 8f);
+
+        // Reuse the game's existing BeamHazard: collision is ignored only while actually dashing.
+        GameObject first = InstantiatePrefab(beamPrefab, root.transform, new Vector3(-66.5f, 6.5f, 0));
+        first.name = "Dash curtain - ground";
+        first.transform.localScale = new Vector3(0.24f, 11f, 1f);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(first.transform);
+        CreateLabel(root.transform, "Ground dash hint", new Vector3(-69.7f, 5.4f, 0),
+            "<color=#F3C77A>DASH</color>\n<size=80%>SHIFT / east button\nDash through the red curtain.</size>", font, outline, 4.6f, 8f);
+
+        GameObject raised = InstantiatePrefab(beamPrefab, root.transform, new Vector3(-49.5f, 7.5f, 0));
+        raised.name = "Dash curtain - raised";
+        raised.transform.localScale = new Vector3(0.24f, 9f, 1f);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(raised.transform);
+        CreateLabel(root.transform, "Raised dash hint", new Vector3(-53.6f, 7.5f, 0),
+            "<size=85%>Climb the steps.\nLand, then dash again.</size>", font, outline, 4.6f, 9f);
+
+        GameObject cache = InstantiatePrefab(coinPrefab, root.transform, new Vector3(-28f, 2.15f, 0));
+        cache.name = "Signal Tower dispatch cache";
+        cache.transform.localScale = Vector3.one * 0.85f;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(cache.transform);
+        CoinPickup coin = cache.GetComponent<CoinPickup>();
+        coin.coinValue = 10;
+        coin.pickupDelay = 0;
+        SerializedObject coinSettings = new SerializedObject(coin);
+        coinSettings.FindProperty("persistentPickupId").stringValue = "castle4-signal-cache-01";
+        coinSettings.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(coin);
+
+        CreateLabel(root.transform, "Intercepted dispatch", new Vector3(-28f, 6.6f, 0),
+            "<color=#F3C77A><b>INTERCEPTED DISPATCH</b></color>\n<size=80%>Collect the fallen before sunrise.\nKeep the wagons sealed. No questions.</size>",
+            font, outline, 4.8f, 12f);
+        CreateLabel(root.transform, "Lookout return hint", new Vector3(-28f, 3.9f, 0),
+            "Take the cache. Return to the keep.", font, outline, 4.1f, 11f);
+        CreateWarmLight(root.transform, new Vector3(-74, 4.4f, 0), "Tower rest lantern");
+        CreateWarmLight(root.transform, new Vector3(-28, 5.4f, 0), "Dispatch cache lantern");
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(undoGroup);
+        Selection.activeGameObject = root;
+        Debug.Log("Signal Tower authored: two dash curtains, a raised traversal, recovery checkpoint, one-time ten-coin cache, and a story clue.");
+    }
+    [MenuItem("Tools/Opening Chapter/Author Syrupworks Intake")]
+    private static void AuthorSyrupworksIntake()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            return;
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.name != "Castle7")
+        {
+            if (Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+            {
+                Debug.LogWarning("Save open scenes first.");
+                return;
+            }
+            scene = EditorSceneManager.OpenScene("Assets/Scenes/Castle7.unity", OpenSceneMode.Single);
+        }
+
+        GameObject[] roots = scene.GetRootGameObjects();
+        const string intakeName = "Syrupworks Intake";
+        if (roots.Any(go => go.name == intakeName))
+        {
+            Debug.LogWarning("Syrupworks Intake already authored.");
+            return;
+        }
+
+        Tilemap ground = roots.SingleOrDefault(go => go.name == "Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D cameraBounds = roots.SingleOrDefault(go => go.name == "CameraBounds")?.GetComponent<PolygonCollider2D>();
+        GameObject water = roots.SingleOrDefault(go => go.name == "Swimmable Water");
+        GameObject checkpointPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coinPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        GameObject warriorPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline = AssetDatabase.LoadAssetAtPath<Material>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        TileBase floor = ground != null ? ground.GetTile(new Vector3Int(-64, 0, 0)) : null;
+        TileBase wall = ground != null ? ground.GetTile(new Vector3Int(-87, 3, 0)) : null;
+        TileBase roof = ground != null ? ground.GetTile(new Vector3Int(-86, 6, 0)) : null;
+        if (ground == null || cameraBounds == null || water == null || checkpointPrefab == null ||
+            coinPrefab == null || warriorPrefab == null || font == null || outline == null ||
+            floor == null || wall == null || roof == null)
+        {
+            Debug.LogError("Syrupworks assets or terrain samples missing; no changes made.");
+            return;
+        }
+
+        Undo.IncrementCurrentGroup();
+        int undoGroup = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Author Syrupworks Intake");
+        GameObject root = NewObject(intakeName, null, Vector3.zero);
+
+        // Excavate a bounded five-unit-deep syrup basin between two dry banks.
+        Undo.RegisterCompleteObjectUndo(ground, "Syrup basin terrain");
+        for (int x = -62; x <= -46; x++)
+        {
+            for (int y = -4; y <= 0; y++)
+                ground.SetTile(new Vector3Int(x, y, 0), null);
+            ground.SetTile(new Vector3Int(x, -5, 0), floor);
+        }
+        for (int y = -5; y <= 0; y++)
+        {
+            ground.SetTile(new Vector3Int(-63, y, 0), wall);
+            ground.SetTile(new Vector3Int(-45, y, 0), wall);
+        }
+        for (int y = 1; y <= 12; y++)
+        {
+            Vector3Int left = new Vector3Int(-87, y, 0);
+            Vector3Int right = new Vector3Int(-17, y, 0);
+            if (!ground.HasTile(left)) ground.SetTile(left, wall);
+            if (!ground.HasTile(right)) ground.SetTile(right, wall);
+        }
+        for (int x = -86; x < -17; x++)
+        {
+            Vector3Int cell = new Vector3Int(x, 12, 0);
+            if (!ground.HasTile(cell)) ground.SetTile(cell, roof);
+        }
+        ground.RefreshAllTiles();
+        EditorUtility.SetDirty(ground);
+
+        Undo.RecordObject(water.transform, "Resize water into syrup basin");
+        water.transform.position = new Vector3(-53.5f, -2f, 0);
+        water.transform.localScale = new Vector3(17f, 6f, 1f);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(water.transform);
+        SpriteRenderer waterRenderer = water.GetComponent<SpriteRenderer>();
+        BoxCollider2D waterCollider = water.GetComponent<BoxCollider2D>();
+        Undo.RecordObject(waterRenderer, "Tint the swimmable syrup");
+        waterRenderer.color = new Color(0.76f, 0.37f, 0.08f, 0.84f);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(waterRenderer);
+        Undo.RecordObject(waterCollider, "Align syrup trigger to the pool");
+        waterCollider.offset = Vector2.zero;
+        waterCollider.size = Vector2.one;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(waterCollider);
+        EnableDeepSwimming(water.GetComponent<SwimmableWater>());
+
+        Undo.RecordObject(cameraBounds, "Fit camera to intake");
+        cameraBounds.pathCount = 1;
+        cameraBounds.SetPath(0, new[]
+        {
+            (Vector2)cameraBounds.transform.InverseTransformPoint(new Vector3(-87, -6, 0)),
+            (Vector2)cameraBounds.transform.InverseTransformPoint(new Vector3(-16, -6, 0)),
+            (Vector2)cameraBounds.transform.InverseTransformPoint(new Vector3(-16, 13, 0)),
+            (Vector2)cameraBounds.transform.InverseTransformPoint(new Vector3(-87, 13, 0))
+        });
+
+        CreateLabel(root.transform, "Intake arrival", new Vector3(-76.5f, 7.5f, 0),
+            "<color=#F3C77A><b>SYRUPWORKS INTAKE</b></color>\n<size=80%>An old processing station beneath the keep.</size>",
+            font, outline, 5.3f, 12f);
+        GameObject checkpoint = InstantiatePrefab(checkpointPrefab, root.transform, new Vector3(-75f, 2.35f, 0));
+        checkpoint.name = "Intake checkpoint";
+        Checkpoint rest = checkpoint.GetComponent<Checkpoint>();
+        SerializedObject restSettings = new SerializedObject(rest);
+        restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue = 0;
+        restSettings.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(rest);
+        CreateLabel(root.transform, "Pool hint", new Vector3(-65f, 5.2f, 0),
+            "<color=#F3C77A>THE SYRUP BASIN</color>\n<size=80%>Swim with WASD / left stick.\nJump at the surface to climb out.</size>",
+            font, outline, 4.5f, 11f);
+
+        GameObject hiddenCache = InstantiatePrefab(coinPrefab, root.transform, new Vector3(-54f, -2.9f, 0));
+        hiddenCache.name = "Sunken intake cache";
+        CoinPickup coin = hiddenCache.GetComponent<CoinPickup>();
+        coin.coinValue = 8;
+        coin.pickupDelay = 0;
+        SerializedObject coinSettings = new SerializedObject(coin);
+        coinSettings.FindProperty("persistentPickupId").stringValue = "castle7-intake-cache-01";
+        coinSettings.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(coin);
+
+        GameObject guard = InstantiatePrefab(warriorPrefab, root.transform, new Vector3(-36f, 3f, 0));
+        guard.name = "Syrupworks patrol";
+        SetDormant(guard);
+        CreateZone(root.transform, "Intake patrol encounter", new Vector3(-33f, 6f, 0),
+            new Vector2(22f, 12f), guard);
+        CreateLabel(root.transform, "Intake warning", new Vector3(-41f, 6f, 0),
+            "<color=#F3C77A>PROCESSING LINE</color>\n<size=80%>Pancake patrol ahead.</size>", font, outline, 4.8f, 9f);
+
+        CreateLabel(root.transform, "Intake ledger", new Vector3(-26f, 6.7f, 0),
+            "<color=#F3C77A>SHIFT LEDGER</color>\n<size=80%>Both armies reported another harvest.\nThe freight line must never stop.</size>",
+            font, outline, 4.8f, 12f);
+        CreateLabel(root.transform, "Intake freight closure", new Vector3(-26f, 3.9f, 0),
+            "Freight lift sealed. Return through the intake.", font, outline, 4f, 11f);
+        CreateWarmLight(root.transform, new Vector3(-75f, 4.5f, 0), "Intake checkpoint lamp");
+        CreateWarmLight(root.transform, new Vector3(-54f, 0.5f, 0), "Syrup basin lantern");
+        CreateWarmLight(root.transform, new Vector3(-27f, 5.5f, 0), "Ledger lamp");
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(undoGroup);
+        Selection.activeGameObject = root;
+        Debug.Log("Syrupworks Intake authored: bounded swimmable syrup, sunken one-time cache, delayed patrol, checkpoint, and story ledger. Review and save before connecting.");
+    }
+
+    [MenuItem("Tools/Opening Chapter/Connect Syrupworks Intake")]
+    private static void ConnectSyrupworksIntake()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+        {
+            Debug.LogWarning("Save open scenes in Edit Mode before connecting Syrupworks.");
+            return;
+        }
+        const string intakePath = "Assets/Scenes/Castle7.unity";
+        Scene intake = SceneManager.GetActiveScene();
+        if (intake.name != "Castle7")
+            intake = EditorSceneManager.OpenScene(intakePath, OpenSceneMode.Single);
+        if (!intake.GetRootGameObjects().Any(go => go.name == "Syrupworks Intake"))
+        {
+            Debug.LogError("Author and save the intake first.");
+            return;
+        }
+
+        Scene junction = EditorSceneManager.OpenScene("Assets/Scenes/Castle2.unity", OpenSceneMode.Single);
+        GameObject[] roots = junction.GetRootGameObjects();
+        RoomTransition forward = roots.SelectMany(go => go.GetComponentsInChildren<RoomTransition>(true))
+            .SingleOrDefault(link => link.sceneToLoad == "Castle7");
+        RoomEntryPoint existingEntry = roots.SelectMany(go => go.GetComponentsInChildren<RoomEntryPoint>(true))
+            .SingleOrDefault(entry => entry.entryId == "Castle7toCastle2");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline = AssetDatabase.LoadAssetAtPath<Material>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if (forward == null || font == null || outline == null)
+        {
+            Debug.LogError("Existing Castle7 portal or sign assets missing.");
+            return;
+        }
+
+        Undo.IncrementCurrentGroup();
+        int group = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Connect Syrupworks Intake");
+        if (existingEntry == null)
+        {
+            GameObject entryObject = NewObject("RoomEntry Syrupworks", null, new Vector3(-59.5f, 22.4f, 0));
+            RoomEntryPoint entry = Undo.AddComponent<RoomEntryPoint>(entryObject);
+            entry.entryId = "Castle7toCastle2";
+        }
+        SerializedObject gate = new SerializedObject(forward);
+        gate.FindProperty("requireInteraction").boolValue = true;
+        gate.FindProperty("requiredInventoryItem").stringValue = PlayerData.DashPickupItemName;
+        gate.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(forward);
+        if (!roots.Any(go => go.name == "Syrupworks entrance sign"))
+            CreateLabel(null, "Syrupworks entrance sign", new Vector3(-59.5f, 28.4f, 0),
+                "<color=#F3C77A>SYRUPWORKS</color>\n<size=80%>Dash required • E / north button</size>",
+                font, outline, 4.4f, 10f);
+
+        EditorSceneManager.MarkSceneDirty(junction);
+        Undo.CollapseUndoOperations(group);
+        if (!EditorSceneManager.SaveScene(junction))
+        {
+            Debug.LogError("Could not save the junction; Castle7 was left out of the build.");
+            return;
+        }
+
+        // Activate only this authored room; unfinished Castle8 remains intentionally excluded.
+        EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
+        int index = System.Array.FindIndex(scenes, entry => entry.path == intakePath);
+        if (index < 0)
+            EditorBuildSettings.scenes = scenes.Concat(new[] { new EditorBuildSettingsScene(intakePath, true) }).ToArray();
+        else if (!scenes[index].enabled)
+        {
+            scenes[index].enabled = true;
+            EditorBuildSettings.scenes = scenes;
+        }
+        SceneNetworkMapBuilder.RebuildCastleSceneMap();
+        SceneNetworkMapBuilder.ValidateRoomLinks();
+        Debug.Log("Syrupworks connected through the existing Castle2 route, now gated by Dash with a safe return entry. Castle7 enabled in the build.");
+    }
+    [MenuItem("Tools/Opening Chapter/Enable Intake Diving")]
+    private static void EnableIntakeDiving()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (EditorApplication.isPlayingOrWillChangePlaymode || scene.name != "Castle7")
+        {
+            Debug.LogWarning("Open Castle7 in Edit Mode to enable intake diving.");
+            return;
+        }
+        SwimmableWater water = scene.GetRootGameObjects()
+            .SelectMany(go => go.GetComponentsInChildren<SwimmableWater>(true)).SingleOrDefault();
+        if (water == null)
+        {
+            Debug.LogError("Syrup basin is missing.");
+            return;
+        }
+        EnableDeepSwimming(water);
+        EditorSceneManager.MarkSceneDirty(scene);
+        Debug.Log("Four-direction swimming enabled for the deep syrup basin only.");
+    }
+
+    private static void EnableDeepSwimming(SwimmableWater water)
+    {
+        SerializedObject settings = new SerializedObject(water);
+        settings.FindProperty("allowVerticalMovement").boolValue = true;
+        settings.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(water);
+    }
+
+    [MenuItem("Tools/Opening Chapter/Author Sky Archive")]
+    private static void AuthorSkyArchive()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+        {
+            Debug.LogWarning("Save open scenes in Edit Mode.");
+            return;
+        }
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.name != "Castle8")
+            scene = EditorSceneManager.OpenScene("Assets/Scenes/Castle8.unity", OpenSceneMode.Single);
+        GameObject[] roots = scene.GetRootGameObjects();
+        if (roots.Any(go => go.name == "Sky Archive"))
+        {
+            Debug.LogWarning("Sky Archive already authored.");
+            return;
+        }
+        Tilemap ground = roots.SingleOrDefault(go => go.name == "Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D bounds = roots.SingleOrDefault(go => go.name == "CameraBounds")?.GetComponent<PolygonCollider2D>();
+        GameObject portalPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        GameObject restPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject chestPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/TreasureChest.prefab");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline = AssetDatabase.LoadAssetAtPath<Material>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        TileBase floor = ground != null ? ground.GetTile(new Vector3Int(-64, 0, 0)) : null;
+        TileBase wall = ground != null ? ground.GetTile(new Vector3Int(-83, 3, 0)) : null;
+        if (ground == null || bounds == null || portalPrefab == null || restPrefab == null ||
+            chestPrefab == null || font == null || outline == null || floor == null || wall == null)
+        {
+            Debug.LogError("Archive assets or terrain samples missing; no changes made.");
+            return;
+        }
+
+        Undo.IncrementCurrentGroup();
+        int group = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Author Sky Archive");
+        GameObject root = NewObject("Sky Archive", null, Vector3.zero);
+        Undo.RegisterCompleteObjectUndo(ground, "Finish archive terrain");
+        for (int x = -87; x <= -54; x++)
+        {
+            if (!ground.HasTile(new Vector3Int(x, 0, 0)))
+                ground.SetTile(new Vector3Int(x, 0, 0), floor);
+            ground.SetTile(new Vector3Int(x, 12, 0), floor);
+        }
+        for (int y = 1; y <= 12; y++)
+        {
+            ground.SetTile(new Vector3Int(-87, y, 0), wall);
+            ground.SetTile(new Vector3Int(-54, y, 0), wall);
+        }
+        ground.RefreshAllTiles();
+        EditorUtility.SetDirty(ground);
+        ClearArchiveEntranceTiles(ground);
+        Undo.RecordObject(bounds, "Fit archive camera");
+        bounds.pathCount = 1;
+        bounds.SetPath(0, new[]
+        {
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87, -3, 0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-53, -3, 0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-53, 13, 0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87, 13, 0))
+        });
+        foreach (GameObject template in roots.Where(go => go.name == "Swimmable Water" ||
+            go.name == "SpikeTile" || go.name == "Revolving Platform"))
+            SetDormant(template);
+
+        RoomEntryPoint entry = Undo.AddComponent<RoomEntryPoint>(
+            NewObject("RoomEntry Castle5", root.transform, new Vector3(-79.2f, 2.8f, 0)));
+        entry.entryId = "Castle5toCastle8";
+        GameObject portal = InstantiatePrefab(portalPrefab, root.transform, new Vector3(-83.84f, 3.55f, 0));
+        portal.name = "Return to the jellyworks";
+        portal.transform.localScale = new Vector3(5.19f, 5.5f, 1);
+        RoomTransition returnRoute = portal.GetComponent<RoomTransition>();
+        returnRoute.sceneToLoad = "Castle5";
+        returnRoute.targetEntryId = "Castle8toCastle5";
+        PrefabUtility.RecordPrefabInstancePropertyModifications(portal.transform);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(returnRoute);
+
+        CreateLabel(root.transform, "Archive arrival", new Vector3(-76.5f, 7.5f, 0),
+            "<color=#F3C77A><b>SKY ARCHIVE</b></color>\n<size=80%>Above the jellyworks, a forgotten supply office.</size>",
+            font, outline, 5.2f, 12f);
+        GameObject checkpoint = InstantiatePrefab(restPrefab, root.transform, new Vector3(-74f, 2.35f, 0));
+        checkpoint.name = "Archive recovery checkpoint";
+        Checkpoint rest = checkpoint.GetComponent<Checkpoint>();
+        SerializedObject restSettings = new SerializedObject(rest);
+        restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue = 0;
+        restSettings.FindProperty("restoreHealthOnActivate").boolValue = true;
+        restSettings.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(rest);
+
+        // Customize only this new instance, never the base treasure chest asset.
+        GameObject chest = InstantiatePrefab(chestPrefab, root.transform, new Vector3(-61f, 1.93f, 0));
+        PrefabUtility.UnpackPrefabInstance(chest, PrefabUnpackMode.OutermostRoot, InteractionMode.UserAction);
+        chest.name = "Archive heart reward";
+        DashPickup original = chest.GetComponent<DashPickup>();
+        if (original != null) Undo.DestroyObjectImmediate(original);
+        MaxHealthPickup heart = Undo.AddComponent<MaxHealthPickup>(chest);
+        SerializedObject heartSettings = new SerializedObject(heart);
+        heartSettings.FindProperty("persistentPickupId").stringValue = "castle8-sky-archive-heart-01";
+        heartSettings.ApplyModifiedProperties();
+
+        CreateLabel(root.transform, "Archive reward sign", new Vector3(-61f, 4.5f, 0),
+            "<color=#F3C77A>EXPLORER'S REWARD</color>\n<size=80%>A permanent heart for reaching the archive.</size>",
+            font, outline, 4.8f, 11f);
+        CreateLabel(root.transform, "Archive shipment note", new Vector3(-61f, 7.2f, 0),
+            "<color=#D4E7DE>OUTBOUND FREIGHT DOCKET</color>\n<size=80%>Contents: battlefield recovery.\nDestination: transit station.</size>",
+            font, outline, 4.3f, 12f);
+        CreateWarmLight(root.transform, new Vector3(-74f, 4.5f, 0), "Archive rest lantern");
+        CreateWarmLight(root.transform, new Vector3(-61f, 4.5f, 0), "Archive reward lantern");
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(group);
+        Selection.activeGameObject = root;
+        Debug.Log("Sky Archive authored: new persistent heart, safe reward chamber, freight docket, and return portal. Save before connecting.");
+    }
+
+    [MenuItem("Tools/Opening Chapter/Connect Sky Archive")]
+    private static void ConnectSkyArchive()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+        {
+            Debug.LogWarning("Save open scenes first.");
+            return;
+        }
+        const string archivePath = "Assets/Scenes/Castle8.unity";
+        Scene archive = SceneManager.GetActiveScene();
+        if (archive.name != "Castle8")
+            archive = EditorSceneManager.OpenScene(archivePath, OpenSceneMode.Single);
+        if (!archive.GetRootGameObjects().Any(go => go.name == "Sky Archive"))
+        {
+            Debug.LogError("Author and save Sky Archive first.");
+            return;
+        }
+        Scene shaft = EditorSceneManager.OpenScene("Assets/Scenes/Castle5.unity", OpenSceneMode.Single);
+        GameObject[] roots = shaft.GetRootGameObjects();
+        RoomTransition forward = roots.SelectMany(go => go.GetComponentsInChildren<RoomTransition>(true))
+            .SingleOrDefault(link => link.sceneToLoad == "Castle8");
+        RoomEntryPoint back = roots.SelectMany(go => go.GetComponentsInChildren<RoomEntryPoint>(true))
+            .SingleOrDefault(entry => entry.entryId == "Castle8toCastle5");
+        GameObject restPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline = AssetDatabase.LoadAssetAtPath<Material>(
+            "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if (forward == null || restPrefab == null || font == null || outline == null)
+        {
+            Debug.LogError("Pogo shaft portal or authoring assets missing.");
+            return;
+        }
+        Undo.IncrementCurrentGroup();
+        int group = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Connect Sky Archive");
+        GameObject routeRoot = roots.SingleOrDefault(go => go.name == "Jellyworks - Archive Route");
+        if (routeRoot == null)
+            routeRoot = NewObject("Jellyworks - Archive Route", null, Vector3.zero);
+        if (back == null)
+        {
+            RoomEntryPoint point = Undo.AddComponent<RoomEntryPoint>(
+                NewObject("RoomEntry Sky Archive", routeRoot.transform, new Vector3(-30f, 54f, 0)));
+            point.entryId = "Castle8toCastle5";
+        }
+        Undo.RecordObject(forward, "Link Sky Archive entrance");
+        forward.targetEntryId = "Castle5toCastle8";
+        SerializedObject route = new SerializedObject(forward);
+        route.FindProperty("requireInteraction").boolValue = true;
+        route.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(forward);
+        if (routeRoot.transform.Find("Jellyworks control sign") == null)
+            CreateLabel(routeRoot.transform, "Jellyworks control sign", new Vector3(-74f, 6.8f, 0),
+                "<color=#F3C77A><b>JELLYWORKS</b></color>\n<size=80%>Jump, then hold down and attack to bounce.\nQ or S + click / Enter; stick down + west button.</size>",
+                font, outline, 5.2f, 12f);
+        if (routeRoot.transform.Find("Sky Archive entrance sign") == null)
+            CreateLabel(routeRoot.transform, "Sky Archive entrance sign", new Vector3(-30.5f, 55.5f, 0),
+                "<color=#F3C77A>SKY ARCHIVE</color>\n<size=80%>E / north button</size>", font, outline, 4.4f, 8f);
+        if (routeRoot.transform.Find("Jellyworks summit checkpoint") == null)
+        {
+            GameObject checkpoint = InstantiatePrefab(restPrefab, routeRoot.transform, new Vector3(-30.5f, 53.25f, 0));
+            checkpoint.name = "Jellyworks summit checkpoint";
+            checkpoint.transform.localScale *= 0.6f;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(checkpoint.transform);
+            SerializedObject restSettings = new SerializedObject(checkpoint.GetComponent<Checkpoint>());
+            restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue = 0;
+            restSettings.ApplyModifiedProperties();
+            PrefabUtility.RecordPrefabInstancePropertyModifications(checkpoint.GetComponent<Checkpoint>());
+        }
+        EditorSceneManager.MarkSceneDirty(shaft);
+        Undo.CollapseUndoOperations(group);
+        if (!EditorSceneManager.SaveScene(shaft))
+        {
+            Debug.LogError("Could not save shaft connection; Castle8 left out of the build.");
+            return;
+        }
+
+        EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
+        int index = System.Array.FindIndex(scenes, item => item.path == archivePath);
+        if (index < 0)
+            EditorBuildSettings.scenes = scenes.Concat(new[] { new EditorBuildSettingsScene(archivePath, true) }).ToArray();
+        else if (!scenes[index].enabled)
+        {
+            scenes[index].enabled = true;
+            EditorBuildSettings.scenes = scenes;
+        }
+        SceneNetworkMapBuilder.RebuildCastleSceneMap();
+        SceneNetworkMapBuilder.ValidateRoomLinks();
+        Debug.Log("Sky Archive connected: eighth room enabled with pogo mastery payoff and a return route.");
+    }
+    [MenuItem("Tools/Opening Chapter/Clear Archive Doorway")]
+    private static void ClearArchiveDoorway()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (EditorApplication.isPlayingOrWillChangePlaymode || scene.name != "Castle8")
+            return;
+        Tilemap ground = scene.GetRootGameObjects().SingleOrDefault(go => go.name == "Ground")
+            ?.GetComponentInChildren<Tilemap>();
+        if (ground == null)
+        {
+            Debug.LogError("Archive ground tilemap missing.");
+            return;
+        }
+        Undo.RegisterCompleteObjectUndo(ground, "Clear template doorway obstruction");
+        ClearArchiveEntranceTiles(ground);
+        EditorSceneManager.MarkSceneDirty(scene);
+        Debug.Log("Archive doorway is clear of the old template wall.");
+    }
+
+    private static void ClearArchiveEntranceTiles(Tilemap ground)
+    {
+        for (int x = -84; x <= -81; x++)
+            for (int y = 1; y <= 8; y++)
+                ground.SetTile(new Vector3Int(x, y, 0), null);
+        ground.RefreshAllTiles();
+        EditorUtility.SetDirty(ground);
+    }
+    [MenuItem("Tools/Opening Chapter/Consolidate Dash Rewards")]
+    private static void ConsolidateDashRewards()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+        {
+            Debug.LogWarning("Save open scenes first.");
+            return;
+        }
+        // Only the First Stack should grant Dash. Preserve existing secret chest art
+        // and locations, but turn the old demo ability duplicates into currency caches.
+        string[] rooms = { "CastleStart", "Castle2", "Castle5" };
+        foreach (string room in rooms)
+        {
+            Scene scene = EditorSceneManager.OpenScene($"Assets/Scenes/{room}.unity", OpenSceneMode.Single);
+            GameObject[] roots = scene.GetRootGameObjects();
+            DashPickup[] oldRewards = roots.SelectMany(go => go.GetComponentsInChildren<DashPickup>(true))
+                .OrderBy(pickup => pickup.transform.position.x).ToArray();
+
+            int expected = room == "Castle5" ? 2 : 1;
+            if (oldRewards.Length != expected && oldRewards.Length != 0)
+            {
+                Debug.LogError($"Unexpected number of demo Dash chests in {room}: {oldRewards.Length}; no changes to this scene.");
+                return;
+            }
+            for (int i = 0; i < oldRewards.Length; i++)
+            {
+                GameObject chest = oldRewards[i].gameObject;
+                string originalName = chest.name;
+                Undo.DestroyObjectImmediate(oldRewards[i]);
+                if (chest.GetComponent<DashPickup>() != null)
+                {
+                    Debug.LogError("Could not remove the demo Dash component.");
+                    return;
+                }
+                CoinPickup reward = Undo.AddComponent<CoinPickup>(chest);
+                reward.coinValue = room == "Castle5" && i == 1 ? 3 : 8;
+                reward.pickupDelay = 0;
+                reward.playerLayer = LayerMask.GetMask("Player");
+                SerializedObject serialized = new SerializedObject(reward);
+                serialized.FindProperty("persistentPickupId").stringValue =
+                    $"{room.ToLowerInvariant()}-former-dash-cache-{i + 1:00}";
+                serialized.ApplyModifiedProperties();
+                Debug.Log($"{room}: {originalName} now grants {reward.coinValue} one-time coins instead of Dash.");
+            }
+
+            if (room == "Castle2")
+            {
+                RoomTransition jellyworks = roots.SelectMany(go => go.GetComponentsInChildren<RoomTransition>(true))
+                    .SingleOrDefault(link => link.sceneToLoad == "Castle5");
+                if (jellyworks == null)
+                {
+                    Debug.LogError("Jellyworks forward route not found.");
+                    return;
+                }
+                SerializedObject gate = new SerializedObject(jellyworks);
+                gate.FindProperty("requiredInventoryItem").stringValue = PlayerData.DashPickupItemName;
+                gate.ApplyModifiedProperties();
+                PrefabUtility.RecordPrefabInstancePropertyModifications(jellyworks);
+                if (!roots.Any(go => go.name == "Jellyworks entrance sign"))
+                {
+                    TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+                        "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+                    Material outline = AssetDatabase.LoadAssetAtPath<Material>(
+                        "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+                    if (font != null && outline != null)
+                        CreateLabel(null, "Jellyworks entrance sign",
+                            jellyworks.transform.position + new Vector3(0, 3.2f, 0),
+                            "<color=#F3C77A>JELLYWORKS</color>\n<size=80%>Dash required</size>",
+                            font, outline, 4.5f, 8f);
+                }
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+            {
+                Debug.LogError($"Unable to save {room}.");
+                return;
+            }
+        }
+        Debug.Log("Demo Dash rewards consolidated. The First Stack is the only new Dash source; Jellyworks entry requires the earned Dash.");
+    }
+    [MenuItem("Tools/Opening Chapter/Update Jellyworks Controls")]
+    private static void UpdateJellyworksControls()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (EditorApplication.isPlayingOrWillChangePlaymode || scene.name != "Castle5")
+            return;
+        TextMeshPro sign = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<TextMeshPro>(true))
+            .SingleOrDefault(label => label.gameObject.name == "Jellyworks control sign");
+        if (sign == null)
+        {
+            Debug.LogError("Jellyworks tutorial sign missing.");
+            return;
+        }
+        Undo.RecordObject(sign, "Update pogo tutorial controls");
+        sign.text = "<color=#F3C77A><b>JELLYWORKS</b></color>\n<size=80%>Jump, then hold down and attack to bounce.\nQ or S + click / Enter; stick down + west button.</size>";
+        EditorSceneManager.MarkSceneDirty(scene);
+    }
+
+    [MenuItem("Tools/Opening Chapter/Author Freight Depot")]
+    private static void AuthorFreightDepot()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+        {
+            Debug.LogWarning("Save open scenes in Edit Mode before authoring.");
+            return;
+        }
+        const string depotPath = "Assets/Scenes/Castle9.unity";
+        const string artworkPath = "Assets/Art/FreightControlWinch.png";
+        var importer = AssetImporter.GetAtPath(artworkPath) as TextureImporter;
+        if (importer == null)
+        {
+            Debug.LogError("Freight artwork not imported yet.");
+            return;
+        }
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = 32;
+        importer.filterMode = FilterMode.Point;
+        importer.mipmapEnabled = false;
+        importer.alphaIsTransparency = true;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.SaveAndReimport();
+        Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(artworkPath);
+        GameObject portalPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        GameObject restPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject guardPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline = AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if (sprite == null || portalPrefab == null || restPrefab == null || guardPrefab == null || font == null || outline == null)
+        {
+            Debug.LogError("Freight assets missing; no scene created.");
+            return;
+        }
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(depotPath) == null)
+        {
+            // Copy the completed scene as a base, with a new GUID; the original
+            // archive and its assets stay untouched.
+            if (!AssetDatabase.CopyAsset("Assets/Scenes/Castle8.unity", depotPath))
+            {
+                Debug.LogError("Could not create a separate freight scene.");
+                return;
+            }
+        }
+        Scene scene = EditorSceneManager.OpenScene(depotPath, OpenSceneMode.Single);
+        GameObject[] roots = scene.GetRootGameObjects();
+        if (roots.Any(go => go.name == "Freight Depot"))
+        {
+            Debug.LogWarning("Freight Depot already authored.");
+            return;
+        }
+        GameObject copiedArchive = roots.SingleOrDefault(go => go.name == "Sky Archive");
+        Tilemap ground = roots.SingleOrDefault(go => go.name == "Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D bounds = roots.SingleOrDefault(go => go.name == "CameraBounds")?.GetComponent<PolygonCollider2D>();
+        TileBase floor = ground != null ? ground.GetTile(new Vector3Int(-64, 0, 0)) : null;
+        TileBase wall = ground != null ? ground.GetTile(new Vector3Int(-87, 3, 0)) : null;
+        if (copiedArchive == null || ground == null || bounds == null || floor == null || wall == null)
+        {
+            Debug.LogError("Expected archive base or terrain sample missing.");
+            return;
+        }
+        Undo.IncrementCurrentGroup();
+        int group = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Author Freight Depot");
+        // This is the NEW Castle9 copy only. Remove the archive-specific
+        // reward/signals there, not in Castle8.
+        Undo.DestroyObjectImmediate(copiedArchive);
+        GameObject root = NewObject("Freight Depot", null, Vector3.zero);
+        Undo.RegisterCompleteObjectUndo(ground, "Build freight depot terrain");
+        ground.ClearAllTiles();
+        for (int x = -87; x <= -30; x++)
+        {
+            ground.SetTile(new Vector3Int(x, 0, 0), floor);
+            ground.SetTile(new Vector3Int(x, 12, 0), floor);
+        }
+        for (int y = 1; y <= 12; y++)
+        {
+            ground.SetTile(new Vector3Int(-87, y, 0), wall);
+            ground.SetTile(new Vector3Int(-30, y, 0), wall);
+        }
+        for (int x = -67; x <= -59; x++) ground.SetTile(new Vector3Int(x, 1, 0), floor);
+        for (int x = -66; x <= -61; x++) ground.SetTile(new Vector3Int(x, 2, 0), floor);
+        ground.RefreshAllTiles();
+        EditorUtility.SetDirty(ground);
+        Undo.RecordObject(bounds, "Fit depot camera");
+        bounds.pathCount = 1;
+        bounds.SetPath(0, new[]
+        {
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87, -3, 0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-29, -3, 0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-29, 13, 0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87, 13, 0))
+        });
+        AddFreightDoor(root.transform, portalPrefab, new Vector3(-83.84f, 3.55f, 0),
+            new Vector3(-79.2f, 2.8f, 0), "Castle4", "Castle9toCastle4", "Castle4toCastle9", false);
+        AddFreightDoor(root.transform, portalPrefab, new Vector3(-34.5f, 3.55f, 0),
+            new Vector3(-39.2f, 2.8f, 0), "Castle7", "Castle9toCastle7", "Castle7toCastle9", true);
+
+        GameObject checkpoint = InstantiatePrefab(restPrefab, root.transform, new Vector3(-74f, 2.35f, 0));
+        checkpoint.name = "Depot recovery checkpoint";
+        var restSettings = new SerializedObject(checkpoint.GetComponent<Checkpoint>());
+        restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue = 0;
+        restSettings.FindProperty("restoreHealthOnActivate").boolValue = true;
+        restSettings.ApplyModifiedProperties();
+        GameObject guard = InstantiatePrefab(guardPrefab, root.transform, new Vector3(-54f, 3f, 0));
+        guard.name = "Freight security patrol";
+        SetDormant(guard);
+        CreateZone(root.transform, "Freight patrol encounter", new Vector3(-54f, 6f, 0), new Vector2(18f, 12f), guard);
+        CreateLabel(root.transform, "Depot arrival", new Vector3(-75.5f, 7.5f, 0),
+            "<color=#F3C77A><b>FREIGHT DEPOT</b></color>\n<size=80%>The dispatch leads here. Find the lift controls.</size>", font, outline, 5.1f, 13f);
+        CreateLabel(root.transform, "Loading bay", new Vector3(-59f, 8.2f, 0),
+            "<color=#E5CD90>LOADING BAY</color>\n<size=80%>Security patrol. Restricted cargo.</size>", font, outline, 4.6f, 12f);
+
+        GameObject terminal = NewObject("Freight control terminal", root.transform, new Vector3(-43.5f, 3.3f, 0));
+        SpriteRenderer renderer = Undo.AddComponent<SpriteRenderer>(terminal);
+        renderer.sprite = sprite;
+        renderer.sortingLayerName = "Ground Structure";
+        renderer.sortingOrder = 1;
+        BoxCollider2D trigger = Undo.AddComponent<BoxCollider2D>(terminal);
+        trigger.isTrigger = true;
+        trigger.size = new Vector2(6f, 5f);
+        FreightPermitTerminal control = Undo.AddComponent<FreightPermitTerminal>(terminal);
+        TextMeshPro status = CreateLabel(root.transform, "Lift control instructions", new Vector3(-43.5f, 7.6f, 0),
+            "<color=#F3C77A><b>FREIGHT CONTROL</b></color>\n<size=80%>E / north button: authorize return lift.</size>", font, outline, 4.4f, 12f).GetComponent<TextMeshPro>();
+        var controlSettings = new SerializedObject(control);
+        controlSettings.FindProperty("statusLabel").objectReferenceValue = status;
+        controlSettings.ApplyModifiedProperties();
+        CreateLabel(root.transform, "Cargo manifest", new Vector3(-48f, 10f, 0),
+            "<color=#D4E7DE>MANIFEST: OUTBOUND</color>\n<size=80%>Both armies' recovered cargo. Destination withheld.</size>", font, outline, 4.3f, 13f);
+        CreateWarmLight(root.transform, new Vector3(-74f, 4.5f, 0), "Depot rest lantern");
+        CreateWarmLight(root.transform, new Vector3(-43.5f, 5.5f, 0), "Freight control lantern");
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(group);
+        Selection.activeGameObject = root;
+        if (!EditorSceneManager.SaveScene(scene))
+            Debug.LogError("Freight Depot authored but not saved.");
+        else
+            Debug.Log("Freight Depot saved. Connect both ends before enabling in the build.");
+    }
+
+    private static void AddFreightDoor(Transform parent, GameObject portalPrefab, Vector3 portalPosition, Vector3 entryPosition,
+        string destinationScene, string targetEntry, string localEntry, bool requiresPermit)
+    {
+        RoomEntryPoint point = Undo.AddComponent<RoomEntryPoint>(NewObject("Return entry " + destinationScene, parent, entryPosition));
+        point.entryId = localEntry;
+        GameObject portal = InstantiatePrefab(portalPrefab, parent, portalPosition);
+        portal.name = "Freight route to " + destinationScene;
+        portal.transform.localScale = new Vector3(5.19f, 5.5f, 1);
+        RoomTransition link = portal.GetComponent<RoomTransition>();
+        link.sceneToLoad = destinationScene;
+        link.targetEntryId = targetEntry;
+        SerializedObject settings = new SerializedObject(link);
+        settings.FindProperty("requireInteraction").boolValue = true;
+        settings.FindProperty("requiredInventoryItem").stringValue = requiresPermit ? FreightPermitTerminal.PermitItemName : string.Empty;
+        settings.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(portal.transform);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(link);
+    }
+
+    [MenuItem("Tools/Opening Chapter/Connect Freight Depot")]
+    private static void ConnectFreightDepot()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty)) return;
+        const string depotPath = "Assets/Scenes/Castle9.unity";
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(depotPath) == null) return;
+        Scene depot = EditorSceneManager.OpenScene(depotPath, OpenSceneMode.Single);
+        if (!depot.GetRootGameObjects().Any(go => go.name == "Freight Depot")) return;
+        GameObject portalPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        if (portalPrefab == null) return;
+
+        foreach (string source in new[] { "Castle4", "Castle7" })
+        {
+            Scene scene = EditorSceneManager.OpenScene("Assets/Scenes/" + source + ".unity", OpenSceneMode.Single);
+            GameObject[] roots = scene.GetRootGameObjects();
+            if (roots.Any(go => go.name == "Freight Loop Doorway")) continue;
+            bool intake = source == "Castle7";
+            TextMeshPro sign = roots.SelectMany(go => go.GetComponentsInChildren<TextMeshPro>(true))
+                .SingleOrDefault(label => label.gameObject.name == (intake ? "Intake freight closure" : "Lookout return hint"));
+            if (sign == null)
+            {
+                Debug.LogError("Expected freight route sign missing in " + source);
+                return;
+            }
+            GameObject root = NewObject("Freight Loop Doorway", null, Vector3.zero);
+            AddFreightDoor(root.transform, portalPrefab, new Vector3(-21.5f, 3.55f, 0),
+                new Vector3(-25.9f, 2.8f, 0), "Castle9", source + "toCastle9", "Castle9to" + source, intake);
+            Undo.RecordObject(sign, "Update freight route hint");
+            sign.text = intake ? "Freight lift needs authorization from the depot." : "Freight depot ahead. E / north at the doorway.";
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) return;
+        }
+        if (!EditorBuildSettings.scenes.Any(s => s.path == depotPath))
+            EditorBuildSettings.scenes = EditorBuildSettings.scenes.Concat(new[] { new EditorBuildSettingsScene(depotPath, true) }).ToArray();
+        Debug.Log("Freight Depot connected to Signal Tower and Syrupworks. Rebuild and validate the map; save the project.");
+    }
+
+
+    [MenuItem("Tools/Opening Chapter/Repair Freight Depot Collision")]
+    private static void RepairFreightDepotCollision()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty)) return;
+        Scene scene = EditorSceneManager.OpenScene("Assets/Scenes/Castle9.unity", OpenSceneMode.Single);
+        GameObject groundRoot = scene.GetRootGameObjects().SingleOrDefault(go => go.name == "Ground");
+        TilemapCollider2D tileCollider = groundRoot != null ? groundRoot.GetComponentInChildren<TilemapCollider2D>() : null;
+        CompositeCollider2D composite = groundRoot != null ? groundRoot.GetComponentInChildren<CompositeCollider2D>() : null;
+        Tilemap tilemap = groundRoot != null ? groundRoot.GetComponentInChildren<Tilemap>() : null;
+        if (tileCollider == null || composite == null || tilemap == null)
+        {
+            Debug.LogError("Expected freight terrain collision components missing.");
+            return;
+        }
+        FreightPermitTerminal terminal = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<FreightPermitTerminal>(true)).SingleOrDefault();
+        if (terminal != null)
+        {
+            SpriteRenderer propRenderer = terminal.GetComponent<SpriteRenderer>();
+            if (propRenderer != null)
+            {
+                Undo.RecordObject(propRenderer, "Place freight control behind the hero");
+                propRenderer.sortingLayerName = "Ground Structure";
+                propRenderer.sortingOrder = 1;
+                EditorUtility.SetDirty(propRenderer);
+            }
+        }
+        Undo.RegisterCompleteObjectUndo(new UnityEngine.Object[] { tilemap, tileCollider, composite }, "Refresh freight ground collision");
+        tilemap.RefreshAllTiles();
+        tileCollider.ProcessTilemapChanges();
+        // Updating the tilemap immediately after copying can leave the old
+        // scene's baked composite paths serialized. Rebuild explicitly.
+        tileCollider.enabled = false;
+        tileCollider.enabled = true;
+        tileCollider.ProcessTilemapChanges();
+        composite.GenerateGeometry();
+        Physics2D.SyncTransforms();
+        EditorUtility.SetDirty(tileCollider);
+        EditorUtility.SetDirty(composite);
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log($"Freight collision refreshed. Composite bounds {composite.bounds}, paths {composite.pathCount}.");
+    }
+
+    [MenuItem("Tools/Opening Chapter/Wire Field Journal Clues")]
+    private static void WireFieldJournalClues()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty)) return;
+        var clues = new[]
+        {
+            (room: "Castle6", objectName: "Quartermaster Glaze", id: "glaze-briefing", radius: 6.5f),
+            (room: "Castle4", objectName: "Intercepted dispatch", id: "tower-dispatch", radius: 6.5f),
+            (room: "Castle7", objectName: "Intake ledger", id: "intake-ledger", radius: 6.5f),
+            (room: "Castle8", objectName: "Archive shipment note", id: "archive-docket", radius: 6.5f),
+            (room: "Castle9", objectName: "Freight control terminal", id: "depot-manifest", radius: 4.5f)
+        };
+        int configured = 0;
+        foreach (var clue in clues)
+        {
+            Scene scene = EditorSceneManager.OpenScene("Assets/Scenes/" + clue.room + ".unity", OpenSceneMode.Single);
+            Transform target = scene.GetRootGameObjects()
+                .SelectMany(go => go.GetComponentsInChildren<Transform>(true))
+                .SingleOrDefault(t => t.name == clue.objectName);
+            if (target == null)
+            {
+                Debug.LogError("Missing journal clue object " + clue.objectName + " in " + clue.room);
+                return;
+            }
+            StoryClue component = target.GetComponent<StoryClue>();
+            if (component == null) component = Undo.AddComponent<StoryClue>(target.gameObject);
+            SerializedObject settings = new SerializedObject(component);
+            settings.FindProperty("clueId").stringValue = clue.id;
+            settings.FindProperty("discoveryRadius").floatValue = clue.radius;
+            settings.ApplyModifiedProperties();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) return;
+            configured++;
+        }
+        Debug.Log("Field journal configured with " + configured + " story clues.");
+    }
+
+
+    [MenuItem("Tools/Opening Chapter/Author Cargo Lift")]
+    private static void AuthorCargoLift()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty)) return;
+        const string path = "Assets/Scenes/Castle10.unity";
+        GameObject portalPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        GameObject restPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coinPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline = AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if (portalPrefab == null || restPrefab == null || coinPrefab == null || font == null || outline == null) return;
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null && !AssetDatabase.CopyAsset("Assets/Scenes/Castle9.unity", path))
+            return;
+        Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+        GameObject[] roots = scene.GetRootGameObjects();
+        if (roots.Any(go => go.name == "Cargo Lift")) return;
+        GameObject source = roots.SingleOrDefault(go => go.name == "Freight Depot");
+        Tilemap ground = roots.SingleOrDefault(go => go.name == "Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D bounds = roots.SingleOrDefault(go => go.name == "CameraBounds")?.GetComponent<PolygonCollider2D>();
+        TileBase floor = ground != null ? ground.GetTile(new Vector3Int(-64, 0, 0)) : null;
+        TileBase wall = ground != null ? ground.GetTile(new Vector3Int(-87, 3, 0)) : null;
+        Sprite platformSprite = (floor as Tile)?.sprite;
+        TilemapCollider2D tileCollider = ground != null ? ground.GetComponent<TilemapCollider2D>() : null;
+        CompositeCollider2D composite = ground != null ? ground.GetComponent<CompositeCollider2D>() : null;
+        if (source == null || ground == null || bounds == null || floor == null || wall == null || platformSprite == null || tileCollider == null || composite == null)
+        {
+            Debug.LogError("Cargo Lift base scene or terrain assets incomplete.");
+            return;
+        }
+
+        Undo.IncrementCurrentGroup();
+        int group = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Author Cargo Lift");
+        Undo.DestroyObjectImmediate(source); // Only within the new Castle10 copy.
+        GameObject root = NewObject("Cargo Lift", null, Vector3.zero);
+        Undo.RegisterCompleteObjectUndo(new UnityEngine.Object[] { ground, tileCollider, composite }, "Rebuild vertical lift terrain");
+        ground.ClearAllTiles();
+        for (int x = -87; x <= -53; x++)
+        {
+            ground.SetTile(new Vector3Int(x, 0, 0), floor);
+            ground.SetTile(new Vector3Int(x, 24, 0), floor);
+        }
+        for (int y = 1; y <= 24; y++)
+        {
+            ground.SetTile(new Vector3Int(-87, y, 0), wall);
+            ground.SetTile(new Vector3Int(-53, y, 0), wall);
+        }
+        // Clear shaft through the middle. Upper landing is reachable from the carriage.
+        for (int x = -86; x <= -76; x++) ground.SetTile(new Vector3Int(x, 8, 0), floor);
+        for (int x = -65; x <= -54; x++) ground.SetTile(new Vector3Int(x, 16, 0), floor);
+        ground.RefreshAllTiles();
+        tileCollider.ProcessTilemapChanges();
+        tileCollider.enabled = false;
+        tileCollider.enabled = true;
+        tileCollider.ProcessTilemapChanges();
+        composite.GenerateGeometry();
+        Physics2D.SyncTransforms();
+        EditorUtility.SetDirty(ground);
+        EditorUtility.SetDirty(tileCollider);
+        EditorUtility.SetDirty(composite);
+        Undo.RecordObject(bounds, "Fit cargo lift shaft camera");
+        bounds.pathCount = 1;
+        bounds.SetPath(0, new[]
+        {
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-3,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-52,-3,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-52,25,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,25,0))
+        });
+        AddFreightDoor(root.transform, portalPrefab, new Vector3(-83.84f, 3.55f, 0),
+            new Vector3(-79.2f, 2.8f, 0), "Castle9", "Castle10toCastle9", "Castle9toCastle10", false);
+
+        CreateLabel(root.transform, "Cargo lift entry", new Vector3(-76.5f, 6.1f, 0),
+            "<color=#F3C77A><b>CARGO LIFT</b></color>\n<size=80%>Ride the moving platform to the upper station.</size>", font, outline, 4.9f, 13f);
+        CreateLabel(root.transform, "Lift boarding hint", new Vector3(-70f, 4.9f, 0),
+            "Wait for the carriage, then jump aboard.", font, outline, 3.7f, 9f);
+        GameObject carriage = NewObject("Freight lift carriage", root.transform, new Vector3(-70, 1.6f, 0));
+        carriage.layer = ground.gameObject.layer;
+        SpriteRenderer renderer = Undo.AddComponent<SpriteRenderer>(carriage);
+        renderer.sprite = platformSprite;
+        renderer.drawMode = SpriteDrawMode.Tiled;
+        renderer.size = new Vector2(5f, 1f);
+        renderer.sortingLayerName = "Ground Structure";
+        renderer.sortingOrder = 1;
+        BoxCollider2D collider = Undo.AddComponent<BoxCollider2D>(carriage);
+        collider.size = new Vector2(5f, 1f);
+        Rigidbody2D body = Undo.AddComponent<Rigidbody2D>(carriage);
+        body.bodyType = RigidbodyType2D.Kinematic;
+        MovingPlatform2D moving = Undo.AddComponent<MovingPlatform2D>(carriage);
+        moving.speed = 3f;
+        moving.snapToFirstWaypointOnStart = true;
+        moving.waypoint1 = NewObject("Carriage bottom", root.transform, new Vector3(-70,1.6f,0)).transform;
+        moving.waypoint2 = NewObject("Carriage top", root.transform, new Vector3(-70,16.5f,0)).transform;
+
+        GameObject rest = InstantiatePrefab(restPrefab, root.transform, new Vector3(-61.8f,18.35f,0));
+        rest.name = "Upper station recovery checkpoint";
+        var restSettings = new SerializedObject(rest.GetComponent<Checkpoint>());
+        restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue = 0;
+        restSettings.FindProperty("restoreHealthOnActivate").boolValue = true;
+        restSettings.ApplyModifiedProperties();
+        GameObject cache = InstantiatePrefab(coinPrefab, root.transform, new Vector3(-57.5f,18.15f,0));
+        cache.name = "Upper station pay chest";
+        CoinPickup coins = cache.GetComponent<CoinPickup>();
+        coins.coinValue = 15;
+        coins.pickupDelay = 0;
+        var coinSettings = new SerializedObject(coins);
+        coinSettings.FindProperty("persistentPickupId").stringValue = "castle10-lift-cache-01";
+        coinSettings.ApplyModifiedProperties();
+        CreateLabel(root.transform, "Transit station staging", new Vector3(-60.5f,22.1f,0),
+            "<color=#F3C77A><b>UPPER TRANSIT STATION</b></color>\n<size=80%>The cargo travels beyond the castle.\nThe passenger gate remains sealed.</size>", font, outline, 4.5f, 11f);
+        CreateLabel(root.transform, "Lift exit hint", new Vector3(-61f,20.2f,0),
+            "Rest, take the pay cache, and return by lift.", font, outline, 3.8f, 11f);
+        CreateWarmLight(root.transform, new Vector3(-76,4.5f,0), "Lower lift lantern");
+        CreateWarmLight(root.transform, new Vector3(-69,12f,0), "Shaft lantern");
+        CreateWarmLight(root.transform, new Vector3(-61,20f,0), "Upper station lantern");
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(group);
+        if (EditorSceneManager.SaveScene(scene))
+            Debug.Log($"Cargo Lift saved with moving carriage and upper station. Collision bounds {composite.bounds}.");
+    }
+
+    [MenuItem("Tools/Opening Chapter/Connect Cargo Lift")]
+    private static void ConnectCargoLift()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty)) return;
+        const string path = "Assets/Scenes/Castle10.unity";
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null) return;
+        Scene lift = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+        if (!lift.GetRootGameObjects().Any(go => go.name == "Cargo Lift")) return;
+        Scene depot = EditorSceneManager.OpenScene("Assets/Scenes/Castle9.unity", OpenSceneMode.Single);
+        GameObject[] roots = depot.GetRootGameObjects();
+        if (roots.Any(go => go.name == "Cargo Lift Doorway")) return;
+        GameObject portalPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        if (portalPrefab == null) return;
+        GameObject root = NewObject("Cargo Lift Doorway", null, Vector3.zero);
+        AddFreightDoor(root.transform, portalPrefab, new Vector3(-63f,5.6f,0),
+            new Vector3(-68.8f,2.8f,0), "Castle10", "Castle9toCastle10", "Castle10toCastle9", true);
+        TextMeshPro sign = roots.SelectMany(go => go.GetComponentsInChildren<TextMeshPro>(true))
+            .SingleOrDefault(label => label.gameObject.name == "Loading bay");
+        if (sign != null)
+        {
+            Undo.RecordObject(sign,"Mark cargo lift route");
+            sign.text = "<color=#F3C77A>UPPER CARGO LIFT</color>\n<size=80%>Authorize the controls before boarding.</size>";
+        }
+        EditorSceneManager.MarkSceneDirty(depot);
+        if (!EditorSceneManager.SaveScene(depot)) return;
+        if (!EditorBuildSettings.scenes.Any(s => s.path == path))
+            EditorBuildSettings.scenes = EditorBuildSettings.scenes.Concat(new[] {new EditorBuildSettingsScene(path,true)}).ToArray();
+        Debug.Log("Cargo Lift connected beyond the permit gate. Rebuild map and save project.");
+    }
+
+
+    [MenuItem("Tools/Opening Chapter/Polish Cargo Lift Visuals")]
+    private static void PolishCargoLiftVisuals()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty)) return;
+        Scene scene = EditorSceneManager.OpenScene("Assets/Scenes/Castle10.unity", OpenSceneMode.Single);
+        GameObject[] roots = scene.GetRootGameObjects();
+        GameObject background = roots.SingleOrDefault(go => go.name == "CaveBackground");
+        GameObject root = roots.SingleOrDefault(go => go.name == "Cargo Lift");
+        Tilemap ground = roots.SingleOrDefault(go => go.name == "Ground")?.GetComponentInChildren<Tilemap>();
+        Sprite railSprite = ground != null ? (ground.GetTile(new Vector3Int(-87, 3, 0)) as Tile)?.sprite : null;
+        if (background == null || root == null || railSprite == null) return;
+        Undo.RecordObject(background.transform, "Align cave art to tall shaft");
+        Vector3 pos = background.transform.position;
+        pos.y = 10.5f;
+        background.transform.position = pos;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(background.transform);
+        if (root.transform.Find("Lift guide rails") == null)
+        {
+            GameObject rails = NewObject("Lift guide rails",root.transform,Vector3.zero);
+            foreach (float x in new[] {-72.35f, -67.65f})
+            {
+                GameObject rail = NewObject("Iron guide rail",rails.transform,new Vector3(x,9.1f,0));
+                SpriteRenderer renderer = Undo.AddComponent<SpriteRenderer>(rail);
+                renderer.sprite = railSprite;
+                renderer.drawMode = SpriteDrawMode.Tiled;
+                renderer.size = new Vector2(.38f,16f);
+                renderer.color = new Color(.63f,.49f,.31f,.82f);
+                renderer.sortingLayerName = "Ground Structure";
+                renderer.sortingOrder = -2;
+            }
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log("Cargo Lift visual polish saved: vertically aligned background and lift guide rails.");
+    }
+
+
+    [MenuItem("Tools/Opening Chapter/Author Transit Customs")]
+    private static void AuthorTransitCustoms()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty)) return;
+        const string path = "Assets/Scenes/Castle11.unity";
+        GameObject portalPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        GameObject restPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject chestPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/TreasureChest.prefab");
+        GameObject warrior = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab");
+        GameObject thrower = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab");
+        GameObject shouter = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeShouter.prefab");
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline = AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if (portalPrefab == null || restPrefab == null || chestPrefab == null || warrior == null || thrower == null || shouter == null || font == null || outline == null)
+        { Debug.LogError("Missing customs assets."); return; }
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null && !AssetDatabase.CopyAsset("Assets/Scenes/Castle9.unity", path)) return;
+        Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+        GameObject[] roots = scene.GetRootGameObjects();
+        if (roots.Any(go => go.name == "Transit Customs")) return;
+        GameObject source = roots.SingleOrDefault(go => go.name == "Freight Depot");
+        Tilemap ground = roots.SingleOrDefault(go => go.name == "Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D cameraBounds = roots.SingleOrDefault(go => go.name == "CameraBounds")?.GetComponent<PolygonCollider2D>();
+        TileBase floor = ground != null ? ground.GetTile(new Vector3Int(-64,0,0)) : null;
+        TileBase wall = ground != null ? ground.GetTile(new Vector3Int(-87,3,0)) : null;
+        Sprite wallSprite = (wall as Tile)?.sprite;
+        if (source == null || ground == null || cameraBounds == null || floor == null || wall == null || wallSprite == null)
+        { Debug.LogError("Missing customs copy or terrain samples."); return; }
+        Undo.IncrementCurrentGroup();
+        int group = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Author Transit Customs");
+        // Remove only the copied, obsolete scene setups from new Castle11.
+        Undo.DestroyObjectImmediate(source);
+        GameObject copiedLiftDoor = roots.SingleOrDefault(go => go != null && go.name == "Cargo Lift Doorway");
+        if (copiedLiftDoor != null) Undo.DestroyObjectImmediate(copiedLiftDoor);
+        GameObject root = NewObject("Transit Customs",null,Vector3.zero);
+        RebuildFlatChapterTerrain(ground,cameraBounds,floor,wall,-17);
+        AddFreightDoor(root.transform,portalPrefab,new Vector3(-83.84f,3.55f,0),
+            new Vector3(-79.2f,2.8f,0),"Castle10","Castle11toCastle10","Castle10toCastle11",false);
+        AddFreightDoor(root.transform,portalPrefab,new Vector3(-21.5f,3.55f,0),
+            new Vector3(-25.9f,2.8f,0),"Castle12","Castle11toCastle12","Castle12toCastle11",false);
+        RoomTransition neutralRoute = root.GetComponentsInChildren<RoomTransition>().Single(link => link.sceneToLoad == "Castle12");
+        var exitSettings = new SerializedObject(neutralRoute);
+        exitSettings.FindProperty("requiredInventoryItem").stringValue = TransitSealPickup.ItemName;
+        exitSettings.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(neutralRoute);
+
+        CreateLabel(root.transform,"Customs arrival",new Vector3(-75.5f,7.5f,0),
+            "<color=#F3C77A><b>TRANSIT CUSTOMS</b></color>\n<size=80%>The inspection guard has sealed the passenger route.</size>",font,outline,4.9f,13);
+        GameObject rest = InstantiatePrefab(restPrefab,root.transform,new Vector3(-74,2.35f,0));
+        rest.name = "Customs recovery checkpoint";
+        var restSettings = new SerializedObject(rest.GetComponent<Checkpoint>());
+        restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue = 0;
+        restSettings.FindProperty("restoreHealthOnActivate").boolValue = true;
+        restSettings.ApplyModifiedProperties();
+
+        GameObject leftDoor = CreateCustomsArenaDoor(root.transform,wallSprite,ground.gameObject.layer,-68.2f);
+        GameObject rightDoor = CreateCustomsArenaDoor(root.transform,wallSprite,ground.gameObject.layer,-35.8f);
+        GameObject arena = NewObject("Customs inspection gauntlet",root.transform,new Vector3(-52,6.8f,0));
+        BoxCollider2D area = Undo.AddComponent<BoxCollider2D>(arena);
+        area.isTrigger = true;
+        area.size = new Vector2(29f,9.5f);
+        EnemyGauntletRoom trial = Undo.AddComponent<EnemyGauntletRoom>(arena);
+        Transform spawnLeft = NewObject("Customs spawn left",root.transform,new Vector3(-60,3.2f,0)).transform;
+        Transform spawnRight = NewObject("Customs spawn right",root.transform,new Vector3(-43,3.2f,0)).transform;
+
+        GameObject reward = InstantiatePrefab(chestPrefab,root.transform,new Vector3(-30,1.93f,0));
+        PrefabUtility.UnpackPrefabInstance(reward,PrefabUnpackMode.OutermostRoot,InteractionMode.UserAction);
+        reward.name = "Transit seal chest";
+        DashPickup original = reward.GetComponent<DashPickup>();
+        if (original != null) Undo.DestroyObjectImmediate(original);
+        Undo.AddComponent<TransitSealPickup>(reward);
+        SetDormant(reward);
+        var config = new SerializedObject(trial);
+        var doors = config.FindProperty("doors");
+        doors.arraySize = 2;
+        doors.GetArrayElementAtIndex(0).objectReferenceValue = leftDoor;
+        doors.GetArrayElementAtIndex(1).objectReferenceValue = rightDoor;
+        var points = config.FindProperty("spawnPoints");
+        points.arraySize = 2;
+        points.GetArrayElementAtIndex(0).objectReferenceValue = spawnLeft;
+        points.GetArrayElementAtIndex(1).objectReferenceValue = spawnRight;
+        var waves = config.FindProperty("waves");
+        waves.arraySize = 2;
+        var first = waves.GetArrayElementAtIndex(0).FindPropertyRelative("enemies");
+        first.arraySize = 1;
+        SetCustomsSpawn(first.GetArrayElementAtIndex(0),warrior,spawnRight);
+        var second = waves.GetArrayElementAtIndex(1).FindPropertyRelative("enemies");
+        second.arraySize = 2;
+        SetCustomsSpawn(second.GetArrayElementAtIndex(0),thrower,spawnLeft);
+        SetCustomsSpawn(second.GetArrayElementAtIndex(1),shouter,spawnRight);
+        config.FindProperty("completionLogKey").stringValue = "castle11-transit-customs";
+        config.FindProperty("bannerText").stringValue = "CUSTOMS INSPECTION";
+        var prizes = config.FindProperty("completionRewardObjects");
+        prizes.arraySize = 1;
+        prizes.GetArrayElementAtIndex(0).objectReferenceValue = reward;
+        config.ApplyModifiedProperties();
+
+        CreateLabel(root.transform,"Customs combat warning",new Vector3(-52,9.6f,0),
+            "<color=#E8C87B>INSPECTION FLOOR</color>\n<size=80%>Defeat the two patrol waves to earn a transit seal.</size>",font,outline,4.8f,17);
+        GameObject warrant = CreateLabel(root.transform,"Customs inspection warrant",new Vector3(-29,7.5f,0),
+            "<color=#D4E7DE>SEALED INSPECTION WARRANT</color>\n<size=80%>One human passenger. Keep identity confidential.</size>",font,outline,4.4f,12);
+        SetClue(warrant,"customs-warrant",6.5f);
+        CreateLabel(root.transform,"Customs seal hint",new Vector3(-30,4.6f,0),
+            "Collect the transit seal to reach the neutral station.",font,outline,4.1f,12);
+        CreateWarmLight(root.transform,new Vector3(-74,4.5f,0),"Customs rest lantern");
+        CreateWarmLight(root.transform,new Vector3(-52,8f,0),"Inspection floor lamp");
+        CreateWarmLight(root.transform,new Vector3(-29,5f,0),"Warrant lantern");
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(group);
+        if (EditorSceneManager.SaveScene(scene)) Debug.Log("Transit Customs saved: two patrol waves and permanent seal.");
+    }
+
+    private static GameObject CreateCustomsArenaDoor(Transform parent, Sprite sprite, int layer, float x)
+    {
+        GameObject door = NewObject("Customs inspection barrier",parent,new Vector3(x,6.5f,0));
+        door.layer = layer;
+        SpriteRenderer renderer = Undo.AddComponent<SpriteRenderer>(door);
+        renderer.sprite = sprite;
+        renderer.drawMode = SpriteDrawMode.Tiled;
+        renderer.size = new Vector2(1,11);
+        renderer.sortingLayerName = "Ground Structure";
+        renderer.color = new Color(.8f,.62f,.38f,1);
+        BoxCollider2D collider = Undo.AddComponent<BoxCollider2D>(door);
+        collider.size = new Vector2(1,11);
+        SetDormant(door);
+        return door;
+    }
+    private static void SetCustomsSpawn(SerializedProperty spawn,GameObject prefab,Transform point)
+    {
+        spawn.FindPropertyRelative("enemyPrefab").objectReferenceValue = prefab;
+        spawn.FindPropertyRelative("spawnPoint").objectReferenceValue = point;
+        spawn.FindPropertyRelative("count").intValue = 1;
+    }
+    private static void SetClue(GameObject target,string id,float radius)
+    {
+        StoryClue clue = target.GetComponent<StoryClue>();
+        if (clue == null) clue = Undo.AddComponent<StoryClue>(target);
+        var settings = new SerializedObject(clue);
+        settings.FindProperty("clueId").stringValue = id;
+        settings.FindProperty("discoveryRadius").floatValue = radius;
+        settings.ApplyModifiedProperties();
+    }
+    private static void RebuildFlatChapterTerrain(Tilemap ground,PolygonCollider2D bounds,TileBase floor,TileBase wall,int right)
+    {
+        TilemapCollider2D collider = ground.GetComponent<TilemapCollider2D>();
+        CompositeCollider2D composite = ground.GetComponent<CompositeCollider2D>();
+        Undo.RegisterCompleteObjectUndo(new UnityEngine.Object[]{ground,collider,composite},"Rebuild chapter room collision");
+        ground.ClearAllTiles();
+        for (int x = -87; x <= right; x++)
+        {
+            ground.SetTile(new Vector3Int(x,0,0),floor);
+            ground.SetTile(new Vector3Int(x,12,0),floor);
+        }
+        for (int y = 1; y <= 12; y++)
+        {
+            ground.SetTile(new Vector3Int(-87,y,0),wall);
+            ground.SetTile(new Vector3Int(right,y,0),wall);
+        }
+        ground.RefreshAllTiles();
+        collider.ProcessTilemapChanges();
+        collider.enabled = false; collider.enabled = true;
+        collider.ProcessTilemapChanges();
+        composite.GenerateGeometry();
+        Physics2D.SyncTransforms();
+        EditorUtility.SetDirty(ground); EditorUtility.SetDirty(collider); EditorUtility.SetDirty(composite);
+        Undo.RecordObject(bounds,"Fit chamber camera");
+        bounds.pathCount = 1;
+        bounds.SetPath(0,new[]{
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-3,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(right+1,-3,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(right+1,13,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,13,0))});
+    }
+
+    [MenuItem("Tools/Opening Chapter/Author Neutral Station")]
+    private static void AuthorNeutralStation()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty)) return;
+        const string path = "Assets/Scenes/Castle12.unity";
+        var importer = AssetImporter.GetAtPath("Assets/Art/CourierMarn.png") as TextureImporter;
+        if (importer == null) { Debug.LogError("Courier sprite missing."); return; }
+        importer.textureType=TextureImporterType.Sprite;
+        importer.spriteImportMode=SpriteImportMode.Single;
+        importer.spritePixelsPerUnit=48;
+        importer.filterMode=FilterMode.Point;
+        importer.mipmapEnabled=false;
+        importer.alphaIsTransparency=true;
+        importer.textureCompression=TextureImporterCompression.Uncompressed;
+        importer.SaveAndReimport();
+        Sprite courier=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/CourierMarn.png");
+        GameObject portalPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        GameObject restPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(courier==null||portalPrefab==null||restPrefab==null||font==null||outline==null) return;
+        if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/Castle8.unity",path)) return;
+        Scene scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        GameObject[] roots=scene.GetRootGameObjects();
+        if(roots.Any(go=>go.name=="Neutral Station")) return;
+        GameObject source=roots.SingleOrDefault(go=>go.name=="Sky Archive");
+        Tilemap ground=roots.SingleOrDefault(go=>go.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D bounds=roots.SingleOrDefault(go=>go.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+        TileBase floor=ground!=null?ground.GetTile(new Vector3Int(-64,0,0)):null;
+        TileBase wall=ground!=null?ground.GetTile(new Vector3Int(-87,3,0)):null;
+        if(source==null||ground==null||bounds==null||floor==null||wall==null) return;
+        Undo.IncrementCurrentGroup(); int group=Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Author Neutral Station");
+        Undo.DestroyObjectImmediate(source);
+        GameObject root=NewObject("Neutral Station",null,Vector3.zero);
+        RebuildFlatChapterTerrain(ground,bounds,floor,wall,-54);
+        AddFreightDoor(root.transform,portalPrefab,new Vector3(-83.84f,3.55f,0),
+            new Vector3(-79.2f,2.8f,0),"Castle11","Castle12toCastle11","Castle11toCastle12",false);
+        GameObject rest=InstantiatePrefab(restPrefab,root.transform,new Vector3(-73f,2.35f,0));
+        rest.name="Neutral station checkpoint";
+        var restSettings=new SerializedObject(rest.GetComponent<Checkpoint>());
+        restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue=0;
+        restSettings.FindProperty("restoreHealthOnActivate").boolValue=true;
+        restSettings.ApplyModifiedProperties();
+        CreateLabel(root.transform,"Neutral station welcome",new Vector3(-76.5f,7.5f,0),
+            "<color=#F3C77A><b>NEUTRAL TRANSIT STATION</b></color>\n<size=80%>No army's banner flies here. Rest and find the courier.</size>",font,outline,4.9f,13);
+        GameObject npc=NewObject("Courier Marn",root.transform,new Vector3(-63,2.35f,0));
+        SpriteRenderer renderer=Undo.AddComponent<SpriteRenderer>(npc);
+        renderer.sprite=courier;
+        renderer.sortingLayerName="Ground Structure"; renderer.sortingOrder=1;
+        CreateLabel(root.transform,"Courier name",new Vector3(-63,4.45f,0),
+            "<color=#F3C77A>COURIER MARN</color>",font,outline,4.3f,9);
+        GameObject dialogue=CreateLabel(root.transform,"Courier dialogue",new Vector3(-63,7.65f,0),
+            "<color=#F3C77A>I saw a human woman on the northbound freight.</color>\n<size=85%>She was alive. They sent her beyond the castle.\nYou must follow the rails.</size>",font,outline,4.5f,13);
+        dialogue.GetComponent<TextMeshPro>().rectTransform.sizeDelta=new Vector2(13,4);
+        dialogue.SetActive(false);
+        NearbyDialogue nearby=Undo.AddComponent<NearbyDialogue>(npc);
+        var settings=new SerializedObject(nearby);
+        settings.FindProperty("messageObject").objectReferenceValue=dialogue;
+        settings.FindProperty("activationRadius").floatValue=6.5f;
+        settings.ApplyModifiedProperties();
+        SetClue(npc,"marn-account",5.5f);
+        CreateLabel(root.transform,"Northbound rail gate",new Vector3(-57.5f,3.8f,0),
+            "<color=#C2D7D0>CHAPTER ONE COMPLETE</color>\n<size=80%>The northbound passage awaits.</size>",font,outline,3.8f,7.5f);
+        CreateWarmLight(root.transform,new Vector3(-73,4.5f,0),"Station rest lantern");
+        CreateWarmLight(root.transform,new Vector3(-63,4.5f,0),"Courier lantern");
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene)) Debug.Log("Neutral Station saved: safe hub, courier, narrative payoff.");
+    }
+
+    [MenuItem("Tools/Opening Chapter/Connect Transit Finale")]
+    private static void ConnectTransitFinale()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||
+            Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty)) return;
+        const string customsPath="Assets/Scenes/Castle11.unity", neutralPath="Assets/Scenes/Castle12.unity";
+        foreach(string path in new[]{customsPath,neutralPath})
+        {
+            if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path)==null)return;
+            Scene candidate=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+            if(!candidate.GetRootGameObjects().Any(go=>go.name==(path==customsPath?"Transit Customs":"Neutral Station")))return;
+        }
+        Scene lift=EditorSceneManager.OpenScene("Assets/Scenes/Castle10.unity",OpenSceneMode.Single);
+        GameObject[] roots=lift.GetRootGameObjects();
+        if(!roots.Any(go=>go.name=="Transit Customs Doorway"))
+        {
+            GameObject prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+            if(prefab==null)return;
+            GameObject root=NewObject("Transit Customs Doorway",null,Vector3.zero);
+            AddFreightDoor(root.transform,prefab,new Vector3(-55.7f,19.55f,0),
+               new Vector3(-60.2f,18.8f,0),"Castle11","Castle10toCastle11","Castle11toCastle10",false);
+            TextMeshPro station=roots.SelectMany(go=>go.GetComponentsInChildren<TextMeshPro>(true))
+                .SingleOrDefault(label=>label.gameObject.name=="Transit station staging");
+            if(station!=null)
+            {
+                Undo.RecordObject(station,"Open the transit customs route");
+                station.text="<color=#F3C77A><b>UPPER TRANSIT STATION</b></color>\n<size=80%>The cargo travels beyond the castle.\nCustoms checkpoint ahead.</size>";
+            }
+            TextMeshPro hint=roots.SelectMany(go=>go.GetComponentsInChildren<TextMeshPro>(true))
+                .SingleOrDefault(label=>label.gameObject.name=="Lift exit hint");
+            if(hint!=null)
+            {
+                Undo.RecordObject(hint,"Update upper station objective");
+                hint.text="Rest, collect the cache, then enter customs.";
+            }
+            EditorSceneManager.MarkSceneDirty(lift);
+            if(!EditorSceneManager.SaveScene(lift))return;
+        }
+        foreach(string path in new[]{customsPath,neutralPath})
+            if(!EditorBuildSettings.scenes.Any(s=>s.path==path))
+                EditorBuildSettings.scenes=EditorBuildSettings.scenes.Concat(new[]{new EditorBuildSettingsScene(path,true)}).ToArray();
+        Debug.Log("Transit Finale connected: Cargo Lift, Customs and Neutral Station. Save project and rebuild map.");
+    }
+
+    [MenuItem("Tools/Opening Chapter/Author Garrison Supply Post")]
+    private static void AuthorGarrisonSupplyPost()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty)) return;
+        Scene scene = EditorSceneManager.OpenScene("Assets/Scenes/Castle6.unity", OpenSceneMode.Single);
+        GameObject hub = scene.GetRootGameObjects().SingleOrDefault(go => go.name=="Donut Garrison - Safe Haven");
+        if(hub==null || hub.GetComponentInChildren<GarrisonSupplyPost>(true)!=null) return;
+        TextMeshPro label=hub.GetComponentsInChildren<TextMeshPro>(true).SingleOrDefault(x=>x.gameObject.name=="Garrison end");
+        SpriteRenderer chest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/TreasureChest.prefab")?.GetComponent<SpriteRenderer>();
+        Sprite heart=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Brackeys/2D Mega Pack/Items & Icons/Pixel Art/Heart.png");
+        if(label==null||chest==null||chest.sprite==null||heart==null) {Debug.LogError("Supply post prerequisites missing.");return;}
+        Undo.IncrementCurrentGroup(); int group=Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Author Garrison Supply Post");
+        GameObject post=NewObject("Garrison supply post",hub.transform,new Vector3(-25f,2f,0));
+        GameObject crate=NewObject("Equipment supply chest (display only)",post.transform,new Vector3(-25f,1.85f,0));
+        SpriteRenderer chestRender=Undo.AddComponent<SpriteRenderer>(crate);
+        chestRender.sprite=chest.sprite; chestRender.sharedMaterial=chest.sharedMaterial;
+        chestRender.sortingLayerName="Ground Structure"; chestRender.sortingOrder=2;
+        crate.transform.localScale=Vector3.one*(1.7f/chest.sprite.bounds.size.y);
+        GameObject stock=NewObject("Permanent heart stock indicator",post.transform,new Vector3(-25f,3.1f,0));
+        SpriteRenderer stockRenderer=Undo.AddComponent<SpriteRenderer>(stock);
+        stockRenderer.sprite=heart; stockRenderer.sortingLayerName="Ground Structure"; stockRenderer.sortingOrder=3;
+        stock.transform.localScale=Vector3.one*(.85f/heart.bounds.size.y);
+        Undo.RecordObject(label,"Update supply sign");
+        Undo.RecordObject(label.rectTransform,"Move supply sign");
+        label.transform.position=new Vector3(-26f,5.45f,0);
+        label.rectTransform.sizeDelta=new Vector2(12f,3.6f);
+        label.fontSize=4.1f;
+        label.text="<color=#F3C77A><b>SUPPLY POST</b></color>\n<size=84%>Reinforced harness: +1 permanent heart</size>\n<size=76%>25 coins | E / north button to purchase</size>";
+        GarrisonSupplyPost merchant=Undo.AddComponent<GarrisonSupplyPost>(post);
+        var settings=new SerializedObject(merchant);
+        settings.FindProperty("statusLabel").objectReferenceValue=label;
+        settings.FindProperty("stockDisplay").objectReferenceValue=stockRenderer;
+        settings.ApplyModifiedProperties();
+        var glaze=hub.GetComponentsInChildren<SpriteRenderer>(true).SingleOrDefault(x=>x.gameObject.name=="Quartermaster Glaze");
+        if(glaze!=null)
+        {
+            Undo.RecordObject(glaze,"Keep player visible near quartermaster");
+            glaze.sortingLayerName="Ground Structure"; glaze.sortingOrder=1;
+        }
+        CreateWarmLight(post.transform,new Vector3(-25f,4.3f,0),"Supply station lantern");
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("Garrison supply post saved: unique reinforced harness, 25 coins.");
+    }
+    [MenuItem("Tools/Opening Chapter/Author Syrupworks Railhead")]
+    private static void AuthorSyrupworksRailhead() => AuthorSyrupworksRegionRoom(false);
+
+    [MenuItem("Tools/Opening Chapter/Author Syrupworks Pressure Lock")]
+    private static void AuthorSyrupworksPressureLock() => AuthorSyrupworksRegionRoom(true);
+
+    private static void AuthorSyrupworksRegionRoom(bool pressure)
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode ||
+            Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        string sceneName=pressure?"SyrupworksPressureLock":"SyrupworksRailhead";
+        string roomName=pressure?"Syrupworks - Pressure Lock":"Syrupworks - North Railhead";
+        string path="Assets/Scenes/"+sceneName+".unity";
+        Sprite backdrop=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/SyrupworksBackdrop.png");
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        GameObject checkpoint=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coinPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab");
+        GameObject thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab");
+        Sprite controlSprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/FreightControlWinch.png");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(backdrop==null||portal==null||checkpoint==null||coinPrefab==null||warrior==null||thrower==null||
+            controlSprite==null||font==null||outline==null){Debug.LogError("Syrupworks room assets missing.");return;}
+        if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/Castle12.unity",path))return;
+        Scene scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        GameObject[] roots=scene.GetRootGameObjects();
+        if(roots.Any(x=>x.name==roomName))return;
+        GameObject oldHub=roots.SingleOrDefault(x=>x.name=="Neutral Station");
+        GameObject oldBackdrop=roots.SingleOrDefault(x=>x.name=="CaveBackground");
+        GameObject water=roots.SingleOrDefault(x=>x.name=="Swimmable Water");
+        Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D bounds=roots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+        TileBase floor=ground!=null?ground.GetTile(new Vector3Int(-64,0,0)):null;
+        TileBase wall=ground!=null?ground.GetTile(new Vector3Int(-87,3,0)):null;
+        Sprite floorSprite=ground!=null?ground.GetSprite(new Vector3Int(-64,0,0)):null;
+        if(oldHub==null||oldBackdrop==null||ground==null||bounds==null||floor==null||wall==null||floorSprite==null||
+            (pressure && (water==null||water.GetComponent<SwimmableWater>()==null))){Debug.LogError("Syrupworks template prerequisites missing.");return;}
+        Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Author "+roomName);
+        Undo.DestroyObjectImmediate(oldHub); SetDormant(oldBackdrop);
+        GameObject root=NewObject(roomName,null,Vector3.zero);
+        int right=pressure?-17:-40;
+        RebuildFlatChapterTerrain(ground,bounds,floor,wall,right);
+        GameObject art=NewObject("Original Syrupworks panorama",root.transform,new Vector3((-87+right)*.5f,pressure?3.5f:5f,0));
+        SpriteRenderer artRenderer=Undo.AddComponent<SpriteRenderer>(art);
+        artRenderer.sprite=backdrop;artRenderer.sortingLayerName="Background";artRenderer.sortingOrder=-20; artRenderer.color=new Color(.83f,.88f,.85f);
+        float width=pressure?77f:57f;
+        art.transform.localScale=Vector3.one*(width/backdrop.bounds.size.x);
+        GameObject rest=InstantiatePrefab(checkpoint,root.transform,new Vector3(-74f,2.35f,0));
+        rest.name=pressure?"Pressure lock rest beacon":"Railhead rest beacon";
+        SerializedObject restSettings=new SerializedObject(rest.GetComponent<Checkpoint>());
+        restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue=0;
+        restSettings.FindProperty("restoreHealthOnActivate").boolValue=true;
+        restSettings.ApplyModifiedProperties();
+        CreateWarmLight(root.transform,new Vector3(-75f,4.5f,0),"Arrival beacon lamp");
+        if(!pressure)
+        {
+            AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),
+                "Castle12","SyrupworksRailheadtoCastle12","Castle12toSyrupworksRailhead",false);
+            AddFreightDoor(root.transform,portal,new Vector3(-44.5f,3.55f,0),new Vector3(-49f,2.8f,0),
+                "SyrupworksPressureLock","SyrupworksRailheadtoSyrupworksPressureLock","SyrupworksPressureLocktoSyrupworksRailhead",false);
+            for(int x=-66;x<=-64;x++)ground.SetTile(new Vector3Int(x,2,0),floor);
+            for(int x=-61;x<=-55;x++)ground.SetTile(new Vector3Int(x,4,0),floor);
+            RefreshSyrupCollision(ground);
+            CreateLabel(root.transform,"Railhead arrival",new Vector3(-76.5f,7.15f,0),
+                "<color=#F3C77A><b>SYRUPWORKS</b></color>\n<size=80%>North Railhead — follow the freight.</size>",font,outline,5.1f,13);
+            GameObject clue=CreateLabel(root.transform,"Northbound transfer log",new Vector3(-70f,5.6f,0),
+                "<color=#F3C77A>NORTHBOUND TRANSFER LOG</color>\n<size=78%>Human passenger transferred to the pump district.</size>",font,outline,4.1f,12f);
+            SetClue(clue,"railhead-log",5.5f);
+            GameObject guard=InstantiatePrefab(thrower,root.transform,new Vector3(-57.5f,6.3f,0));
+            guard.name="Railhead overhead guard";SetDormant(guard);
+            CreateZone(root.transform,"Overhead guard approach",new Vector3(-61.5f,6f,0),new Vector2(16f,10f),guard);
+            GameObject patrol=InstantiatePrefab(warrior,root.transform,new Vector3(-53.5f,3f,0));
+            patrol.name="Railhead ground patrol";SetDormant(patrol);
+            CreateZone(root.transform,"Railhead patrol approach",new Vector3(-56f,5.5f,0),new Vector2(8f,10f),patrol);
+            GameObject loot=InstantiatePrefab(coinPrefab,root.transform,new Vector3(-59f,6f,0));
+            ConfigureRegionCoin(loot,"syrupworks-railhead-cache",12);
+            CreateWarmLight(root.transform,new Vector3(-58f,7.6f,0),"Freight catwalk lamp");
+            CreateLabel(root.transform,"Pressure lock route sign",new Vector3(-45.5f,7.1f,0),
+                "<color=#D4E7DE>PRESSURE LOCK</color>\n<size=80%>Route to the old pump district.</size>",font,outline,4.0f,10);
+        }
+        else
+        {
+            AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),
+                "SyrupworksRailhead","SyrupworksPressureLocktoSyrupworksRailhead","SyrupworksRailheadtoSyrupworksPressureLock",false);
+            AddFreightDoor(root.transform,portal,new Vector3(-21.5f,3.55f,0),new Vector3(-25.9f,2.8f,0),
+                "Castle7","SyrupworksPressureLocktoCastle7","Castle7toSyrupworksPressureLock",false);
+            SetRegionDoorRequirement(root,"Castle7",SyrupworksSluiceControl.SluiceItemName);
+            // A deep swim chamber with two dry banks and persistent raised stepping decks.
+            for(int x=-64;x<=-46;x++)
+            {
+                ground.SetTile(new Vector3Int(x,0,0),null);
+                ground.SetTile(new Vector3Int(x,-5,0),floor);
+            }
+            for(int y=-5;y<=0;y++)
+            {
+                ground.SetTile(new Vector3Int(-65,y,0),wall);
+                ground.SetTile(new Vector3Int(-45,y,0),wall);
+            }
+            RefreshSyrupCollision(ground);
+            Undo.RecordObject(bounds,"Deep pressure chamber camera");
+            bounds.SetPath(0,new[]{
+                (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-6,0)),
+                (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-16,-6,0)),
+                (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-16,13,0)),
+                (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,13,0))});
+            Undo.RecordObject(water,"Activate pressure basin");water.SetActive(true);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(water);
+            Undo.RecordObject(water.transform,"Fit pressure basin");
+            water.transform.position=new Vector3(-54.5f,-2f,0);water.transform.localScale=new Vector3(19f,6f,1);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(water.transform);
+            SpriteRenderer waterRender=water.GetComponent<SpriteRenderer>();
+            Undo.RecordObject(waterRender,"Amber syrup");waterRender.color=new Color(.76f,.37f,.08f,.84f);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(waterRender);
+            var waterCollider=water.GetComponent<BoxCollider2D>();
+            Undo.RecordObject(waterCollider,"Fit pressure water trigger");waterCollider.offset=Vector2.zero;waterCollider.size=Vector2.one;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(waterCollider);EnableDeepSwimming(water.GetComponent<SwimmableWater>());
+            GameObject cache=InstantiatePrefab(coinPrefab,root.transform,new Vector3(-54f,-2.9f,0));
+            ConfigureRegionCoin(cache,"syrupworks-pressure-cache",10);
+            CreateLabel(root.transform,"Pressure arrival",new Vector3(-76.5f,7.15f,0),
+                "<color=#F3C77A><b>PRESSURE LOCK</b></color>\n<size=80%>Reach the control valve beyond the basin.</size>",font,outline,5.1f,13);
+            CreateLabel(root.transform,"Basin crossing",new Vector3(-66f,5.6f,0),
+                "<color=#F3C77A>FLOODED CROSSING</color>\n<size=80%>Swim across. Jump from the surface to climb out.</size>",font,outline,4.1f,12);
+            GameObject control=NewObject("Pressure control valve",root.transform,new Vector3(-33f,2.35f,0));
+            var prop=Undo.AddComponent<SpriteRenderer>(control);prop.sprite=controlSprite;
+            prop.sortingLayerName="Ground Structure";prop.sortingOrder=1;
+            control.transform.localScale=Vector3.one*(2.7f/controlSprite.bounds.size.y);
+            GameObject decks=NewObject("Raised pressure decks",root.transform,Vector3.zero);
+            CreatePressureDeck(decks.transform,floorSprite,-60.5f,7);
+            CreatePressureDeck(decks.transform,floorSprite,-50.5f,7);
+            decks.SetActive(false);
+            GameObject status=CreateLabel(root.transform,"Pressure control sign",new Vector3(-33f,6.9f,0),
+                "<color=#F3C77A><b>PRESSURE CONTROL</b></color>\n<size=80%>E / north button: raise decks and release bypass.</size>",font,outline,4.4f,13);
+            var lockControl=Undo.AddComponent<SyrupworksSluiceControl>(control);
+            var settings=new SerializedObject(lockControl);
+            settings.FindProperty("statusLabel").objectReferenceValue=status.GetComponent<TextMeshPro>();
+            settings.FindProperty("raisedDecks").objectReferenceValue=decks;
+            settings.ApplyModifiedProperties();
+            GameObject clue=CreateLabel(root.transform,"Altered sluice record",new Vector3(-40.5f,4.25f,0),
+                "<color=#F3C77A>ALTERED SLUICE RECORD</color>\n<size=75%>Syrup diverted to classified freight.</size>",font,outline,3.8f,11);
+            SetClue(clue,"sluice-record",5.5f);
+            CreateLabel(root.transform,"Bypass door sign",new Vector3(-22f,7.1f,0),
+                "<color=#D4E7DE>OLD INTAKE BYPASS</color>\n<size=80%>Return to the castle circuit.</size>",font,outline,4.0f,10);
+            CreateWarmLight(root.transform,new Vector3(-53.5f,0,0),"Basin lamp");
+            CreateWarmLight(root.transform,new Vector3(-33f,4.4f,0),"Valve lamp");
+        }
+        EditorSceneManager.MarkSceneDirty(scene);Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log(roomName+" saved.");
+    }
+
+    private static void ConfigureRegionCoin(GameObject loot,string id,int amount)
+    {
+        CoinPickup coin=loot.GetComponent<CoinPickup>();coin.coinValue=amount;coin.pickupDelay=0;
+        var settings=new SerializedObject(coin);settings.FindProperty("persistentPickupId").stringValue=id;settings.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(coin);
+    }
+
+    private static void RefreshSyrupCollision(Tilemap ground)
+    {
+        var collider=ground.GetComponent<TilemapCollider2D>();var composite=ground.GetComponent<CompositeCollider2D>();
+        ground.RefreshAllTiles();collider.ProcessTilemapChanges();collider.enabled=false;collider.enabled=true;
+        collider.ProcessTilemapChanges();composite.GenerateGeometry();Physics2D.SyncTransforms();
+        EditorUtility.SetDirty(ground);EditorUtility.SetDirty(collider);EditorUtility.SetDirty(composite);
+    }
+
+    private static void CreatePressureDeck(Transform parent,Sprite tile,float x,int length)
+    {
+        GameObject deck=NewObject("Pressure deck",parent,new Vector3(x,1.4f,0));
+        deck.layer=LayerMask.NameToLayer("Ground");
+        BoxCollider2D collider=Undo.AddComponent<BoxCollider2D>(deck);collider.size=new Vector2(length,.55f);
+        for(int i=0;i<length;i++)
+        {
+            GameObject visual=NewObject("Deck beam",deck.transform,new Vector3(x-length*.5f+i+.5f,1.4f,0));
+            SpriteRenderer renderer=Undo.AddComponent<SpriteRenderer>(visual);renderer.sprite=tile;
+            renderer.sortingLayerName="Ground Structure";renderer.sortingOrder=1;
+            visual.transform.localScale=new Vector3(1f/tile.bounds.size.x,.55f/tile.bounds.size.y,1);
+        }
+    }
+
+    private static void SetRegionDoorRequirement(GameObject root,string target,string required)
+    {
+        var route=root.GetComponentsInChildren<RoomTransition>(true).Single(x=>x.sceneToLoad==target);
+        var settings=new SerializedObject(route);settings.FindProperty("requiredInventoryItem").stringValue=required;
+        settings.ApplyModifiedProperties();PrefabUtility.RecordPrefabInstancePropertyModifications(route);
+    }
+
+    [MenuItem("Tools/Opening Chapter/Connect Syrupworks Region")]
+    private static void ConnectSyrupworksRegion()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||
+            Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        string[] paths={"Assets/Scenes/SyrupworksRailhead.unity","Assets/Scenes/SyrupworksPressureLock.unity"};
+        string[] expected={"Syrupworks - North Railhead","Syrupworks - Pressure Lock"};
+        for(int i=0;i<paths.Length;i++)
+        {
+            if(AssetDatabase.LoadAssetAtPath<SceneAsset>(paths[i])==null)return;
+            Scene draft=EditorSceneManager.OpenScene(paths[i],OpenSceneMode.Single);
+            if(!draft.GetRootGameObjects().Any(x=>x.name==expected[i]))return;
+        }
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(portal==null||font==null||outline==null)return;
+        Scene neutral=EditorSceneManager.OpenScene("Assets/Scenes/Castle12.unity",OpenSceneMode.Single);
+        if(!neutral.GetRootGameObjects().Any(x=>x.name=="Northbound region doorway"))
+        {
+            GameObject root=NewObject("Northbound region doorway",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(-57.2f,3.55f,0),new Vector3(-60.7f,2.8f,0),
+                "SyrupworksRailhead","Castle12toSyrupworksRailhead","SyrupworksRailheadtoCastle12",false);
+            var sign=neutral.GetRootGameObjects().SelectMany(x=>x.GetComponentsInChildren<TextMeshPro>(true)).Single(x=>x.name=="Northbound rail gate");
+            Undo.RecordObject(sign,"Update northbound route");Undo.RecordObject(sign.transform,"Raise gate sign");
+            sign.transform.position=new Vector3(-57.7f,6.3f,0);sign.fontSize=3.1f;
+            sign.text="<color=#D4E7DE>CHAPTER ONE COMPLETE</color>\n<size=82%>Northbound freight</size>";
+            EditorSceneManager.MarkSceneDirty(neutral);if(!EditorSceneManager.SaveScene(neutral))return;
+        }
+        Scene intake=EditorSceneManager.OpenScene("Assets/Scenes/Castle7.unity",OpenSceneMode.Single);
+        if(!intake.GetRootGameObjects().Any(x=>x.name=="Pressure bypass doorway"))
+        {
+            GameObject root=NewObject("Pressure bypass doorway",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(-69.6f,3.55f,0),new Vector3(-67f,2.8f,0),
+                "SyrupworksPressureLock","Castle7toSyrupworksPressureLock","SyrupworksPressureLocktoCastle7",false);
+            SetRegionDoorRequirement(root,"SyrupworksPressureLock",SyrupworksSluiceControl.SluiceItemName);
+            CreateLabel(root.transform,"Pressure bypass sign",new Vector3(-69.6f,8.3f,0),
+                "<color=#D4E7DE>PRESSURE BYPASS</color>\n<size=75%>Open from the pump district.</size>",font,outline,3.7f,10);
+            EditorSceneManager.MarkSceneDirty(intake);if(!EditorSceneManager.SaveScene(intake))return;
+        }
+        var build=EditorBuildSettings.scenes.ToList();
+        foreach(string path in paths)
+        {
+            int index=build.FindIndex(x=>x.path==path);
+            if(index<0)build.Add(new EditorBuildSettingsScene(path,true));else build[index].enabled=true;
+        }
+        EditorBuildSettings.scenes=build.ToArray();
+        EditorSceneManager.OpenScene("Assets/Scenes/Castle12.unity",OpenSceneMode.Single);
+        Debug.Log("Syrupworks region connected to the Neutral Station and a locked return bypass to the intake. Save Project, rebuild map, validate.");
+    }
+    [MenuItem("Tools/Opening Chapter/Polish Syrupworks Region")]
+    private static void PolishSyrupworksRegion()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        foreach(string name in new[]{"SyrupworksRailhead","SyrupworksPressureLock"})
+        {
+            Scene scene=EditorSceneManager.OpenScene("Assets/Scenes/"+name+".unity",OpenSceneMode.Single);
+            var transforms=scene.GetRootGameObjects().SelectMany(x=>x.GetComponentsInChildren<Transform>(true)).ToArray();
+            Transform art=transforms.SingleOrDefault(x=>x.name=="Original Syrupworks panorama");
+            bool rail=name=="SyrupworksRailhead";
+            Transform arrival=transforms.SingleOrDefault(x=>x.name==(rail?"Railhead arrival":"Pressure arrival"));
+            if(art==null||arrival==null)return;
+            SpriteRenderer renderer=art.GetComponent<SpriteRenderer>();Undo.RecordObject(renderer,"Mute distant backdrop");renderer.color=new Color(.83f,.88f,.85f);
+            Undo.RecordObject(arrival,"Lower arrival title below HUD");arrival.position=new Vector3(-76.5f,7.15f,0);
+            if(rail)
+            {
+                Transform patrol=transforms.Single(x=>x.name=="Railhead ground patrol");
+                Undo.RecordObject(patrol,"Keep far entry safe from patrol");patrol.position=new Vector3(-53.5f,3f,0);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(patrol);
+                Transform zone=transforms.Single(x=>x.name=="Railhead patrol approach");
+                Undo.RecordObject(zone,"Move activation away from entry");zone.position=new Vector3(-56f,5.5f,0);
+                BoxCollider2D collider=zone.GetComponent<BoxCollider2D>();Undo.RecordObject(collider,"Narrow approach");collider.size=new Vector2(8f,10f);
+            }
+            else
+            {
+                Transform valve=transforms.Single(x=>x.name=="Pressure control valve");
+                Undo.RecordObject(valve,"Ground valve art");valve.position=new Vector3(-33f,2.35f,0);
+                foreach(Transform deck in transforms.Where(x=>x.name=="Pressure deck"))
+                {
+                    Undo.RecordObject(deck,"Lift bridge above syrup surface");deck.position=new Vector3(deck.position.x,1.4f,0);
+                }
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            if(!EditorSceneManager.SaveScene(scene))return;
+        }
+        EditorSceneManager.OpenScene("Assets/Scenes/Castle12.unity",OpenSceneMode.Single);
+        Debug.Log("Syrupworks polish saved: safe return spawn, dry raised decks, readable title and backdrop.");
+    }
+    [MenuItem("Tools/Opening Chapter/Author Syrupworks Pump Hall")]
+    private static void AuthorSyrupworksPumpHall() => AuthorPumpDistrictRoom(false);
+    [MenuItem("Tools/Opening Chapter/Author Syrupworks Service Tunnel")]
+    private static void AuthorSyrupworksServiceTunnel() => AuthorPumpDistrictRoom(true);
+
+    private static void AuthorPumpDistrictRoom(bool serviceTunnel)
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        string sceneName=serviceTunnel?"SyrupworksServiceTunnel":"SyrupworksPumpHall";
+        string roomName=serviceTunnel?"Syrupworks - Service Tunnel":"Syrupworks - Pump Hall";
+        string path="Assets/Scenes/"+sceneName+".unity";
+        Sprite backdrop=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/SyrupworksBackdrop.png");
+        Sprite bossSprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/PressureRegulator.png");
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        GameObject restPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coinPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(backdrop==null||bossSprite==null||portal==null||restPrefab==null||coinPrefab==null||font==null||outline==null){Debug.LogError("Pump district assets missing.");return;}
+        if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/SyrupworksRailhead.unity",path))return;
+        Scene scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        GameObject[] roots=scene.GetRootGameObjects();
+        if(roots.Any(x=>x.name==roomName))return;
+        GameObject old=roots.SingleOrDefault(x=>x.name=="Syrupworks - North Railhead");
+        Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D bounds=roots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+        TileBase floor=ground!=null?ground.GetTile(new Vector3Int(-64,0,0)):null;
+        TileBase wall=ground!=null?ground.GetTile(new Vector3Int(-87,3,0)):null;
+        Sprite floorSprite=ground!=null?ground.GetSprite(new Vector3Int(-64,0,0)):null;
+        if(old==null||ground==null||bounds==null||floor==null||wall==null||floorSprite==null)return;
+        Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author "+roomName);
+        Undo.DestroyObjectImmediate(old);
+        GameObject root=NewObject(roomName,null,Vector3.zero);
+        int right=serviceTunnel?-54:-17;
+        RebuildFlatChapterTerrain(ground,bounds,floor,wall,right);
+        GameObject art=NewObject("Original Syrupworks panorama",root.transform,new Vector3((-87+right)*.5f,4.5f,0));
+        var panorama=Undo.AddComponent<SpriteRenderer>(art);
+        panorama.sprite=backdrop;panorama.sortingLayerName="Background";panorama.sortingOrder=-20;panorama.color=new Color(.77f,.83f,.81f);
+        art.transform.localScale=Vector3.one*((serviceTunnel?54f:77f)/backdrop.bounds.size.x);
+        GameObject rest=InstantiatePrefab(restPrefab,root.transform,new Vector3(-74f,2.35f,0));
+        rest.name=serviceTunnel?"Service tunnel rest beacon":"Pump hall retry beacon";
+        var restSettings=new SerializedObject(rest.GetComponent<Checkpoint>());
+        restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue=0;
+        restSettings.FindProperty("restoreHealthOnActivate").boolValue=true;
+        restSettings.ApplyModifiedProperties();
+        CreateWarmLight(root.transform,new Vector3(-74f,4.3f,0),"Recovery lamp");
+        if(serviceTunnel)
+        {
+            AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),
+                "SyrupworksPumpHall","SyrupworksServiceTunneltoSyrupworksPumpHall","SyrupworksPumpHalltoSyrupworksServiceTunnel",false);
+            CreateLabel(root.transform,"Service tunnel title",new Vector3(-76.5f,7.3f,0),
+                "<color=#F3C77A><b>SERVICE TUNNEL</b></color>\n<size=80%>A quiet passage behind the machines.</size>",font,outline,4.8f,12);
+            GameObject clue=CreateLabel(root.transform,"Emergency consignment notice",new Vector3(-63f,5.2f,0),
+                "<color=#F3C77A>EMERGENCY CONSIGNMENT</color>\n<size=80%>Destination: Saint Orra's. The seal is a school bell.</size>",font,outline,4.3f,12);
+            SetClue(clue,"saint-orras-seal",5.5f);
+            CreateLabel(root.transform,"Northern service passage",new Vector3(-57.5f,3.8f,0),
+                "<color=#D4E7DE>THE PUMP WORKS ARE QUIET</color>\n<size=78%>The service road continues beyond the district.</size>",font,outline,3.7f,8);
+            CreateWarmLight(root.transform,new Vector3(-63f,4.5f,0),"Consignment notice lamp");
+        }
+        else
+        {
+            AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),
+                "SyrupworksPressureLock","SyrupworksPumpHalltoSyrupworksPressureLock","SyrupworksPressureLocktoSyrupworksPumpHall",false);
+            AddFreightDoor(root.transform,portal,new Vector3(-21.5f,3.55f,0),new Vector3(-25.9f,2.8f,0),
+                "SyrupworksServiceTunnel","SyrupworksPumpHalltoSyrupworksServiceTunnel","SyrupworksServiceTunneltoSyrupworksPumpHall",false);
+            SetRegionDoorRequirement(root,"SyrupworksServiceTunnel",PressureRegulator.OverrideItemName);
+            CreateLabel(root.transform,"Pump hall title",new Vector3(-76.5f,7.3f,0),
+                "<color=#F3C77A><b>PUMP HALL</b></color>\n<size=80%>Rest before the regulator chamber.</size>",font,outline,4.9f,12);
+            CreateLabel(root.transform,"Regulator warning",new Vector3(-65.5f,7.1f,0),
+                "<color=#F3C77A>STEAM PRESSURE</color>\n<size=80%>Move off marked lanes. Strike while the regulator vents.</size>",font,outline,4.0f,12);
+            GameObject left=CreateRegulatorBarrier(root.transform,floorSprite,-66.5f);
+            GameObject rightGate=CreateRegulatorBarrier(root.transform,floorSprite,-34.5f);
+            GameObject reward=InstantiatePrefab(coinPrefab,root.transform,new Vector3(-29.5f,2.8f,0));
+            ConfigureRegionCoin(reward,"syrupworks-regulator-reward",20);reward.name="Regulator victory cache";reward.SetActive(false);
+            GameObject boss=NewObject("Pressure Regulator",root.transform,new Vector3(-50f,3.4f,0));boss.layer=LayerMask.NameToLayer("NPCs");
+            var body=Undo.AddComponent<Rigidbody2D>(boss);body.bodyType=RigidbodyType2D.Kinematic;body.gravityScale=0;
+            var collider=Undo.AddComponent<BoxCollider2D>(boss);collider.size=new Vector2(5.7f,4.4f);
+            GameObject bossArt=NewObject("Pressure Regulator art",boss.transform,boss.transform.position);
+            var render=Undo.AddComponent<SpriteRenderer>(bossArt);render.sprite=bossSprite;render.sortingLayerName="NPCs";render.sortingOrder=1;
+            bossArt.transform.localScale=Vector3.one*(4.8f/bossSprite.bounds.size.y);
+            PressureRegulator regulator=Undo.AddComponent<PressureRegulator>(boss);
+            Undo.RecordObject(regulator,"Configure regulator health");regulator.hp=14;regulator.contactDamage=1;regulator.contactDamageCooldown=1f;
+            var settings=new SerializedObject(regulator);
+            SerializedProperty gates=settings.FindProperty("arenaGates");gates.arraySize=2;gates.GetArrayElementAtIndex(0).objectReferenceValue=left;gates.GetArrayElementAtIndex(1).objectReferenceValue=rightGate;
+            settings.FindProperty("completionReward").objectReferenceValue=reward;
+            settings.FindProperty("leftLimit").floatValue=-66.5f;settings.FindProperty("rightLimit").floatValue=-34.5f;
+            settings.ApplyModifiedProperties();
+            CreateWarmLight(root.transform,new Vector3(-50f,5.5f,0),"Regulator amber furnace");
+            CreateLabel(root.transform,"Pump override passage",new Vector3(-22f,7.0f,0),
+                "<color=#D4E7DE>SERVICE TUNNEL</color>\n<size=80%>The pressure regulator controls the door.</size>",font,outline,4.0f,10);
+        }
+        EditorSceneManager.MarkSceneDirty(scene);Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log(roomName+" saved.");
+    }
+
+    private static GameObject CreateRegulatorBarrier(Transform parent,Sprite tile,float x)
+    {
+        GameObject gate=NewObject("Regulator arena barrier",parent,new Vector3(x,6.5f,0));
+        gate.layer=LayerMask.NameToLayer("Ground");BoxCollider2D box=Undo.AddComponent<BoxCollider2D>(gate);box.size=new Vector2(1,11);
+        for(int dy=0;dy<11;dy++)
+        {
+            GameObject beam=NewObject("Barrier beam",gate.transform,new Vector3(x,1.5f+dy,0));
+            SpriteRenderer sprite=Undo.AddComponent<SpriteRenderer>(beam);sprite.sprite=tile;sprite.sortingLayerName="Ground Structure";
+            sprite.color=new Color(.78f,.61f,.39f);
+            beam.transform.localScale=new Vector3(1f/tile.bounds.size.x,1f/tile.bounds.size.y,1);
+        }
+        gate.SetActive(false);return gate;
+    }
+
+    [MenuItem("Tools/Opening Chapter/Connect Pump District")]
+    private static void ConnectPumpDistrict()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        string[] paths={"Assets/Scenes/SyrupworksPumpHall.unity","Assets/Scenes/SyrupworksServiceTunnel.unity"};
+        string[] expected={"Syrupworks - Pump Hall","Syrupworks - Service Tunnel"};
+        for(int i=0;i<paths.Length;i++)
+        {
+            if(AssetDatabase.LoadAssetAtPath<SceneAsset>(paths[i])==null)return;
+            Scene draft=EditorSceneManager.OpenScene(paths[i],OpenSceneMode.Single);
+            if(!draft.GetRootGameObjects().Any(x=>x.name==expected[i]))return;
+        }
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        if(portal==null)return;
+        Scene pressure=EditorSceneManager.OpenScene("Assets/Scenes/SyrupworksPressureLock.unity",OpenSceneMode.Single);
+        if(!pressure.GetRootGameObjects().Any(x=>x.name=="Pump district doorway"))
+        {
+            GameObject root=NewObject("Pump district doorway",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(-40.5f,3.55f,0),new Vector3(-37f,2.8f,0),
+                "SyrupworksPumpHall","SyrupworksPressureLocktoSyrupworksPumpHall","SyrupworksPumpHalltoSyrupworksPressureLock",false);
+            SetRegionDoorRequirement(root,"SyrupworksPumpHall",SyrupworksSluiceControl.SluiceItemName);
+            var clue=pressure.GetRootGameObjects().SelectMany(x=>x.GetComponentsInChildren<TextMeshPro>(true)).SingleOrDefault(x=>x.name=="Altered sluice record");
+            if(clue!=null){Undo.RecordObject(clue.transform,"Raise sluice record above doorway");clue.transform.position=new Vector3(-40.5f,7.2f,0);}
+            EditorSceneManager.MarkSceneDirty(pressure);if(!EditorSceneManager.SaveScene(pressure))return;
+        }
+        var build=EditorBuildSettings.scenes.ToList();
+        foreach(string path in paths)
+        {
+            int index=build.FindIndex(x=>x.path==path);
+            if(index<0)build.Add(new EditorBuildSettingsScene(path,true));else build[index].enabled=true;
+        }
+        EditorBuildSettings.scenes=build.ToArray();
+        EditorSceneManager.OpenScene("Assets/Scenes/SyrupworksPumpHall.unity",OpenSceneMode.Single);
+        Debug.Log("Pump district connected: Pressure Lock, Pump Hall, Service Tunnel. Save Project, rebuild and validate world map.");
+    }
+    [MenuItem("Tools/Opening Chapter/Author Pip Dialogue")]
+    private static void AuthorPipDialogue()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        Sprite sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/PipArcher.png");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(sprite==null||font==null||outline==null||ConversationCatalog.Get("pip-correspondence")==null)
+        {Debug.LogError("Pip dialogue or artwork missing.");return;}
+        Scene scene=EditorSceneManager.OpenScene("Assets/Scenes/Castle6.unity",OpenSceneMode.Single);
+        GameObject hub=scene.GetRootGameObjects().SingleOrDefault(x=>x.name=="Donut Garrison - Safe Haven");
+        if(hub==null||hub.GetComponentInChildren<PersistentConversation>(true)!=null)return;
+        Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author Pip Dialogue");
+        GameObject pip=NewObject("Pip the archer",hub.transform,new Vector3(-45.5f,2.2f,0));
+        GameObject art=NewObject("Pip original sprite",pip.transform,pip.transform.position);
+        var renderer=Undo.AddComponent<SpriteRenderer>(art);renderer.sprite=sprite;
+        renderer.sortingLayerName="Ground Structure";renderer.sortingOrder=3;
+        art.transform.localScale=Vector3.one*(2.4f/sprite.bounds.size.y);
+        var conversation=Undo.AddComponent<PersistentConversation>(pip);
+        var settings=new SerializedObject(conversation);
+        settings.FindProperty("conversationId").stringValue="pip-correspondence";
+        settings.FindProperty("interactionRadius").floatValue=3.8f;
+        settings.ApplyModifiedProperties();
+        CreateLabel(hub.transform,"Pip name",new Vector3(-45.5f,4.35f,0),"<color=#F3C77A>PIP</color>",font,outline,4.1f,8);
+        CreateWarmLight(hub.transform,new Vector3(-45.5f,4.5f,0),"Pip lantern");
+        EditorSceneManager.MarkSceneDirty(scene);Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("Pip saved in Garrison: scripted, persistent, visit-gated conversations.");
+    }
+    [MenuItem("Tools/Opening Chapter/Author Millhand Miller")]
+    private static void AuthorMillhandMiller()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        Sprite art=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/MillerMillhand.png");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(art==null||font==null||outline==null||ConversationCatalog.Get("miller-equipment")==null)return;
+        Scene scene=EditorSceneManager.OpenScene("Assets/Scenes/Castle3.unity",OpenSceneMode.Single);
+        GameObject[] roots=scene.GetRootGameObjects();
+        if(roots.SelectMany(x=>x.GetComponentsInChildren<Transform>(true)).Any(x=>x.name=="Miller after the First Stack"))return;
+        GameObject progression=roots.SingleOrDefault(x=>x.name=="First Stack - Progression");
+        EnemyGauntletRoom arena=roots.SelectMany(x=>x.GetComponentsInChildren<EnemyGauntletRoom>(true)).SingleOrDefault();
+        if(progression==null||arena==null)return;
+        Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author the miller");
+        GameObject miller=NewObject("Miller after the First Stack",progression.transform,new Vector3(-32.5f,2.35f,0));
+        GameObject body=NewObject("Miller original artwork",miller.transform,miller.transform.position);
+        SpriteRenderer render=Undo.AddComponent<SpriteRenderer>(body);render.sprite=art;render.sortingLayerName="Ground Structure";render.sortingOrder=2;
+        body.transform.localScale=Vector3.one*(2.7f/art.bounds.size.y);
+        CreateLabel(miller.transform,"Miller name",new Vector3(-32.5f,4.6f,0),"<color=#F3C77A>MILLER</color>",font,outline,4.0f,7f);
+        var dialogue=Undo.AddComponent<PersistentConversation>(miller);
+        var dialogueSettings=new SerializedObject(dialogue);dialogueSettings.FindProperty("conversationId").stringValue="miller-equipment";dialogueSettings.FindProperty("interactionRadius").floatValue=3.8f;dialogueSettings.ApplyModifiedProperties();
+        Undo.RecordObject(arena,"Add post-boss miller reward");
+        var arenaSettings=new SerializedObject(arena);var rewards=arenaSettings.FindProperty("completionRewardObjects");
+        int count=rewards.arraySize;rewards.arraySize=count+1;rewards.GetArrayElementAtIndex(count).objectReferenceValue=miller;arenaSettings.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(arena);
+        SetDormant(miller);
+        EditorSceneManager.MarkSceneDirty(scene);Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("Miller saved as post-First-Stack dialogue; finishing the exchange grants Millhand.");
+    }
+
+    [MenuItem("Tools/Opening Chapter/Author Mill Annex")]
+    private static void AuthorMillAnnex()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        const string path="Assets/Scenes/CastleMillAnnex.unity";
+        Sprite winch=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/FreightControlWinch.png");
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        GameObject coinPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(winch==null||portal==null||coinPrefab==null||font==null||outline==null)return;
+        if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/Castle8.unity",path))return;
+        Scene scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        GameObject[] roots=scene.GetRootGameObjects();
+        if(roots.Any(x=>x.name=="Mill Annex"))return;
+        GameObject old=roots.SingleOrDefault(x=>x.name=="Sky Archive");
+        Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D bounds=roots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+        TileBase floor=ground!=null?ground.GetTile(new Vector3Int(-64,0,0)):null;
+        TileBase wall=ground!=null?ground.GetTile(new Vector3Int(-87,3,0)):null;
+        Sprite floorSprite=ground!=null?ground.GetSprite(new Vector3Int(-64,0,0)):null;
+        if(old==null||ground==null||bounds==null||floor==null||wall==null||floorSprite==null)return;
+        Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author Mill Annex");
+        Undo.DestroyObjectImmediate(old);GameObject root=NewObject("Mill Annex",null,Vector3.zero);
+        RebuildFlatChapterTerrain(ground,bounds,floor,wall,-49);
+        for(int x=-62;x<=-53;x++)ground.SetTile(new Vector3Int(x,4,0),floor);
+        RefreshSyrupCollision(ground);
+        AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),
+            "Castle6","CastleMillAnnextoCastle6","Castle6toCastleMillAnnex",false);
+        CreateLabel(root.transform,"Mill annex title",new Vector3(-76.5f,7.3f,0),"<color=#F3C77A><b>MILL ANNEX</b></color>\n<size=80%>An old loft for spare parts and seed records.</size>",font,outline,4.8f,12);
+        GameObject load=NewObject("Hanging mill platform",root.transform,new Vector3(-65.5f,8.5f,0));load.layer=LayerMask.NameToLayer("Ground");
+        var box=Undo.AddComponent<BoxCollider2D>(load);box.size=new Vector2(5f,.7f);
+        for(int i=0;i<5;i++)
+        {
+            GameObject visual=NewObject("Mill platform beam",load.transform,new Vector3(-67.5f+i,8.5f,0));
+            SpriteRenderer sprite=Undo.AddComponent<SpriteRenderer>(visual);sprite.sprite=floorSprite;sprite.sortingLayerName="Ground Structure";sprite.color=new Color(.84f,.68f,.48f);
+            visual.transform.localScale=new Vector3(1f/floorSprite.bounds.size.x,.7f/floorSprite.bounds.size.y,1);
+        }
+        GameObject coin=InstantiatePrefab(coinPrefab,root.transform,new Vector3(-58.3f,6.25f,0));ConfigureRegionCoin(coin,"castle-mill-annex-cache",15);coin.name="Mill annex loft cache";
+        GameObject ledger=CreateLabel(root.transform,"Seed ledger",new Vector3(-58.3f,8.4f,0),
+            "<color=#F3C77A>SEED LEDGER</color>\n<size=80%>The mill's actual harvest figures remain intact.</size>",font,outline,4.0f,11);
+        SetClue(ledger,"mill-seed-ledger",4f);
+        coin.SetActive(false);ledger.SetActive(false);
+        GameObject chain=CreateMillhandControl(root.transform,winch,font,outline,"Mill annex platform chain","mill-annex-platform","CARGO PLATFORM CHAIN",new Vector3(-73f,2.35f,0));
+        var settings=new SerializedObject(chain.GetComponent<MillhandPullSwitch>());
+        settings.FindProperty("movingLoad").objectReferenceValue=load.transform;
+        settings.FindProperty("pulledLocalPosition").vector3Value=new Vector3(-65.5f,3f,0);
+        var reveals=settings.FindProperty("revealAfterPull");reveals.arraySize=2;reveals.GetArrayElementAtIndex(0).objectReferenceValue=coin;reveals.GetArrayElementAtIndex(1).objectReferenceValue=ledger;
+        settings.ApplyModifiedProperties();
+        CreateWarmLight(root.transform,new Vector3(-73f,4.3f,0),"Mill chain lamp");
+        CreateWarmLight(root.transform,new Vector3(-58.3f,8.2f,0),"Loft lamp");
+        EditorSceneManager.MarkSceneDirty(scene);Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("Mill Annex saved: persistent lowered platform and optional seed ledger.");
+    }
+
+    private static GameObject CreateMillhandControl(Transform parent,Sprite winch,TMP_FontAsset font,Material outline,
+        string name,string id,string title,Vector3 position)
+    {
+        GameObject control=NewObject(name,parent,position);
+        SpriteRenderer sprite=Undo.AddComponent<SpriteRenderer>(control);sprite.sprite=winch;sprite.sortingLayerName="Ground Structure";sprite.sortingOrder=1;
+        control.transform.localScale=Vector3.one*(2.65f/winch.bounds.size.y);
+        GameObject sign=CreateLabel(parent,name+" sign",position+new Vector3(0,3.15f,0),"<color=#F3C77A><b>"+title+"</b></color>\n<size=80%>Millhand glove required.</size>",font,outline,3.8f,10);
+        MillhandPullSwitch pull=Undo.AddComponent<MillhandPullSwitch>(control);
+        var settings=new SerializedObject(pull);settings.FindProperty("persistentId").stringValue=id;settings.FindProperty("controlName").stringValue=title;
+        settings.FindProperty("statusLabel").objectReferenceValue=sign.GetComponent<TextMeshPro>();settings.ApplyModifiedProperties();
+        return control;
+    }
+
+    [MenuItem("Tools/Opening Chapter/Connect Mill Annex")]
+    private static void ConnectMillAnnex()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        const string path="Assets/Scenes/CastleMillAnnex.unity";
+        if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path)==null)return;
+        Scene annex=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        if(!annex.GetRootGameObjects().Any(x=>x.name=="Mill Annex"))return;
+        Sprite winch=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/FreightControlWinch.png");
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(winch==null||portal==null||font==null||outline==null)return;
+        Scene garrison=EditorSceneManager.OpenScene("Assets/Scenes/Castle6.unity",OpenSceneMode.Single);
+        if(!garrison.GetRootGameObjects().Any(x=>x.name=="Mill Annex entrance"))
+        {
+            GameObject root=NewObject("Mill Annex entrance",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(-62f,3.55f,0),new Vector3(-58.6f,2.8f,0),
+                "CastleMillAnnex","Castle6toCastleMillAnnex","CastleMillAnnextoCastle6",false);
+            SetRegionDoorRequirement(root,"CastleMillAnnex",MillhandPullSwitch.AnnexLatchItemName);
+            GameObject chain=CreateMillhandControl(root.transform,winch,font,outline,"Garrison annex latch","garrison-mill-annex-latch","MILL ANNEX LATCH",new Vector3(-67f,2.35f,0));
+            var settings=new SerializedObject(chain.GetComponent<MillhandPullSwitch>());settings.FindProperty("grantedRouteItem").stringValue=MillhandPullSwitch.AnnexLatchItemName;settings.ApplyModifiedProperties();
+            CreateLabel(root.transform,"Mill annex door sign",new Vector3(-62f,7.2f,0),"<color=#D4E7DE>OLD MILL ANNEX</color>\n<size=78%>Pull the marked chain to release the latch.</size>",font,outline,3.6f,9);
+            EditorSceneManager.MarkSceneDirty(garrison);if(!EditorSceneManager.SaveScene(garrison))return;
+        }
+        var build=EditorBuildSettings.scenes.ToList();int index=build.FindIndex(x=>x.path==path);
+        if(index<0)build.Add(new EditorBuildSettingsScene(path,true));else build[index].enabled=true;
+        EditorBuildSettings.scenes=build.ToArray();
+        Debug.Log("Mill Annex connected to the Garrison through a Millhand-operated latch. Save Project, rebuild map, validate.");
+    }
+    [MenuItem("Tools/Opening Chapter/Polish Mill Annex")]
+    private static void PolishMillAnnex()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        Scene scene=EditorSceneManager.OpenScene("Assets/Scenes/CastleMillAnnex.unity",OpenSceneMode.Single);
+        GameObject[] roots=scene.GetRootGameObjects();
+        Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        Transform[] transforms=roots.SelectMany(x=>x.GetComponentsInChildren<Transform>(true)).ToArray();
+        if(ground==null)return;
+        TileBase tile=ground.GetTile(new Vector3Int(-61,5,0))??ground.GetTile(new Vector3Int(-62,4,0));
+        var coin=transforms.SingleOrDefault(x=>x.name=="Mill annex loft cache");
+        var sign=transforms.SingleOrDefault(x=>x.name=="Seed ledger");
+        if(tile==null||coin==null||sign==null)return;
+        Undo.RegisterCompleteObjectUndo(ground,"Make loft jump accessible");
+        for(int x=-62;x<=-53;x++)
+        {
+            ground.SetTile(new Vector3Int(x,5,0),null);
+            ground.SetTile(new Vector3Int(x,4,0),tile);
+        }
+        RefreshSyrupCollision(ground);
+        Undo.RecordObject(coin,"Lower loft reward");coin.position=new Vector3(-58.3f,6.25f,0);PrefabUtility.RecordPrefabInstancePropertyModifications(coin);
+        Undo.RecordObject(sign,"Lower ledger sign");sign.position=new Vector3(-58.3f,8.4f,0);
+        EditorSceneManager.MarkSceneDirty(scene);
+        if(!EditorSceneManager.SaveScene(scene))return;
+        EditorSceneManager.OpenScene("Assets/Scenes/Castle6.unity",OpenSceneMode.Single);
+        Debug.Log("Mill Annex loft lowered by one tile and widened for fair normal jumps.");
+    }
+    [MenuItem("Tools/Scene Map/Author Agnes Drawbridge")]
+    private static void AuthorAgnesDrawbridge()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        Sprite art=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/AgnesBridge.png");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(art==null||font==null||outline==null||ConversationCatalog.Get("agnes-near-bank")==null||ConversationCatalog.Get("agnes-far-bank")==null){Debug.LogError("Agnes art or conversation is unavailable.");return;}
+        Scene scene=EditorSceneManager.OpenScene("Assets/Scenes/CastleStart.unity",OpenSceneMode.Single);
+        GameObject existing=scene.GetRootGameObjects().SingleOrDefault(x=>x.name=="Agnes the living drawbridge");
+        if(existing!=null)
+        {
+            Transform b=existing.transform.Find("Agnes original bridge sprite"), n=existing.transform.Find("Drawbridge name"), l=existing.transform.Find("Agnes near bank"), r=existing.transform.Find("Agnes far bank");
+            if(b==null||n==null||l==null||r==null)return;
+            Undo.RecordObjects(new UnityEngine.Object[]{b,n,l,r},"Fit Agnes in playable entry corridor");
+            b.position=new Vector3(-79.6f,2.65f,0);b.localScale=Vector3.one*(3.3f/art.bounds.size.y);
+            n.position=new Vector3(-80.2f,5.8f,0);l.position=new Vector3(-80.75f,3.65f,0);r.position=new Vector3(-78.35f,2.65f,0);
+            var label=n.GetComponent<TextMeshPro>();Undo.RecordObject(label,"Fit bridge label");label.fontSize=3.5f;
+            var lp=new SerializedObject(l.GetComponent<PersistentConversation>());lp.FindProperty("interactionRadius").floatValue=1.5f;lp.ApplyModifiedProperties();
+            var rp=new SerializedObject(r.GetComponent<PersistentConversation>());rp.FindProperty("interactionRadius").floatValue=1.35f;rp.ApplyModifiedProperties();
+            EditorSceneManager.MarkSceneDirty(scene);if(EditorSceneManager.SaveScene(scene))Debug.Log("Agnes fit to the playable corridor, preserving the original wall and secret room.");return;
+        }
+        Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author Agnes drawbridge");
+        GameObject root=NewObject("Agnes the living drawbridge",null,Vector3.zero);
+        GameObject body=NewObject("Agnes original bridge sprite",root.transform,new Vector3(-79.6f,2.65f,0));
+        SpriteRenderer render=Undo.AddComponent<SpriteRenderer>(body);render.sprite=art;render.sortingLayerName="Ground Structure";render.sortingOrder=-1;
+        body.transform.localScale=Vector3.one*(3.3f/art.bounds.size.y);
+        var sign=CreateLabel(root.transform,"Drawbridge name",new Vector3(-80.2f,5.8f,0),"<color=#F3C77A>THE DRAWBRIDGE</color>",font,outline,3.5f,8f).GetComponent<TextMeshPro>();
+        var motion=Undo.AddComponent<AgnesBridgeResponse>(root);var motionSettings=new SerializedObject(motion);
+        motionSettings.FindProperty("body").objectReferenceValue=body.transform;motionSettings.FindProperty("nameLabel").objectReferenceValue=sign;motionSettings.ApplyModifiedProperties();
+        CreateAgnesTalkAnchor(root.transform,"Agnes near bank","agnes-near-bank",new Vector3(-80.75f,3.65f,0),1.5f,"");
+        CreateAgnesTalkAnchor(root.transform,"Agnes far bank","agnes-far-bank",new Vector3(-78.35f,2.65f,0),1.35f,"agnes-name-known");
+        EditorSceneManager.MarkSceneDirty(scene);Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("Agnes saved at the Outer Approach: two banks, four scripted dialogues, Millhand scratch reaction.");
+    }
+
+    private static void CreateAgnesTalkAnchor(Transform parent,string name,string id,Vector3 position,float radius,string requiredFlag)
+    {
+        GameObject anchor=NewObject(name,parent,position);
+        var dialogue=Undo.AddComponent<PersistentConversation>(anchor);var settings=new SerializedObject(dialogue);
+        settings.FindProperty("conversationId").stringValue=id;settings.FindProperty("interactionRadius").floatValue=radius;
+        settings.FindProperty("requiredVisibilityFlag").stringValue=requiredFlag;settings.ApplyModifiedProperties();
+    }
+
+
+    [MenuItem("Tools/Scene Map/Expand North Railhead Gameplay")]
+    private static void ExpandNorthRailheadGameplay()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        const string path="Assets/Scenes/SyrupworksRailhead.unity";
+        Sprite backdrop=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/SyrupworksBackdrop.png");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab");
+        GameObject thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab");
+        GameObject flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab");
+        GameObject checkpoint=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coin=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(backdrop==null||warrior==null||thrower==null||flyer==null||checkpoint==null||coin==null||font==null||outline==null){Debug.LogError("Railhead expansion assets missing.");return;}
+        Scene scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        GameObject[] roots=scene.GetRootGameObjects();
+        GameObject root=roots.SingleOrDefault(x=>x.name=="Syrupworks - North Railhead");
+        Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D bounds=roots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+        if(root==null||ground==null||bounds==null)return;
+        if(root.transform.Find("Expanded Railhead Gameplay")!=null){Debug.Log("North Railhead expansion already authored.");return;}
+        TileBase floor=ground.GetTile(new Vector3Int(-64,0,0)),wall=ground.GetTile(new Vector3Int(-87,3,0));
+        var exit=root.GetComponentsInChildren<RoomTransition>(true).SingleOrDefault(t=>t.sceneToLoad=="SyrupworksPressureLock");
+        var arrival=root.GetComponentsInChildren<RoomEntryPoint>(true).SingleOrDefault(t=>t.entryId=="SyrupworksPressureLocktoSyrupworksRailhead");
+        Transform panorama=root.transform.Find("Original Syrupworks panorama"), exitSign=root.transform.Find("Pressure lock route sign");
+        if(floor==null||wall==null||exit==null||arrival==null||panorama==null||exitSign==null)return;
+        Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Expand North Railhead gameplay");
+        GameObject expansion=NewObject("Expanded Railhead Gameplay",root.transform,Vector3.zero);
+        const int right=16, roof=18;
+        RebuildFlatChapterTerrain(ground,bounds,floor,wall,right);
+        // Five camera widths, with enough vertical space for three independent routes.
+        for(int x=-87;x<=right;x++)
+        {
+            ground.SetTile(new Vector3Int(x,12,0),null);
+            ground.SetTile(new Vector3Int(x,roof,0),floor);
+        }
+        for(int y=1;y<=roof;y++){ground.SetTile(new Vector3Int(-87,y,0),wall);ground.SetTile(new Vector3Int(right,y,0),wall);}
+        // Existing catwalk geometry is retained. The upper route continues over the maintenance trench.
+        RailLedge(ground,floor,-66,-64,2);RailLedge(ground,floor,-61,-55,4);
+        RailLedge(ground,floor,-52,-49,4);RailLedge(ground,floor,-46,-43,6);
+        RailLedge(ground,floor,-40,-37,8);RailLedge(ground,floor,-34,-31,9);RailLedge(ground,floor,-28,-25,7);
+        // Dry lower service route: dropping is safe, climbing out is required.
+        for(int x=-48;x<=-27;x++){ground.SetTile(new Vector3Int(x,0,0),null);ground.SetTile(new Vector3Int(x,-4,0),floor);}
+        for(int y=-4;y<=0;y++){ground.SetTile(new Vector3Int(-49,y,0),wall);ground.SetTile(new Vector3Int(-26,y,0),wall);}
+        RailLedge(ground,floor,-40,-38,-2);RailLedge(ground,floor,-35,-32,0);RailLedge(ground,floor,-29,-27,2);
+        // A mandatory freestanding freight bulkhead and climb on either side.
+        RailLedge(ground,floor,-22,-19,2);RailLedge(ground,floor,-17,-15,4);
+        for(int x=-12;x<=-11;x++)for(int y=1;y<=5;y++)ground.SetTile(new Vector3Int(x,y,0),wall);
+        RailLedge(ground,floor,-8,-5,4);RailLedge(ground,floor,-2,1,2);
+        // High optional gantry, accessed by a series of normal jumps from the upper route.
+        RailLedge(ground,floor,-22,-19,8);RailLedge(ground,floor,-16,-13,10);
+        RailLedge(ground,floor,-10,-7,12);RailLedge(ground,floor,-4,0,14);
+        RefreshSyrupCollision(ground);
+        Undo.RecordObject(bounds,"Fit expanded railhead camera");
+        bounds.pathCount=1;bounds.SetPath(0,new[]{
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-5,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(right+1,-5,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(right+1,roof+1,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,roof+1,0))});
+        // Preserve both stable return IDs and the original western positions.
+        Undo.RecordObjects(new UnityEngine.Object[]{exit.transform,arrival.transform,exitSign},"Relocate existing eastern route safely");
+        exit.transform.position=new Vector3(12.5f,3.55f,0);PrefabUtility.RecordPrefabInstancePropertyModifications(exit.transform);
+        arrival.transform.position=new Vector3(7.5f,2.8f,0);exitSign.position=new Vector3(12f,7.1f,0);
+        Undo.RecordObject(panorama,"Fit first industrial vista");
+        panorama.position=new Vector3(-65f,6.7f,0);panorama.localScale=Vector3.one*(60f/backdrop.bounds.size.x);
+        CreateRailheadBackdrop(expansion.transform,backdrop,"Maintenance trench vista",new Vector3(-27f,6.7f,0),60f,true,new Color(.73f,.83f,.83f));
+        CreateRailheadBackdrop(expansion.transform,backdrop,"Freight gantry vista",new Vector3(6f,6.7f,0),60f,false,new Color(.77f,.82f,.78f));
+        CreateLabel(expansion.transform,"Trench sign",new Vector3(-45f,4.7f,0),"<color=#F3C77A>MAINTENANCE TRENCH</color>\n<size=78%>Lower service path / overhead gantries</size>",font,outline,3.8f,13f);
+        CreateLabel(expansion.transform,"Bulkhead sign",new Vector3(-18f,6.7f,0),"<color=#F3C77A>FREIGHT BULKHEAD</color>",font,outline,3.9f,10f);
+        CreateLabel(expansion.transform,"High gantry cache sign",new Vector3(-2f,17f,0),"<color=#D4E7DE>INSPECTOR'S GANTRY</color>",font,outline,3.6f,9f);
+        CreateLabel(expansion.transform,"Far railhead beacon sign",new Vector3(7.5f,5.65f,0),"Rest and recover",font,outline,3.9f,8f);
+        CreateWarmLight(expansion.transform,new Vector3(-43f,-.1f,0),"Trench lamp");
+        CreateWarmLight(expansion.transform,new Vector3(-18f,7.2f,0),"Bulkhead lamp");
+        CreateWarmLight(expansion.transform,new Vector3(-2f,15.8f,0),"High gantry lamp");
+        CreateWarmLight(expansion.transform,new Vector3(7.5f,4.3f,0),"Far beacon lamp");
+        GameObject rest=InstantiatePrefab(checkpoint,expansion.transform,new Vector3(7.5f,2.35f,0));rest.name="Railhead far rest beacon";
+        var restSettings=new SerializedObject(rest.GetComponent<Checkpoint>());restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue=0;
+        restSettings.FindProperty("restoreHealthOnActivate").boolValue=true;restSettings.ApplyModifiedProperties();
+        GameObject reward=InstantiatePrefab(coin,expansion.transform,new Vector3(-2f,16.25f,0));reward.name="High gantry cache";
+        ConfigureRegionCoin(reward,"syrupworks-railhead-high-cache",20);
+        // Five new enemies join the two existing encounters. Each is localized to its own elevation.
+        CreateRailEncounter(expansion.transform,warrior,"Trench watch",new Vector3(-43f,-1.9f,0),new Vector3(-43f,-1.9f,0),new Vector2(9f,5f),1,1.6f);
+        CreateRailEncounter(expansion.transform,thrower,"Upper trench thrower",new Vector3(-38.5f,10.3f,0),new Vector3(-41f,8.6f,0),new Vector2(11f,6f),2,1f);
+        CreateRailEncounter(expansion.transform,warrior,"Gantry sentinel",new Vector3(-14.5f,12.25f,0),new Vector3(-17f,11.7f,0),new Vector2(10f,5f),2,1.6f);
+        CreateRailEncounter(expansion.transform,flyer,"Bulkhead aerial scout",new Vector3(-11f,8.3f,0),new Vector3(-13.5f,5.8f,0),new Vector2(15f,10f),2,2f);
+        CreateRailEncounter(expansion.transform,warrior,"Freight exit patrol",new Vector3(-4.5f,2.8f,0),new Vector3(-5f,2.5f,0),new Vector2(9f,5f),1,1.7f);
+        EditorSceneManager.MarkSceneDirty(scene);Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("NORTH RAILHEAD EXPANDED: 104x24 units, two trench routes, mandatory bulkhead, high gantry, seven localized enemies, two caches and preserved links.");
+    }
+    private static void RailLedge(Tilemap ground,TileBase floor,int start,int end,int y)
+    {for(int x=start;x<=end;x++)ground.SetTile(new Vector3Int(x,y,0),floor);}
+    private static void CreateRailheadBackdrop(Transform parent,Sprite art,string name,Vector3 position,float width,bool flip,Color color)
+    {
+        GameObject obj=NewObject(name,parent,position);var render=Undo.AddComponent<SpriteRenderer>(obj);
+        render.sprite=art;render.sortingLayerName="Background";render.sortingOrder=-21;render.flipX=flip;render.color=color;
+        obj.transform.localScale=Vector3.one*(width/art.bounds.size.x);
+    }
+    private static void CreateRailEncounter(Transform parent,GameObject prefab,string name,Vector3 spawn,Vector3 zone,Vector2 size,int hp,float speed)
+    {
+        GameObject enemy=InstantiatePrefab(prefab,parent,spawn);enemy.name=name;
+        var stats=enemy.GetComponent<EnemyBase>();if(stats!=null)
+        {
+            stats.hp=hp;stats.moveSpeed=speed;stats.coinDropCount=1;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(stats);
+        }
+        SetDormant(enemy);CreateZone(parent,name+" approach",zone,size,enemy);
+    }
+
+
+    [MenuItem("Tools/Scene Map/Polish Expanded North Railhead")]
+    private static void PolishExpandedNorthRailhead()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        Scene scene=EditorSceneManager.OpenScene("Assets/Scenes/SyrupworksRailhead.unity",OpenSceneMode.Single);
+        GameObject[] roots=scene.GetRootGameObjects();
+        GameObject root=roots.SingleOrDefault(x=>x.name=="Syrupworks - North Railhead");
+        Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        if(root==null||ground==null)return;
+        Transform expansion=root.transform.Find("Expanded Railhead Gameplay");
+        Transform left=root.transform.Find("Original Syrupworks panorama");
+        Transform right=expansion?.Find("Maintenance trench vista");
+        Transform spare=expansion?.Find("Freight gantry vista");
+        if(expansion==null||left==null||right==null)return;
+        var A=left.GetComponent<SpriteRenderer>();var B=right.GetComponent<SpriteRenderer>();
+        if(A==null||B==null||A.sprite==null||B.sprite==null)return;
+        Undo.RecordObjects(new UnityEngine.Object[]{left,right,A,B},"Align mirrored industrial backdrops seamlessly");
+        left.position=new Vector3(-60f,6.8f,0);right.position=new Vector3(-6f,6.8f,0);
+        left.localScale=new Vector3(54f/A.sprite.bounds.size.x,26.5f/A.sprite.bounds.size.y,1);
+        right.localScale=new Vector3(54f/B.sprite.bounds.size.x,26.5f/B.sprite.bounds.size.y,1);
+        A.color=B.color=new Color(.77f,.85f,.82f);A.sortingOrder=B.sortingOrder=-20;A.flipX=false;B.flipX=true;
+        if(spare!=null)SetDormant(spare.gameObject);
+        // Decorative foundation under solid floors only. No added collision or fake footholds.
+        if(expansion.Find("Railhead foundation dress") == null)
+        {
+            Sprite tile=ground.GetSprite(new Vector3Int(-64,0,0));
+            if(tile!=null)
+            {
+                GameObject trim=NewObject("Railhead foundation dress",expansion,Vector3.zero);
+                for(int x=-86;x<=15;x++)
+                {
+                    float floorY=x>=-48&&x<=-27?-4f:0f;
+                    GameObject shadow=NewObject("Foundation shadow",trim.transform,new Vector3(x+.5f,floorY-.6f,0));
+                    var sr=Undo.AddComponent<SpriteRenderer>(shadow);sr.sprite=tile;
+                    sr.sortingLayerName="Ground Structure";sr.sortingOrder=-4;sr.color=new Color(.34f,.37f,.40f);
+                    shadow.transform.localScale=new Vector3(1f/tile.bounds.size.x,1.45f/tile.bounds.size.y,1);
+                }
+            }
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("Expanded Railhead polish: mirrored full-height backdrop, darker non-colliding structural foundation.");
+    }
+
+
+    [MenuItem("Tools/Scene Map/Expand Signal Tower Gameplay")]
+    private static void ExpandSignalTowerGameplay()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        Sprite backdrop=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/SignalTowerBackdrop.png");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab");
+        GameObject thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab");
+        GameObject flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab");
+        GameObject crow=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Crow.prefab");
+        GameObject checkpoint=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coin=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(backdrop==null||warrior==null||thrower==null||flyer==null||crow==null||checkpoint==null||coin==null||font==null||outline==null)
+        {Debug.LogError("Signal Tower expansion assets absent.");return;}
+        Scene scene=EditorSceneManager.OpenScene("Assets/Scenes/Castle4.unity",OpenSceneMode.Single);
+        GameObject[] roots=scene.GetRootGameObjects();
+        GameObject root=roots.SingleOrDefault(x=>x.name=="Signal Tower - Dash Trial");
+        Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D bounds=roots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+        if(root==null||ground==null||bounds==null)return;
+        if(root.transform.Find("Expanded Signal Tower Gameplay")!=null){Debug.Log("Expanded Signal Tower already authored.");return;}
+        var exit=roots.SelectMany(x=>x.GetComponentsInChildren<RoomTransition>(true)).SingleOrDefault(x=>x.sceneToLoad=="Castle9");
+        var arrival=roots.SelectMany(x=>x.GetComponentsInChildren<RoomEntryPoint>(true)).SingleOrDefault(x=>x.entryId=="Castle9toCastle4");
+        Transform hint=root.transform.Find("Lookout return hint");
+        TileBase floor=ground.GetTile(new Vector3Int(-64,0,0)),wall=ground.GetTile(new Vector3Int(-87,3,0));
+        if(exit==null||arrival==null||hint==null||floor==null||wall==null)return;
+        Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Expand Signal Tower gameplay");
+        GameObject expansion=NewObject("Expanded Signal Tower Gameplay",root.transform,Vector3.zero);
+        Undo.RegisterCompleteObjectUndo(ground,"Replace sparse lookout with vertical signal shaft");
+        // West half (both tested dash curtains, raised crossing, original dispatch and entry) is left untouched.
+        BoundsInt old=ground.cellBounds;
+        for(int x=-36;x<=Mathf.Max(8,old.xMax);x++)for(int y=old.yMin;y<=Mathf.Max(30,old.yMax);y++)ground.SetTile(new Vector3Int(x,y,0),null);
+        RailLedge(ground,floor,-36,8,0);RailLedge(ground,floor,-36,8,30);
+        for(int y=1;y<=30;y++)ground.SetTile(new Vector3Int(8,y,0),wall);
+        for(int y=13;y<=30;y++)ground.SetTile(new Vector3Int(-36,y,0),wall);
+        // Snake-shaped ascent with a mid-height change of direction, not a copy of the Railhead catwalk.
+        RailLedge(ground,floor,-24,-20,2);RailLedge(ground,floor,-17,-13,4);
+        RailLedge(ground,floor,-10,-6,6);RailLedge(ground,floor,-3,1,8);
+        RailLedge(ground,floor,-9,-7,10);RailLedge(ground,floor,-16,-12,12);
+        RailLedge(ground,floor,-23,-19,14);RailLedge(ground,floor,-30,-25,16);
+        // A west lookout spur branches from the climb and rejoins at the same lower ledge.
+        RailLedge(ground,floor,-35,-32,18);
+        RailLedge(ground,floor,-22,-18,18);RailLedge(ground,floor,-16,-12,20);
+        RailLedge(ground,floor,-9,-5,22);RailLedge(ground,floor,-2,4,24);
+        RefreshSyrupCollision(ground);
+        Undo.RecordObject(bounds,"Fit L-shaped signal tower confiner");
+        bounds.pathCount=1;bounds.SetPath(0,new[]{
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-3,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(9,-3,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(9,31,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-36,31,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-36,13,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,13,0))});
+        // Keep the existing bidirectional portal and return ID, but make it a summit payoff.
+        Undo.RecordObjects(new UnityEngine.Object[]{exit.transform,arrival.transform},"Move existing freight door to bell deck");
+        exit.transform.position=new Vector3(2.4f,27.55f,0);PrefabUtility.RecordPrefabInstancePropertyModifications(exit.transform);
+        arrival.transform.position=new Vector3(-.35f,26.8f,0);
+        TextMeshPro hintText=hint.GetComponent<TextMeshPro>();Undo.RecordObject(hintText,"Guide player to the new tower climb");
+        hintText.text="<color=#D4E7DE>Freight depot above</color>\n<size=80%>Climb the signal shaft.</size>";
+        // Original tall tower artwork behind actual collision geometry; mirrored seam keeps both panels continuous.
+        CreateTowerBackdrop(expansion.transform,backdrop,"West signal tower vista",new Vector3(-23f,14f,0),false);
+        CreateTowerBackdrop(expansion.transform,backdrop,"East signal tower vista",new Vector3(3f,14f,0),true);
+        CreateLabel(expansion.transform,"Tower lower shaft sign",new Vector3(-18f,5.3f,0),"<color=#F3C77A>THE SIGNAL SHAFT</color>",font,outline,4.0f,10);
+        CreateLabel(expansion.transform,"Bell mechanism sign",new Vector3(-8f,16.9f,0),"<color=#F3C77A>COUNTERWEIGHT GALLERIES</color>",font,outline,3.8f,13);
+        CreateLabel(expansion.transform,"Lookout spur label",new Vector3(-33.5f,21.5f,0),"<color=#D4E7DE>WATCHMAN'S LEDGE</color>",font,outline,3.5f,8);
+        CreateLabel(expansion.transform,"Bell deck exit sign",new Vector3(1f,30f,0),"<color=#F3C77A>BELL DECK</color>\n<size=78%>Freight depot beyond</size>",font,outline,3.6f,9);
+        CreateWarmLight(expansion.transform,new Vector3(-22f,5.7f,0),"Lower tower lamp");
+        CreateWarmLight(expansion.transform,new Vector3(-21.2f,18f,0),"Middle tower lamp");
+        CreateWarmLight(expansion.transform,new Vector3(-33.5f,20.8f,0),"Watchman's lamp");
+        CreateWarmLight(expansion.transform,new Vector3(1f,28.1f,0),"Bell deck lamp");
+        GameObject rest=InstantiatePrefab(checkpoint,expansion.transform,new Vector3(-21.3f,16.35f,0));rest.name="Signal shaft recovery checkpoint";
+        var restSettings=new SerializedObject(rest.GetComponent<Checkpoint>());restSettings.FindProperty("minimumSpawnUpdateDistance").floatValue=0;
+        restSettings.FindProperty("restoreHealthOnActivate").boolValue=true;restSettings.ApplyModifiedProperties();
+        GameObject reward=InstantiatePrefab(coin,expansion.transform,new Vector3(-33.3f,20.25f,0));reward.name="Watchman ledge cache";
+        ConfigureRegionCoin(reward,"castle4-watchman-cache",15);
+        CreateRailEncounter(expansion.transform,warrior,"Signal stair guard",new Vector3(-21.5f,4.25f,0),new Vector3(-22f,4.5f,0),new Vector2(7f,5f),1,1.5f);
+        CreateRailEncounter(expansion.transform,thrower,"Rampart thrower",new Vector3(-14.5f,6.25f,0),new Vector3(-16f,6.1f,0),new Vector2(8f,5f),2,1f);
+        CreateRailEncounter(expansion.transform,flyer,"Bell shaft scout",new Vector3(-3f,10.5f,0),new Vector3(-6f,8.7f,0),new Vector2(10f,7f),2,2f);
+        CreateRailEncounter(expansion.transform,warrior,"Counterweight sentry",new Vector3(-13.5f,14.25f,0),new Vector3(-14f,13.2f,0),new Vector2(8f,5f),1,1.7f);
+        CreateRailEncounter(expansion.transform,crow,"Watchman crow",new Vector3(-33f,22.3f,0),new Vector3(-33f,20.8f,0),new Vector2(7f,5f),2,2f);
+        CreateRailEncounter(expansion.transform,thrower,"Bell deck thrower",new Vector3(-6f,24.25f,0),new Vector3(-8.5f,24f,0),new Vector2(8f,5f),2,1f);
+        EditorSceneManager.MarkSceneDirty(scene);Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("SIGNAL TOWER EXPANDED: original dash trial retained, 96-wide L-shaped tower; 24-tile ascent, six local encounters, lookout cache and summit exit.");
+    }
+    private static void CreateTowerBackdrop(Transform parent,Sprite art,string name,Vector3 position,bool flip)
+    {
+        GameObject obj=NewObject(name,parent,position);var render=Undo.AddComponent<SpriteRenderer>(obj);
+        render.sprite=art;render.sortingLayerName="Background";render.sortingOrder=5;render.flipX=flip;render.color=new Color(.85f,.89f,.92f);
+        obj.transform.localScale=new Vector3(26f/art.bounds.size.x,35f/art.bounds.size.y,1);
+    }
+
+
+    [MenuItem("Tools/Scene Map/Polish Signal Tower Jump Clearances")]
+    private static void PolishSignalTowerJumpClearances()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        Scene scene=EditorSceneManager.OpenScene("Assets/Scenes/Castle4.unity",OpenSceneMode.Single);
+        Tilemap ground=scene.GetRootGameObjects().SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        if(ground==null||!scene.GetRootGameObjects().Any(x=>x.transform.Find("Expanded Signal Tower Gameplay")!=null))return;
+        TileBase floor=ground.GetTile(new Vector3Int(-64,0,0));if(floor==null)return;
+        Undo.RegisterCompleteObjectUndo(ground,"Provide launch space at tower switchbacks");
+        ground.SetTile(new Vector3Int(-6,10,0),null);ground.SetTile(new Vector3Int(-5,10,0),null);
+        ground.SetTile(new Vector3Int(-23,18,0),null);ground.SetTile(new Vector3Int(-18,18,0),floor);
+        ground.SetTile(new Vector3Int(-25,16,0),floor);
+        RefreshSyrupCollision(ground);EditorSceneManager.MarkSceneDirty(scene);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("Signal Tower switchbacks polished: launch clearance at both turns and widened landing.");
+    }
+
+
+    [MenuItem("Tools/Scene Map/Author Garrison Battlements")]
+    private static void AuthorGarrisonBattlements()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        const string path="Assets/Scenes/CastleGarrisonBattlements.unity";
+        Sprite background=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/GarrisonBattlementsBackdrop.png");
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab");
+        GameObject thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab");
+        GameObject flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab");
+        GameObject crow=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Crow.prefab");
+        GameObject restPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coinPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(background==null||portal==null||warrior==null||thrower==null||flyer==null||crow==null||restPrefab==null||coinPrefab==null||font==null||outline==null)
+        {Debug.LogError("Battlements authoring assets not ready.");return;}
+        if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/Castle8.unity",path))return;
+        Scene scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        var roots=scene.GetRootGameObjects();
+        GameObject existing=roots.SingleOrDefault(x=>x.name=="Garrison Battlements");
+        if(existing==null)
+        {
+            GameObject source=roots.SingleOrDefault(x=>x.name=="Sky Archive");
+            Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+            PolygonCollider2D bounds=roots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+            TileBase floor=ground?.GetTile(new Vector3Int(-64,0,0)),wall=ground?.GetTile(new Vector3Int(-87,3,0));
+            if(source==null||ground==null||bounds==null||floor==null||wall==null)return;
+            Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author ruined garrison battlements");
+            Undo.DestroyObjectImmediate(source);
+            GameObject root=NewObject("Garrison Battlements",null,Vector3.zero);
+            RebuildFlatChapterTerrain(ground,bounds,floor,wall,8);
+            // A long ruined rampart above a lower service path; both remain playable before Dash.
+            for(int x=-87;x<=8;x++)ground.SetTile(new Vector3Int(x,12,0),null);
+            for(int x=-56;x<=-44;x++)ground.SetTile(new Vector3Int(x,0,0),null);
+            RailLedge(ground,floor,-56,-44,-3);
+            for(int y=-3;y<=0;y++){ground.SetTile(new Vector3Int(-57,y,0),wall);ground.SetTile(new Vector3Int(-43,y,0),wall);}
+            RailLedge(ground,floor,-55,-53,-1);RailLedge(ground,floor,-48,-44,-1);
+            for(int y=13;y<=22;y++){ground.SetTile(new Vector3Int(-87,y,0),wall);ground.SetTile(new Vector3Int(8,y,0),wall);}
+            RailLedge(ground,floor,-87,8,22);
+            // Long platforms are breathing room, not a tight sequence of equally sized steps.
+            RailLedge(ground,floor,-75,-70,2);RailLedge(ground,floor,-67,-61,4);
+            RailLedge(ground,floor,-58,-53,6);RailLedge(ground,floor,-50,-45,8);
+            RailLedge(ground,floor,-42,-37,10);RailLedge(ground,floor,-34,-28,12);
+            RailLedge(ground,floor,-25,-19,10);RailLedge(ground,floor,-16,-11,8);
+            RailLedge(ground,floor,-8,-3,10);RailLedge(ground,floor,0,5,12);
+            // Low cover and patrol ground gives the return a different rhythm.
+            RailLedge(ground,floor,-37,-31,2);RailLedge(ground,floor,-24,-19,2);
+            RailLedge(ground,floor,-11,-7,2);RailLedge(ground,floor,-4,0,4);
+            RefreshSyrupCollision(ground);
+            Undo.RecordObject(bounds,"Fit patrol-yard camera");
+            bounds.pathCount=1;bounds.SetPath(0,new[]{
+                (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-5,0)),
+                (Vector2)bounds.transform.InverseTransformPoint(new Vector3(9,-5,0)),
+                (Vector2)bounds.transform.InverseTransformPoint(new Vector3(9,23,0)),
+                (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,23,0))});
+            // Cover the original cavern art with distinct, low-contrast exterior scenery.
+            for(int i=0;i<2;i++){
+                GameObject vista=NewObject("Garrison wall panorama "+i,root.transform,new Vector3(-63+48*i,9,0));
+                var sr=Undo.AddComponent<SpriteRenderer>(vista);sr.sprite=background;sr.sortingLayerName="Background";sr.sortingOrder=10;
+                sr.flipX=i==1;sr.color=new Color(.77f,.80f,.84f);
+                vista.transform.localScale=new Vector3(48f/background.bounds.size.x,29f/background.bounds.size.y,1);
+            }
+            AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),
+                "Castle6","CastleGarrisonBattlementstoCastle6","Castle6toCastleGarrisonBattlements",false);
+            CreateLabel(root.transform,"Battlement welcome",new Vector3(-77.5f,7.2f,0),"<color=#F3C77A><b>RUINED BATTLEMENTS</b></color>\n<size=80%>The old outer wall is no longer safe.</size>",font,outline,4.5f,14);
+            CreateLabel(root.transform,"Rampart route",new Vector3(-69.5f,6.8f,0),"<color=#F3C77A>UPPER RAMPART</color>",font,outline,3.6f,9);
+            CreateLabel(root.transform,"Trench route",new Vector3(-50f,1.0f,0),"<color=#D4E7DE>Collapsed service trench</color>",font,outline,3.2f,12);
+            CreateLabel(root.transform,"Watch deck",new Vector3(-31.2f,16.9f,0),"<color=#F3C77A>OLD WATCH DECK</color>",font,outline,3.8f,12);
+            CreateLabel(root.transform,"Far tower",new Vector3(2.5f,17.5f,0),"<color=#F3C77A>ABANDONED PAY CHEST</color>\n<size=78%>Drop east to the lower return path.</size>",font,outline,3.5f,12);
+            foreach(var p in new[]{new Vector3(-79,4.5f,0),new Vector3(-51,1,0),new Vector3(-31,15.5f,0),new Vector3(2,15.5f,0)})
+                CreateWarmLight(root.transform,p,"Battlement lantern");
+            foreach(var point in new[]{new Vector3(-78f,2.35f,0),new Vector3(-31f,14.35f,0)})
+            {
+                GameObject rest=InstantiatePrefab(restPrefab,root.transform,point);rest.name="Battlement rest beacon";
+                var r=new SerializedObject(rest.GetComponent<Checkpoint>());r.FindProperty("minimumSpawnUpdateDistance").floatValue=0;
+                r.FindProperty("restoreHealthOnActivate").boolValue=true;r.ApplyModifiedProperties();
+            }
+            GameObject cache=InstantiatePrefab(coinPrefab,root.transform,new Vector3(2.3f,14.25f,0));cache.name="Abandoned payroll";
+            ConfigureRegionCoin(cache,"garrison-battlement-payroll",25);
+            GameObject trench=InstantiatePrefab(coinPrefab,root.transform,new Vector3(-50.5f,-.4f,0));trench.name="Trench supply cache";
+            ConfigureRegionCoin(trench,"garrison-battlement-trench",8);
+            CreateRailEncounter(root.transform,warrior,"Courtyard raider",new Vector3(-69.5f,2.25f,0),new Vector3(-70f,2.8f,0),new Vector2(8f,5f),1,1.5f);
+            CreateRailEncounter(root.transform,thrower,"Broken rampart skirmisher",new Vector3(-63f,6.25f,0),new Vector3(-64f,6.3f,0),new Vector2(8,5),2,1f);
+            CreateRailEncounter(root.transform,warrior,"Trench raider",new Vector3(-50.5f,-.75f,0),new Vector3(-50.5f,-.3f,0),new Vector2(8,4),1,1.5f);
+            CreateRailEncounter(root.transform,crow,"Wall rook",new Vector3(-47f,12f,0),new Vector3(-48f,10.6f,0),new Vector2(9,6),2,2f);
+            CreateRailEncounter(root.transform,thrower,"Watch deck skirmisher",new Vector3(-39f,12.25f,0),new Vector3(-40f,12.6f,0),new Vector2(8,5),2,1f);
+            CreateRailEncounter(root.transform,warrior,"Far wall sentry",new Vector3(-21f,12.25f,0),new Vector3(-22f,12.4f,0),new Vector2(8,5),1,1.7f);
+            CreateRailEncounter(root.transform,flyer,"Far battlement scout",new Vector3(-5f,14.7f,0),new Vector3(-6f,12.8f,0),new Vector2(9,6),2,2f);
+            CreateRailEncounter(root.transform,warrior,"Lower wall raider",new Vector3(-19f,2.25f,0),new Vector3(-20f,2.5f,0),new Vector2(9,5),1,1.7f);
+            EditorSceneManager.MarkSceneDirty(scene);Undo.CollapseUndoOperations(group);
+            if(!EditorSceneManager.SaveScene(scene))return;
+        }
+        // Add a small safe extension beyond the supply post, away from NPC interaction radii.
+        Scene hub=EditorSceneManager.OpenScene("Assets/Scenes/Castle6.unity",OpenSceneMode.Single);
+        var hubRoots=hub.GetRootGameObjects();
+        if(!hubRoots.Any(x=>x.name=="Battlements entrance"))
+        {
+            Tilemap ground=hubRoots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+            PolygonCollider2D camera=hubRoots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+            TileBase floor=ground?.GetTile(new Vector3Int(-64,0,0)),wall=ground?.GetTile(new Vector3Int(-17,3,0));
+            if(ground==null||camera==null||floor==null||wall==null)return;
+            Undo.RegisterCompleteObjectUndo(ground,"Extend safe garrison east");
+            for(int y=1;y<12;y++)ground.SetTile(new Vector3Int(-17,y,0),null);
+            RailLedge(ground,floor,-17,-6,0);RailLedge(ground,floor,-17,-6,12);
+            for(int y=1;y<=12;y++)ground.SetTile(new Vector3Int(-6,y,0),wall);
+            RefreshSyrupCollision(ground);Undo.RecordObject(camera,"Extend garrison confiner");
+            camera.pathCount=1;camera.SetPath(0,new[]{(Vector2)camera.transform.InverseTransformPoint(new Vector3(-87,-3,0)),
+                (Vector2)camera.transform.InverseTransformPoint(new Vector3(-5,-3,0)),(Vector2)camera.transform.InverseTransformPoint(new Vector3(-5,13,0)),
+                (Vector2)camera.transform.InverseTransformPoint(new Vector3(-87,13,0))});
+            GameObject bridge=NewObject("Battlements entrance",null,Vector3.zero);
+            AddFreightDoor(bridge.transform,portal,new Vector3(-10.5f,3.55f,0),new Vector3(-14.7f,2.8f,0),
+                "CastleGarrisonBattlements","Castle6toCastleGarrisonBattlements","CastleGarrisonBattlementstoCastle6",false);
+            CreateLabel(bridge.transform,"Battlements doorway sign",new Vector3(-10.5f,7.5f,0),"<color=#F3C77A>RUINED BATTLEMENTS</color>\n<size=78%>Optional combat and treasure.</size>",font,outline,3.7f,10);
+            CreateWarmLight(bridge.transform,new Vector3(-10.5f,4.5f,0),"Battlements entry lantern");
+            EditorSceneManager.MarkSceneDirty(hub);if(!EditorSceneManager.SaveScene(hub))return;
+        }
+        var build=EditorBuildSettings.scenes.ToList();int index=build.FindIndex(x=>x.path==path);
+        if(index<0)build.Add(new EditorBuildSettingsScene(path,true));else build[index].enabled=true;
+        EditorBuildSettings.scenes=build.ToArray();
+        EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        Debug.Log("GARRISON BATTLEMENTS AUTHORED: original large exterior with upper ramparts, service trench, eight local encounters, two one-time caches and safe hub connection.");
+    }
+
+    [MenuItem("Tools/Scene Map/Author Yeast Proofing Galleries")]
+    private static void AuthorYeastProofingGalleries()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        const string path="Assets/Scenes/YeastProofingGalleries.unity", restPath="Assets/Scenes/YeastRestOven.unity";
+        Sprite art=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/YeastProofingBackdrop.png");
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        GameObject beetle=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Beetle 1.prefab");
+        GameObject crow=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Crow.prefab");
+        GameObject thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab");
+        GameObject flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab");
+        GameObject rest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coins=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(art==null||portal==null||beetle==null||crow==null||thrower==null||flyer==null||rest==null||coins==null||font==null||outline==null)
+        {Debug.LogError("Proofing gallery assets missing.");return;}
+        foreach(string target in new[]{path,restPath})
+        {
+            bool safe=target==restPath;string roomName=safe?"Yeast - Rest Oven":"Yeast - Proofing Galleries";
+            if(AssetDatabase.LoadAssetAtPath<SceneAsset>(target)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/Castle8.unity",target))return;
+            Scene scene=EditorSceneManager.OpenScene(target,OpenSceneMode.Single);var roots=scene.GetRootGameObjects();
+            if(roots.Any(x=>x.name==roomName))continue;
+            GameObject source=roots.SingleOrDefault(x=>x.name=="Sky Archive");
+            Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+            PolygonCollider2D bounds=roots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+            TileBase floor=ground?.GetTile(new Vector3Int(-64,0,0)),wall=ground?.GetTile(new Vector3Int(-87,3,0));
+            Sprite tile=ground?.GetSprite(new Vector3Int(-64,0,0));
+            if(source==null||ground==null||bounds==null||floor==null||wall==null||tile==null)return;
+            Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author "+roomName);
+            Undo.DestroyObjectImmediate(source);GameObject root=NewObject(roomName,null,Vector3.zero);
+            int right=safe?-55:-8;
+            RebuildFlatChapterTerrain(ground,bounds,floor,wall,right);
+            if(safe)
+            {
+                CreateYeastVista(root.transform,art,new Vector3(-71,5,0),34,23,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),
+                    "YeastProofingGalleries","YeastRestOventoYeastProofingGalleries","YeastProofingGalleriestoYeastRestOven",false);
+                AddProofingBeacon(root.transform,rest,new Vector3(-70,2.35f,0),"Rest oven beacon");
+                CreateLabel(root.transform,"Rest Oven title",new Vector3(-74.5f,7.2f,0),"<color=#F3C77A><b>REST OVEN</b></color>\n<size=80%>The vent is warm; no enemies wait here.</size>",font,outline,4.5f,14);
+                CreateWarmLight(root.transform,new Vector3(-70,4.5f,0),"Oven lamp");
+                GameObject cache=InstantiatePrefab(coins,root.transform,new Vector3(-61,2.25f,0));ConfigureRegionCoin(cache,"yeast-rest-oven-cache",12);cache.name="Rest oven cache";
+            }
+            else
+            {
+                for(int x=-63;x<=right;x++)ground.SetTile(new Vector3Int(x,12,0),null);
+                for(int y=13;y<=36;y++){ground.SetTile(new Vector3Int(-63,y,0),wall);ground.SetTile(new Vector3Int(right,y,0),wall);}
+                RailLedge(ground,floor,-63,right,36);
+                // Horizontal arrival, tall breathing chamber, two rising floats and branching mid-level terraces.
+                RailLedge(ground,floor,-73,-68,2);RailLedge(ground,floor,-65,-60,4);
+                RailLedge(ground,floor,-51,-43,15);RailLedge(ground,floor,-40,-34,17);
+                RailLedge(ground,floor,-31,-25,19);RailLedge(ground,floor,-16,-9,29);
+                // Lower exploratory loop and recovery ledges under the second float.
+                RailLedge(ground,floor,-51,-46,2);RailLedge(ground,floor,-43,-38,4);
+                RailLedge(ground,floor,-35,-30,6);RailLedge(ground,floor,-27,-22,8);
+                RailLedge(ground,floor,-18,-13,10);RailLedge(ground,floor,-13,-9,12);
+                // An optional branch to the west from the middle gallery, away from moving lifts.
+                RailLedge(ground,floor,-38,-35,21);RailLedge(ground,floor,-44,-41,23);
+                RefreshSyrupCollision(ground);
+                Undo.RecordObject(bounds,"Fit L-shaped proofing confiner");
+                bounds.pathCount=1;bounds.SetPath(0,new[]{
+                    (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-3,0)),
+                    (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-7,-3,0)),
+                    (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-7,37,0)),
+                    (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-63,37,0)),
+                    (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-63,13,0)),
+                    (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,13,0))});
+                CreateYeastVista(root.transform,art,new Vector3(-74,7,0),26,26,false);
+                CreateYeastVista(root.transform,art,new Vector3(-49,17,0),28,42,true);
+                CreateYeastVista(root.transform,art,new Vector3(-21,17,0),28,42,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),
+                    "SyrupworksServiceTunnel","YeastProofingGalleriestoSyrupworksServiceTunnel","SyrupworksServiceTunneltoYeastProofingGalleries",false);
+                AddFreightDoor(root.transform,portal,new Vector3(-12.8f,32.55f,0),new Vector3(-14.7f,31.8f,0),
+                    "YeastRestOven","YeastProofingGalleriestoYeastRestOven","YeastRestOventoYeastProofingGalleries",false);
+                CreateProofingFloat(root.transform,tile,ground.gameObject.layer,"Lower fermentation float",-55.5f,5.5f,15.5f);
+                CreateProofingFloat(root.transform,tile,ground.gameObject.layer,"Upper fermentation float",-20.4f,19.5f,29.5f);
+                AddProofingBeacon(root.transform,rest,new Vector3(-77,2.35f,0),"Proofing entrance beacon");
+                AddProofingBeacon(root.transform,rest,new Vector3(-46.5f,17.35f,0),"Middle gallery beacon");
+                CreateLabel(root.transform,"Yeast title",new Vector3(-76.5f,7.5f,0),"<color=#F3C77A><b>YEAST WARRENS</b></color>\n<size=80%>The proofing galleries rise through living dough.</size>",font,outline,4.5f,15);
+                CreateLabel(root.transform,"Float one hint",new Vector3(-61.3f,8.6f,0),"<color=#D4E7DE>FERMENTATION FLOAT</color>\n<size=78%>Wait for it to descend, then jump aboard.</size>",font,outline,3.7f,11);
+                CreateLabel(root.transform,"Middle Gallery",new Vector3(-46.5f,21,0),"<color=#F3C77A>MIDDLE GALLERY</color>",font,outline,3.8f,12);
+                CreateLabel(root.transform,"Optional shelf",new Vector3(-42.5f,28.2f,0),"<color=#D4E7DE>OLD PROOFING SHELF</color>",font,outline,3.4f,10);
+                CreateLabel(root.transform,"Second float hint",new Vector3(-29.3f,23.7f,0),"<color=#D4E7DE>UPPER FLOAT</color>",font,outline,3.7f,9);
+                CreateLabel(root.transform,"Rest Oven door",new Vector3(-12.8f,35.5f,0),"<color=#F3C77A>REST OVEN</color>",font,outline,3.6f,9);
+                foreach(var p in new[]{new Vector3(-77,4.4f,0),new Vector3(-46.5f,19.3f,0),new Vector3(-42.5f,26.2f,0),new Vector3(-13,33.2f,0)})
+                    CreateWarmLight(root.transform,p,"Gallery lantern");
+                GameObject high=InstantiatePrefab(coins,root.transform,new Vector3(-42.5f,25.25f,0));high.name="Old proofing shelf cache";ConfigureRegionCoin(high,"yeast-proofing-shelf",18);
+                GameObject low=InstantiatePrefab(coins,root.transform,new Vector3(-15.4f,12.25f,0));low.name="Lower branch cache";ConfigureRegionCoin(low,"yeast-proofing-lower",10);
+                CreateRailEncounter(root.transform,beetle,"Crumb burrower",new Vector3(-68.5f,4.25f,0),new Vector3(-70,3.8f,0),new Vector2(8,5),1,1.5f);
+                CreateRailEncounter(root.transform,crow,"Low spore drifter",new Vector3(-54,6,0),new Vector3(-53,3.3f,0),new Vector2(8,6),2,1.8f);
+                CreateRailEncounter(root.transform,thrower,"Gallery patrol",new Vector3(-38,19.25f,0),new Vector3(-39,19,0),new Vector2(8,5),2,1f);
+                CreateRailEncounter(root.transform,beetle,"Crust crawler",new Vector3(-31,8.25f,0),new Vector3(-32.5f,7.8f,0),new Vector2(8,5),1,1.6f);
+                CreateRailEncounter(root.transform,crow,"Shelf drifter",new Vector3(-42.5f,27.5f,0),new Vector3(-42.5f,25.5f,0),new Vector2(7,5),2,1.7f);
+                CreateRailEncounter(root.transform,flyer,"Upper gall scout",new Vector3(-28,23.5f,0),new Vector3(-29,21.5f,0),new Vector2(9,6),2,2f);
+                CreateRailEncounter(root.transform,thrower,"Lower vent skirmisher",new Vector3(-16,12.25f,0),new Vector3(-16.5f,12,0),new Vector2(8,5),2,1f);
+            }
+            Undo.CollapseUndoOperations(group);EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene))return;
+        }
+        Scene tunnel=EditorSceneManager.OpenScene("Assets/Scenes/SyrupworksServiceTunnel.unity",OpenSceneMode.Single);
+        if(!tunnel.GetRootGameObjects().Any(x=>x.name=="Yeast Warrens passage"))
+        {
+            GameObject root=NewObject("Yeast Warrens passage",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(-56.6f,3.55f,0),new Vector3(-59.8f,2.8f,0),
+                "YeastProofingGalleries","SyrupworksServiceTunneltoYeastProofingGalleries","YeastProofingGalleriestoSyrupworksServiceTunnel",false);
+            var sign=tunnel.GetRootGameObjects().SelectMany(x=>x.GetComponentsInChildren<TextMeshPro>(true)).SingleOrDefault(x=>x.name=="Northern service passage");
+            if(sign!=null){Undo.RecordObjects(new UnityEngine.Object[]{sign,sign.transform},"Mark new service road");sign.text="<color=#D4E7DE>YEAST WARRENS</color>\n<size=78%>Continue through the northern service passage.</size>";sign.transform.position=new Vector3(-56.8f,7.3f,0);}
+            EditorSceneManager.MarkSceneDirty(tunnel);if(!EditorSceneManager.SaveScene(tunnel))return;
+        }
+        var build=EditorBuildSettings.scenes.ToList();
+        foreach(string target in new[]{path,restPath}){int index=build.FindIndex(x=>x.path==target);if(index<0)build.Add(new EditorBuildSettingsScene(target,true));else build[index].enabled=true;}
+        EditorBuildSettings.scenes=build.ToArray();EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        Debug.Log("YEAST WARRENS AUTHORED: new organic region, two physical fermentation floats, 14 terrain ledges, seven encounters, two optional caches and Rest Oven.");
+    }
+    private static void CreateYeastVista(Transform parent,Sprite art,Vector3 pos,float width,float height,bool flip)
+    {
+        GameObject obj=NewObject("Original proofing chamber vista",parent,pos);var sr=Undo.AddComponent<SpriteRenderer>(obj);sr.sprite=art;
+        sr.sortingLayerName="Background";sr.sortingOrder=8;sr.flipX=flip;sr.color=new Color(.69f,.74f,.72f);
+        obj.transform.localScale=new Vector3(width/art.bounds.size.x,height/art.bounds.size.y,1);
+    }
+    private static void CreateProofingFloat(Transform parent,Sprite sprite,int layer,string name,float x,float bottom,float top)
+    {
+        GameObject obj=NewObject(name,parent,new Vector3(x,bottom,0));obj.layer=layer;
+        var sr=Undo.AddComponent<SpriteRenderer>(obj);sr.sprite=sprite;sr.drawMode=SpriteDrawMode.Tiled;sr.size=new Vector2(5,1);
+        sr.sortingLayerName="Ground Structure";sr.sortingOrder=1;sr.color=new Color(.95f,.77f,.42f);
+        var box=Undo.AddComponent<BoxCollider2D>(obj);box.size=new Vector2(5,1);
+        var body=Undo.AddComponent<Rigidbody2D>(obj);body.bodyType=RigidbodyType2D.Kinematic;
+        var platform=Undo.AddComponent<MovingPlatform2D>(obj);platform.speed=2f;platform.snapToFirstWaypointOnStart=true;
+        platform.waypoint1=NewObject(name+" bottom",parent,new Vector3(x,bottom,0)).transform;
+        platform.waypoint2=NewObject(name+" top",parent,new Vector3(x,top,0)).transform;
+    }
+    private static void AddProofingBeacon(Transform parent,GameObject rest,Vector3 pos,string name)
+    {
+        GameObject beacon=InstantiatePrefab(rest,parent,pos);beacon.name=name;var settings=new SerializedObject(beacon.GetComponent<Checkpoint>());
+        settings.FindProperty("minimumSpawnUpdateDistance").floatValue=0;settings.FindProperty("restoreHealthOnActivate").boolValue=true;settings.ApplyModifiedProperties();
+    }
+
+    [MenuItem("Tools/Room Design/Expand Syrupworks Intake")]
+    private static void ExpandSyrupworksIntake()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        Sprite art=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/SyrupworksBackdrop.png");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab");
+        GameObject thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab");
+        GameObject flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab");
+        GameObject crow=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Crow.prefab");
+        GameObject checkpoint=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coin=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(art==null||warrior==null||thrower==null||flyer==null||crow==null||checkpoint==null||coin==null||font==null||outline==null)return;
+        Scene scene=EditorSceneManager.OpenScene("Assets/Scenes/Castle7.unity",OpenSceneMode.Single);var roots=scene.GetRootGameObjects();
+        GameObject root=roots.SingleOrDefault(x=>x.name=="Syrupworks Intake");
+        Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D bounds=roots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+        GameObject originalWater=roots.SingleOrDefault(x=>x.name=="Swimmable Water");
+        var waterSprite=originalWater?.GetComponent<SpriteRenderer>();
+        TileBase floor=ground?.GetTile(new Vector3Int(-64,0,0)),wall=ground?.GetTile(new Vector3Int(-17,3,0));
+        Sprite tile=ground?.GetSprite(new Vector3Int(-64,0,0));
+        if(root==null||ground==null||bounds==null||waterSprite==null||floor==null||wall==null||tile==null)return;
+        if(root.transform.Find("Expanded Intake Filter Annex")!=null){Debug.Log("Intake already expanded.");return;}
+        Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Expand intake filter annex");
+        GameObject annex=NewObject("Expanded Intake Filter Annex",root.transform,Vector3.zero);
+        // Preserve all original swim-lesson terrain, entry and both shortcut doors.
+        Undo.RegisterCompleteObjectUndo(ground,"Extend the intake east");
+        BoundsInt old=ground.cellBounds;
+        for(int x=-17;x<=Mathf.Max(30,old.xMax);x++)for(int y=old.yMin;y<=Mathf.Max(22,old.yMax);y++)ground.SetTile(new Vector3Int(x,y,0),null);
+        RailLedge(ground,floor,-17,-2,0);RailLedge(ground,floor,13,30,0);
+        RailLedge(ground,floor,-1,12,-5);RailLedge(ground,floor,-17,30,22);
+        for(int y=-5;y<=0;y++){ground.SetTile(new Vector3Int(-2,y,0),wall);ground.SetTile(new Vector3Int(13,y,0),wall);}
+        for(int y=1;y<=22;y++)ground.SetTile(new Vector3Int(30,y,0),wall);
+        for(int y=13;y<=22;y++)ground.SetTile(new Vector3Int(-17,y,0),wall);
+        // Filter baffle below the ferry. A swimmer can duck around its top, not through stone.
+        for(int x=5;x<=6;x++)for(int y=-4;y<=-3;y++)ground.SetTile(new Vector3Int(x,y,0),wall);
+        RailLedge(ground,floor,-14,-10,2);RailLedge(ground,floor,-7,-3,4);
+        RailLedge(ground,floor,14,19,6);RailLedge(ground,floor,22,27,8);
+        RefreshSyrupCollision(ground);
+        Undo.RecordObject(bounds,"Fit L-shaped intake with second basin");
+        bounds.pathCount=1;bounds.SetPath(0,new[]{
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-6,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(31,-6,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(31,23,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-17,23,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-17,13,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,13,0))});
+        GameObject vista=NewObject("Filter machinery panorama",annex.transform,new Vector3(7,8.5f,0));
+        var sr=Undo.AddComponent<SpriteRenderer>(vista);sr.sprite=art;sr.sortingLayerName="Background";sr.sortingOrder=8;sr.color=new Color(.78f,.85f,.81f);
+        vista.transform.localScale=new Vector3(48f/art.bounds.size.x,30f/art.bounds.size.y,1);
+        GameObject water=NewObject("Second swimmable filter basin",annex.transform,new Vector3(6,-2,0));water.layer=originalWater.layer;
+        water.transform.localScale=new Vector3(14,6,1);
+        var wr=Undo.AddComponent<SpriteRenderer>(water);wr.sprite=waterSprite.sprite;wr.color=waterSprite.color;wr.sortingLayerName=waterSprite.sortingLayerName;
+        wr.sortingOrder=waterSprite.sortingOrder;wr.sharedMaterial=waterSprite.sharedMaterial;
+        var trigger=Undo.AddComponent<BoxCollider2D>(water);trigger.size=Vector2.one;trigger.isTrigger=true;
+        EnableDeepSwimming(Undo.AddComponent<SwimmableWater>(water));
+        GameObject ferry=NewObject("Filter service ferry",annex.transform,new Vector3(1,6.5f,0));ferry.layer=ground.gameObject.layer;
+        var ferrySprite=Undo.AddComponent<SpriteRenderer>(ferry);ferrySprite.sprite=tile;ferrySprite.drawMode=SpriteDrawMode.Tiled;
+        ferrySprite.size=new Vector2(5,1);ferrySprite.sortingLayerName="Ground Structure";ferrySprite.sortingOrder=1;ferrySprite.color=new Color(.80f,.72f,.48f);
+        var box=Undo.AddComponent<BoxCollider2D>(ferry);box.size=new Vector2(5,1);
+        var body=Undo.AddComponent<Rigidbody2D>(ferry);body.bodyType=RigidbodyType2D.Kinematic;
+        var platform=Undo.AddComponent<MovingPlatform2D>(ferry);platform.speed=2;platform.snapToFirstWaypointOnStart=true;
+        platform.waypoint1=NewObject("Ferry west",annex.transform,new Vector3(1,6.5f,0)).transform;
+        platform.waypoint2=NewObject("Ferry east",annex.transform,new Vector3(11.5f,6.5f,0)).transform;
+        CreateLabel(annex.transform,"Intake annex title",new Vector3(-13.5f,9.2f,0),"<color=#F3C77A><b>FILTER ANNEX</b></color>\n<size=78%>The upper servicing gantry spans a second basin.</size>",font,outline,4.3f,15);
+        CreateLabel(annex.transform,"Ferry hint",new Vector3(-2.8f,9.7f,0),"<color=#D4E7DE>WAIT FOR THE FERRY</color>",font,outline,3.5f,11);
+        CreateLabel(annex.transform,"Basin warning",new Vector3(6,2.75f,0),"<color=#D4E7DE>SUBMERGED FILTER</color>\n<size=78%>Swim above the baffle.</size>",font,outline,3.3f,12);
+        CreateLabel(annex.transform,"Gantry reward sign",new Vector3(24.5f,14.1f,0),"<color=#F3C77A>UPPER SERVICE CACHE</color>\n<size=80%>Drop east to the recovery station.</size>",font,outline,3.7f,12);
+        foreach(var p in new[]{new Vector3(-12,5.5f,0),new Vector3(6,2.0f,0),new Vector3(25,11.2f,0),new Vector3(25,4.4f,0)})CreateWarmLight(annex.transform,p,"Filter annex lamp");
+        AddProofingBeacon(annex.transform,checkpoint,new Vector3(25.2f,2.35f,0),"Filter annex recovery checkpoint");
+        GameObject high=InstantiatePrefab(coin,annex.transform,new Vector3(25,10.25f,0));high.name="Filter gantry cache";ConfigureRegionCoin(high,"castle7-filter-gantry-cache",20);
+        GameObject low=InstantiatePrefab(coin,annex.transform,new Vector3(9.5f,-2.9f,0));low.name="Filter sump cache";ConfigureRegionCoin(low,"castle7-filter-sump-cache",12);
+        CreateRailEncounter(annex.transform,warrior,"Filter platform guard",new Vector3(-11.5f,4.25f,0),new Vector3(-12,4.4f,0),new Vector2(7,5),1,1.5f);
+        CreateRailEncounter(annex.transform,thrower,"Ferry west gunner",new Vector3(-4.5f,6.25f,0),new Vector3(-5.5f,6.3f,0),new Vector2(7,5),2,1);
+        CreateRailEncounter(annex.transform,flyer,"Filter basin scout",new Vector3(6.5f,10.2f,0),new Vector3(6.5f,7.8f,0),new Vector2(10,8),2,2);
+        CreateRailEncounter(annex.transform,thrower,"East gantry thrower",new Vector3(17,8.25f,0),new Vector3(17,8,0),new Vector2(9,6),2,1);
+        CreateRailEncounter(annex.transform,warrior,"Recovery lane raider",new Vector3(20,2.25f,0),new Vector3(20,2.6f,0),new Vector2(8,5),1,1.7f);
+        CreateRailEncounter(annex.transform,crow,"Gantry watch crow",new Vector3(25,12.2f,0),new Vector3(24.5f,10.8f,0),new Vector2(9,6),2,2);
+        EditorSceneManager.MarkSceneDirty(scene);Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("SYRUPWORKS INTAKE EXPANDED: original training basin and doors retained; second deep basin with baffle, moving ferry, six local encounters, two caches, recovery checkpoint.");
+    }
+
+    [MenuItem("Tools/Room Design/Expand Freight Depot")]
+    private static void ExpandFreightDepot()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        Sprite art=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/FreightDepotBackdrop.png");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab");
+        GameObject thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab");
+        GameObject flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab");
+        GameObject crow=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Crow.prefab");
+        GameObject rest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coin=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(art==null||warrior==null||thrower==null||flyer==null||crow==null||rest==null||coin==null||font==null||outline==null)return;
+        Scene scene=EditorSceneManager.OpenScene("Assets/Scenes/Castle9.unity",OpenSceneMode.Single);var roots=scene.GetRootGameObjects();
+        GameObject root=roots.SingleOrDefault(x=>x.name=="Freight Depot");Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D bounds=roots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+        var lift=roots.SelectMany(x=>x.GetComponentsInChildren<RoomTransition>(true)).SingleOrDefault(x=>x.sceneToLoad=="Castle10");
+        var arrival=roots.SelectMany(x=>x.GetComponentsInChildren<RoomEntryPoint>(true)).SingleOrDefault(x=>x.entryId=="Castle10toCastle9");
+        var hint=roots.SelectMany(x=>x.GetComponentsInChildren<TextMeshPro>(true)).SingleOrDefault(x=>x.name=="Loading bay");
+        TileBase floor=ground?.GetTile(new Vector3Int(-64,0,0)),wall=ground?.GetTile(new Vector3Int(-30,3,0));
+        Sprite tile=ground?.GetSprite(new Vector3Int(-64,0,0));
+        if(root==null||ground==null||bounds==null||lift==null||arrival==null||hint==null||floor==null||wall==null||tile==null)return;
+        if(root.transform.Find("Expanded Cargo Hoist Hall")!=null){Debug.Log("Depot already expanded.");return;}
+        Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Expand Freight Depot cargo hoist");
+        GameObject hall=NewObject("Expanded Cargo Hoist Hall",root.transform,Vector3.zero);
+        Undo.RegisterCompleteObjectUndo(ground,"Expand eastern warehouse geometry");
+        BoundsInt old=ground.cellBounds;
+        for(int x=-30;x<=Mathf.Max(20,old.xMax);x++)for(int y=old.yMin;y<=Mathf.Max(27,old.yMax);y++)ground.SetTile(new Vector3Int(x,y,0),null);
+        RailLedge(ground,floor,-30,20,0);RailLedge(ground,floor,-30,20,27);
+        for(int y=1;y<=27;y++)ground.SetTile(new Vector3Int(20,y,0),wall);
+        for(int y=13;y<=27;y++)ground.SetTile(new Vector3Int(-30,y,0),wall);
+        // Staggered cargo stacks approach the moving rectangular crane route.
+        RailLedge(ground,floor,-26,-21,2);RailLedge(ground,floor,-18,-13,4);
+        RailLedge(ground,floor,-10,-6,6);
+        RailLedge(ground,floor,13,19,16);
+        // Optional west shelf takes deliberate disembarking and a return to the lower deck.
+        RailLedge(ground,floor,-9,-6,16);RailLedge(ground,floor,-15,-12,18);
+        // Lower maintenance corridor, accessible on return from above.
+        RailLedge(ground,floor,-5,-1,2);RailLedge(ground,floor,7,11,2);RailLedge(ground,floor,13,16,4);
+        RefreshSyrupCollision(ground);Undo.RecordObject(bounds,"Fit large cargo hall confiner");
+        bounds.pathCount=1;bounds.SetPath(0,new[]{
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-3,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(21,-3,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(21,28,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-30,28,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-30,13,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,13,0))});
+        for(int i=0;i<2;i++){
+            GameObject vista=NewObject("Original freight warehouse panorama "+i,hall.transform,new Vector3(-60+54*i,11,0));
+            var render=Undo.AddComponent<SpriteRenderer>(vista);render.sprite=art;render.sortingLayerName="Background";render.sortingOrder=8;
+            render.flipX=i==1;render.color=new Color(.73f,.80f,.81f);vista.transform.localScale=new Vector3(54f/art.bounds.size.x,35f/art.bounds.size.y,1);
+        }
+        GameObject hoist=NewObject("Cargo sorting hoist",hall.transform,new Vector3(-2.5f,7.5f,0));hoist.layer=ground.gameObject.layer;
+        var sprite=Undo.AddComponent<SpriteRenderer>(hoist);sprite.sprite=tile;sprite.drawMode=SpriteDrawMode.Tiled;sprite.size=new Vector2(5,1);
+        sprite.sortingLayerName="Ground Structure";sprite.sortingOrder=1;sprite.color=new Color(.88f,.68f,.43f);
+        var box=Undo.AddComponent<BoxCollider2D>(hoist);box.size=new Vector2(5,1);
+        var body=Undo.AddComponent<Rigidbody2D>(hoist);body.bodyType=RigidbodyType2D.Kinematic;
+        var mover=Undo.AddComponent<MovingPlatform2D>(hoist);mover.speed=2.8f;mover.snapToFirstWaypointOnStart=true;
+        mover.waypoint1=NewObject("Hoist loading position",hall.transform,new Vector3(-2.5f,7.5f,0)).transform;
+        mover.waypoint2=NewObject("Hoist upper west",hall.transform,new Vector3(-2.5f,16.5f,0)).transform;
+        mover.waypoint3=NewObject("Hoist upper east",hall.transform,new Vector3(9.5f,16.5f,0)).transform;
+        mover.waypoint4=NewObject("Hoist lower east",hall.transform,new Vector3(9.5f,7.5f,0)).transform;
+        // Keep the exact original permit requirement and destination/entry IDs; move only geometry and return position.
+        Undo.RecordObjects(new UnityEngine.Object[]{lift.transform,arrival.transform,hint},"Move authorized cargo lift to upper sorting deck");
+        lift.transform.position=new Vector3(16.6f,19.55f,0);PrefabUtility.RecordPrefabInstancePropertyModifications(lift.transform);
+        arrival.transform.position=new Vector3(18.8f,18.8f,0);
+        hint.text="<color=#F3C77A>LOADING BAY</color>\n<size=80%>Authorize the controls; the cargo lift is east, above the sorting hall.</size>";
+        CreateLabel(hall.transform,"Sorting hall title",new Vector3(-25.5f,8.9f,0),"<color=#F3C77A><b>CARGO SORTING HALL</b></color>\n<size=80%>Climb the loading stacks to the hoist.</size>",font,outline,4.6f,14);
+        CreateLabel(hall.transform,"Hoist loading instruction",new Vector3(-7.5f,11.2f,0),"<color=#D4E7DE>WAIT FOR THE HOIST</color>\n<size=80%>Board low; ride upward and across.</size>",font,outline,3.7f,12);
+        CreateLabel(hall.transform,"Upper service shelf",new Vector3(-13.7f,23.7f,0),"<color=#F3C77A>ABANDONED INVENTORY</color>\n<size=78%>Optional west shelf</size>",font,outline,3.6f,11);
+        CreateLabel(hall.transform,"Cargo Lift summit door",new Vector3(16.6f,23.8f,0),"<color=#F3C77A>UPPER CARGO LIFT</color>\n<size=78%>Freight permit required.</size>",font,outline,3.6f,11);
+        CreateLabel(hall.transform,"Maintenance floor sign",new Vector3(9.5f,6.6f,0),"<color=#D4E7DE>LOWER SERVICE FLOOR</color>",font,outline,3.5f,12);
+        foreach(var p in new[]{new Vector3(-24,5.7f,0),new Vector3(-8,10,0),new Vector3(-13.5f,21.7f,0),new Vector3(18,21f,0),new Vector3(17.8f,4.5f,0)})
+            CreateWarmLight(hall.transform,p,"Sorting hall lamp");
+        AddProofingBeacon(hall.transform,rest,new Vector3(18.6f,18.35f,0),"Upper sorting rest beacon");
+        GameObject top=InstantiatePrefab(coin,hall.transform,new Vector3(-13.5f,20.25f,0));top.name="Abandoned inventory cache";ConfigureRegionCoin(top,"castle9-inventory-shelf",20);
+        GameObject low=InstantiatePrefab(coin,hall.transform,new Vector3(17.8f,2.25f,0));low.name="Service floor cache";ConfigureRegionCoin(low,"castle9-service-floor",10);
+        CreateRailEncounter(hall.transform,warrior,"Loading stack guard",new Vector3(-23.4f,4.25f,0),new Vector3(-24,4.4f,0),new Vector2(8,5),1,1.5f);
+        CreateRailEncounter(hall.transform,thrower,"Sorting stack thrower",new Vector3(-15,6.25f,0),new Vector3(-15.5f,6.4f,0),new Vector2(8,5),2,1);
+        CreateRailEncounter(hall.transform,crow,"Hoist lookout crow",new Vector3(-7.5f,11,0),new Vector3(-7.5f,8.5f,0),new Vector2(8,6),2,2);
+        CreateRailEncounter(hall.transform,warrior,"Inventory shelf guard",new Vector3(-13.2f,20.25f,0),new Vector3(-13.5f,20.5f,0),new Vector2(7,5),1,1.6f);
+        CreateRailEncounter(hall.transform,flyer,"Overhead crane scout",new Vector3(5,21,0),new Vector3(5,18,0),new Vector2(8,7),2,2);
+        CreateRailEncounter(hall.transform,thrower,"Cargo east lookout",new Vector3(14.2f,18.25f,0),new Vector3(12.7f,18.3f,0),new Vector2(5,4),2,1);
+        CreateRailEncounter(hall.transform,warrior,"Maintenance floor raider",new Vector3(9,4.25f,0),new Vector3(9,4.0f,0),new Vector2(8,5),1,1.6f);
+        EditorSceneManager.MarkSceneDirty(scene);Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("FREIGHT DEPOT EXPANDED: larger sorting hall, seven localized encounters, upper and lower branches, rectangular cargo hoist and existing permit-gated summit exit.");
+    }
+
+    [MenuItem("Tools/Room Design/Expand Pressure Lock")]
+    private static void ExpandPressureLock()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        Sprite art=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/SyrupworksBackdrop.png");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab");
+        GameObject thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab");
+        GameObject flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab");
+        GameObject crow=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Crow.prefab");
+        GameObject rest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coin=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(art==null||warrior==null||thrower==null||flyer==null||crow==null||rest==null||coin==null||font==null||outline==null)return;
+        Scene scene=EditorSceneManager.OpenScene("Assets/Scenes/SyrupworksPressureLock.unity",OpenSceneMode.Single);var roots=scene.GetRootGameObjects();
+        GameObject root=roots.SingleOrDefault(x=>x.name=="Syrupworks - Pressure Lock");
+        Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        PolygonCollider2D bounds=roots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+        Transform decks=root?.transform.Find("Raised pressure decks");
+        Transform backdrop=root?.transform.Find("Original Syrupworks panorama");
+        var exit=roots.SelectMany(x=>x.GetComponentsInChildren<RoomTransition>(true)).SingleOrDefault(x=>x.sceneToLoad=="SyrupworksPumpHall");
+        var arrival=roots.SelectMany(x=>x.GetComponentsInChildren<RoomEntryPoint>(true)).SingleOrDefault(x=>x.entryId=="SyrupworksPumpHalltoSyrupworksPressureLock");
+        TileBase floor=ground?.GetTile(new Vector3Int(-87,0,0)),wall=ground?.GetTile(new Vector3Int(-17,3,0));
+        Sprite tile=ground?.GetSprite(new Vector3Int(-87,0,0));
+        if(root==null||ground==null||bounds==null||decks==null||backdrop==null||exit==null||arrival==null||floor==null||wall==null||tile==null)return;
+        if(root.transform.Find("Expanded Upper Pressure Galleries")!=null){Debug.Log("Pressure lock already expanded.");return;}
+        Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Expand pressure gallery progression");
+        GameObject gallery=NewObject("Expanded Upper Pressure Galleries",root.transform,Vector3.zero);
+        // Preserve both original banks, flooded crossing, clue, valve, and shortcut.
+        Undo.RegisterCompleteObjectUndo(ground,"Extend upper pressure chamber");
+        for(int x=-71;x<=-17;x++)ground.SetTile(new Vector3Int(x,12,0),null);
+        for(int y=13;y<=28;y++){ground.SetTile(new Vector3Int(-71,y,0),wall);ground.SetTile(new Vector3Int(-17,y,0),wall);}
+        RailLedge(ground,floor,-71,-17,28);
+        RailLedge(ground,floor,-61,-58,12);RailLedge(ground,floor,-68,-64,14);
+        RailLedge(ground,floor,-51,-45,12);RailLedge(ground,floor,-42,-37,14);
+        RailLedge(ground,floor,-34,-29,16);RailLedge(ground,floor,-26,-21,18);
+        // A descending side ledge creates a recovery route if the pressure lift is missed.
+        RailLedge(ground,floor,-44,-40,9);RailLedge(ground,floor,-35,-31,7);
+        RailLedge(ground,floor,-25,-21,5);
+        RefreshSyrupCollision(ground);Undo.RecordObject(bounds,"Fit tall pressure lock confiner");
+        bounds.pathCount=1;bounds.SetPath(0,new[]{
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-6,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-16,-6,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-16,29,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-71,29,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-71,13,0)),
+            (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,13,0))});
+        var sr=backdrop.GetComponent<SpriteRenderer>();Undo.RecordObjects(new UnityEngine.Object[]{backdrop,sr},"Extend original pressure machinery panorama");
+        backdrop.position=new Vector3(-52f,11.5f,0);backdrop.localScale=new Vector3(75f/sr.sprite.bounds.size.x,37f/sr.sprite.bounds.size.y,1);
+        sr.color=new Color(.74f,.83f,.79f);
+        // The activation is the same permanent valve state: when the original two decks rise, so does the gallery lift.
+        GameObject piston=NewObject("Sluice-powered pressure lift",decks,new Vector3(-55.5f,2f,0));piston.layer=ground.gameObject.layer;
+        var ps=Undo.AddComponent<SpriteRenderer>(piston);ps.sprite=tile;ps.drawMode=SpriteDrawMode.Tiled;ps.size=new Vector2(2.6f,.75f);
+        ps.sortingLayerName="Ground Structure";ps.sortingOrder=1;ps.color=new Color(.70f,.92f,.75f);
+        var collider=Undo.AddComponent<BoxCollider2D>(piston);collider.size=new Vector2(2.6f,.75f);
+        var body=Undo.AddComponent<Rigidbody2D>(piston);body.bodyType=RigidbodyType2D.Kinematic;
+        var mover=Undo.AddComponent<MovingPlatform2D>(piston);mover.speed=2.2f;mover.snapToFirstWaypointOnStart=true;
+        mover.waypoint1=NewObject("Pressure lift lower",decks,new Vector3(-55.5f,2,0)).transform;
+        mover.waypoint2=NewObject("Pressure lift upper",decks,new Vector3(-55.5f,12.5f,0)).transform;
+        // Retain the Pump Hall gate and IDs; put the actual gate above the new pressure route.
+        Undo.RecordObjects(new UnityEngine.Object[]{exit.transform,arrival.transform},"Move pump hall door to high gallery");
+        exit.transform.position=new Vector3(-23.2f,21.55f,0);PrefabUtility.RecordPrefabInstancePropertyModifications(exit.transform);
+        arrival.transform.position=new Vector3(-25.7f,20.8f,0);
+        CreateLabel(gallery.transform,"Pressure gallery approach",new Vector3(-42f,10.5f,0),"<color=#D4E7DE>THE PRESSURE GALLERIES ABOVE</color>\n<size=78%>Open the sluice, then ride the lift between the raised decks.</size>",font,outline,3.8f,14);
+        CreateLabel(gallery.transform,"Pressure lift instruction",new Vector3(-55.5f,6.6f,0),"<color=#D4E7DE>SLUICE-POWERED LIFT</color>",font,outline,3.7f,11);
+        CreateLabel(gallery.transform,"West overflow ledge",new Vector3(-66,20,0),"<color=#F3C77A>OVERFLOW LEDGE</color>\n<size=78%>Drop left to the old arrival after claiming the cache.</size>",font,outline,3.6f,13);
+        CreateLabel(gallery.transform,"Pressure warning hint",new Vector3(-48,19.8f,0),"<color=#F3C77A>STEAM VENTS</color>\n<size=78%>Amber warns. Wait for the green floor mark.</size>",font,outline,3.7f,12);
+        CreateLabel(gallery.transform,"Second pressure hint",new Vector3(-31.5f,22.7f,0),"<color=#D4E7DE>UPPER PRESSURE LINE</color>",font,outline,3.5f,11);
+        CreateLabel(gallery.transform,"Pump hall upper route",new Vector3(-23.2f,25.5f,0),"<color=#F3C77A>PUMP HALL</color>\n<size=78%>Sluice permission required.</size>",font,outline,3.6f,9);
+        GameObject firstVent=NewObject("Lower pressure vent",gallery.transform,new Vector3(-47.4f,13,0));
+        var vent=Undo.AddComponent<TimedSteamVent>(firstVent);vent.initialDelay=.8f;
+        GameObject secondVent=NewObject("Upper pressure vent",gallery.transform,new Vector3(-31.5f,17,0));
+        var vent2=Undo.AddComponent<TimedSteamVent>(secondVent);vent2.initialDelay=2.0f;
+        foreach(var p in new[]{new Vector3(-66,18.1f,0),new Vector3(-51,16f,0),new Vector3(-38,18.4f,0),new Vector3(-24,23f,0)})CreateWarmLight(gallery.transform,p,"Pressure gallery lamp");
+        AddProofingBeacon(gallery.transform,rest,new Vector3(-25.5f,20.35f,0),"High pressure recovery beacon");
+        GameObject prize=InstantiatePrefab(coin,gallery.transform,new Vector3(-66,16.25f,0));prize.name="Overflow ledger cache";ConfigureRegionCoin(prize,"pressure-overflow-cache",18);
+        CreateRailEncounter(gallery.transform,warrior,"Overflow ledge guard",new Vector3(-65.5f,16.25f,0),new Vector3(-66,16.4f,0),new Vector2(8,5),1,1.5f);
+        CreateRailEncounter(gallery.transform,crow,"West riser crow",new Vector3(-59.8f,16.4f,0),new Vector3(-59.5f,14.5f,0),new Vector2(7,5),2,1.8f);
+        CreateRailEncounter(gallery.transform,thrower,"Steam gallery skirmisher",new Vector3(-39.5f,16.25f,0),new Vector3(-40f,16.5f,0),new Vector2(8,5),2,1f);
+        CreateRailEncounter(gallery.transform,warrior,"Upper pressure guard",new Vector3(-32.5f,18.25f,0),new Vector3(-33,18.2f,0),new Vector2(8,5),1,1.6f);
+        CreateRailEncounter(gallery.transform,flyer,"Far pressure scout",new Vector3(-22.5f,24f,0),new Vector3(-22f,21.5f,0),new Vector2(5,5),2,1.8f);
+        EditorSceneManager.MarkSceneDirty(scene);Undo.CollapseUndoOperations(group);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("PRESSURE LOCK EXPANDED: same permanent valve raises narrow lift, upper galleries and two telegraphed vents, five localized encounters, optional overflow ledge, relocated existing Pump Hall gate.");
+    }
+
+    [MenuItem("Tools/Room Design/Author Pancake Dropfields")]
+    private static void AuthorPancakeDropfields()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        const string path="Assets/Scenes/DropfieldCrosswind.unity",postPath="Assets/Scenes/DropfieldWatchPost.unity";
+        Sprite art=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/PancakeDropfieldsBackdrop.png");
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab");
+        GameObject thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab");
+        GameObject flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab");
+        GameObject rest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        GameObject coin=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(art==null||portal==null||warrior==null||thrower==null||flyer==null||rest==null||coin==null||font==null||outline==null)return;
+        foreach(string target in new[]{path,postPath})
+        {
+            bool safe=target==postPath;string roomName=safe?"Dropfields - Watch Post":"Dropfields - Crosswind Trenches";
+            if(AssetDatabase.LoadAssetAtPath<SceneAsset>(target)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/Castle8.unity",target))return;
+            Scene scene=EditorSceneManager.OpenScene(target,OpenSceneMode.Single);var roots=scene.GetRootGameObjects();
+            if(roots.Any(x=>x.name==roomName))continue;
+            GameObject old=roots.SingleOrDefault(x=>x.name=="Sky Archive");
+            Tilemap ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+            PolygonCollider2D bounds=roots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+            TileBase floor=ground?.GetTile(new Vector3Int(-64,0,0)),wall=ground?.GetTile(new Vector3Int(-87,3,0));
+            if(old==null||ground==null||bounds==null||floor==null||wall==null)return;
+            Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author "+roomName);
+            Undo.DestroyObjectImmediate(old);GameObject root=NewObject(roomName,null,Vector3.zero);
+            RebuildFlatChapterTerrain(ground,bounds,floor,wall,safe?-54:32);
+            if(safe){
+                CreateDropfieldVista(root.transform,art,new Vector3(-70.5f,5,0),34,18,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),
+                    "DropfieldCrosswind","DropfieldWatchPosttoDropfieldCrosswind","DropfieldCrosswindtoDropfieldWatchPost",false);
+                AddProofingBeacon(root.transform,rest,new Vector3(-70,2.35f,0),"Watch post recovery beacon");
+                CreateLabel(root.transform,"Watch post title",new Vector3(-74.5f,7.3f,0),"<color=#F3C77A><b>WATCH POST</b></color>\n<size=80%>A brief shelter above the exposed front.</size>",font,outline,4.8f,12);
+                CreateWarmLight(root.transform,new Vector3(-70,4.5f,0),"Watch post lamp");
+                GameObject cache=InstantiatePrefab(coin,root.transform,new Vector3(-59,2.25f,0));cache.name="Watch post cache";ConfigureRegionCoin(cache,"dropfields-watch-post-cache",12);
+            }else{
+                for(int x=-87;x<=32;x++)ground.SetTile(new Vector3Int(x,12,0),null);
+                RailLedge(ground,floor,-87,32,29);
+                for(int y=13;y<=29;y++){ground.SetTile(new Vector3Int(-87,y,0),wall);ground.SetTile(new Vector3Int(32,y,0),wall);}
+                // Two broad cuts through the battlefield. Both have a lower recovery path.
+                for(int x=-51;x<=-35;x++)ground.SetTile(new Vector3Int(x,0,0),null);
+                RailLedge(ground,floor,-51,-35,-4);for(int y=-4;y<=0;y++){ground.SetTile(new Vector3Int(-52,y,0),wall);ground.SetTile(new Vector3Int(-34,y,0),wall);}
+                RailLedge(ground,floor,-50,-47,-2);RailLedge(ground,floor,-40,-35,-2);
+                for(int x=-5;x<=5;x++)ground.SetTile(new Vector3Int(x,0,0),null);
+                RailLedge(ground,floor,-5,5,-3);for(int y=-3;y<=0;y++){ground.SetTile(new Vector3Int(-6,y,0),wall);ground.SetTile(new Vector3Int(6,y,0),wall);}
+                RailLedge(ground,floor,-4,-2,-1);RailLedge(ground,floor,2,5,-1);
+                // The high route offers two long air-Dash shortcuts, with exposed alternate ground routes beneath.
+                RailLedge(ground,floor,-75,-70,2);RailLedge(ground,floor,-67,-62,4);RailLedge(ground,floor,-59,-54,6);
+                RailLedge(ground,floor,-47,-40,6);RailLedge(ground,floor,-37,-32,8);RailLedge(ground,floor,-29,-24,10);
+                RailLedge(ground,floor,-20,-15,8);RailLedge(ground,floor,-12,-8,6);RailLedge(ground,floor,-1,5,6);
+                RailLedge(ground,floor,8,13,8);RailLedge(ground,floor,16,20,8);RailLedge(ground,floor,24,31,8);
+                // Reach the upper track without a long Dash via ground-side recovery ramps.
+                RailLedge(ground,floor,-33,-29,2);RailLedge(ground,floor,-26,-23,4);RailLedge(ground,floor,-22,-21,6);
+                RailLedge(ground,floor,8,12,2);RailLedge(ground,floor,15,21,4);RailLedge(ground,floor,22,23,6);
+                RefreshSyrupCollision(ground);Undo.RecordObject(bounds,"Fit exposed dropfields confiner");
+                bounds.pathCount=1;bounds.SetPath(0,new[]{
+                    (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-6,0)),
+                    (Vector2)bounds.transform.InverseTransformPoint(new Vector3(33,-6,0)),
+                    (Vector2)bounds.transform.InverseTransformPoint(new Vector3(33,30,0)),
+                    (Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,30,0))});
+                CreateDropfieldVista(root.transform,art,new Vector3(-57,11,0),60,37,false);
+                CreateDropfieldVista(root.transform,art,new Vector3(3,11,0),60,37,true);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),
+                    "YeastRestOven","DropfieldCrosswindtoYeastRestOven","YeastRestOventoDropfieldCrosswind",false);
+                AddFreightDoor(root.transform,portal,new Vector3(29,11.55f,0),new Vector3(30.5f,10.8f,0),
+                    "DropfieldWatchPost","DropfieldCrosswindtoDropfieldWatchPost","DropfieldWatchPosttoDropfieldCrosswind",false);
+                AddProofingBeacon(root.transform,rest,new Vector3(-78,2.35f,0),"Crosswind entry beacon");
+                AddProofingBeacon(root.transform,rest,new Vector3(-24.3f,12.35f,0),"Ridge recovery beacon");
+                CreateLabel(root.transform,"Dropfield arrival",new Vector3(-76.7f,7.6f,0),"<color=#F3C77A><b>PANCAKE DROPFIELDS</b></color>\n<size=80%>Keep moving. Watch the warning marks.</size>",font,outline,5,14);
+                CreateLabel(root.transform,"First air-dash sign",new Vector3(-56,10.9f,0),"<color=#D4E7DE>AIR DASH ACROSS THE CUT</color>\n<size=78%>Or take the lower trench.</size>",font,outline,3.7f,12);
+                CreateLabel(root.transform,"First trench marker",new Vector3(-43.5f,1.0f,0),"<color=#D4E7DE>ABANDONED TRENCH</color>",font,outline,3.6f,12);
+                CreateLabel(root.transform,"Ridge warning",new Vector3(-27,16.0f,0),"<color=#F3C77A>PORTAL DROPS</color>\n<size=78%>Blue portal, amber mark: move clear before the fall.</size>",font,outline,3.7f,12);
+                CreateLabel(root.transform,"Second air-dash sign",new Vector3(-10,11.6f,0),"<color=#D4E7DE>CROSSWIND GAP</color>\n<size=78%>Jump and air Dash, or climb from below.</size>",font,outline,3.6f,12);
+                CreateLabel(root.transform,"Watch Post entry",new Vector3(28.8f,15f,0),"<color=#F3C77A>WATCH POST</color>",font,outline,4f,10);
+                foreach(var p in new[]{new Vector3(-78,4,0),new Vector3(-24.1f,14,0),new Vector3(29,13,0)})CreateWarmLight(root.transform,p,"Dropfield shelter lamp");
+                GameObject upper=InstantiatePrefab(coin,root.transform,new Vector3(-24.8f,12.25f,0));upper.name="Exposed ridge cache";ConfigureRegionCoin(upper,"dropfield-ridge-cache",20);
+                GameObject lower=InstantiatePrefab(coin,root.transform,new Vector3(-43.5f,-1.9f,0));lower.name="Abandoned trench cache";ConfigureRegionCoin(lower,"dropfield-trench-cache",15);
+                GameObject v=NewObject("Trench portal drop",root.transform,new Vector3(-48.5f,-1,0));var v1=Undo.AddComponent<TimedPortalDrop>(v);v1.initialDelay=1f;v1.dropHeight=6.5f;v1.quietSeconds=3.4f;
+                v=NewObject("Ridge portal drop",root.transform,new Vector3(-27,11,0));var v2=Undo.AddComponent<TimedPortalDrop>(v);v2.initialDelay=2.2f;v2.dropHeight=7f;
+                v=NewObject("Crosswind low portal drop",root.transform,new Vector3(.1f,-2,0));var v3=Undo.AddComponent<TimedPortalDrop>(v);v3.initialDelay=3.1f;v3.dropHeight=5.7f;v3.quietSeconds=4.6f;
+                CreateRailEncounter(root.transform,warrior,"Outpost raider",new Vector3(-72.5f,4.25f,0),new Vector3(-73,4.4f,0),new Vector2(8,5),1,1.6f);
+                CreateRailEncounter(root.transform,thrower,"Mesa skirmisher",new Vector3(-64,6.25f,0),new Vector3(-64.5f,6.3f,0),new Vector2(8,5),2,1);
+                CreateRailEncounter(root.transform,flyer,"First gap air patrol",new Vector3(-49,11.5f,0),new Vector3(-50,8.6f,0),new Vector2(10,6),2,2);
+                CreateRailEncounter(root.transform,warrior,"Trench raider",new Vector3(-43.5f,-1.75f,0),new Vector3(-43.5f,-1.2f,0),new Vector2(8,5),1,1.6f);
+                CreateRailEncounter(root.transform,thrower,"Ridge skirmisher",new Vector3(-34.5f,10.25f,0),new Vector3(-35,10.3f,0),new Vector2(8,5),2,1);
+                CreateRailEncounter(root.transform,flyer,"Crosswind air scout",new Vector3(-17,13.5f,0),new Vector3(-18,10.4f,0),new Vector2(9,7),2,2);
+                CreateRailEncounter(root.transform,warrior,"Lower plateau guard",new Vector3(-25,6.25f,0),new Vector3(-25,6.3f,0),new Vector2(7,5),1,1.5f);
+                CreateRailEncounter(root.transform,thrower,"Watchline thrower",new Vector3(12,10.25f,0),new Vector3(11.5f,10.5f,0),new Vector2(8,5),2,1);
+                CreateRailEncounter(root.transform,flyer,"Far watch area scout",new Vector3(24,13.5f,0),new Vector3(24.1f,10.4f,0),new Vector2(6,6),2,2);
+            }
+            Undo.CollapseUndoOperations(group);EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene))return;
+        }
+        Scene oven=EditorSceneManager.OpenScene("Assets/Scenes/YeastRestOven.unity",OpenSceneMode.Single);
+        if(!oven.GetRootGameObjects().Any(x=>x.name=="Dropfields passage"))
+        {
+            GameObject root=NewObject("Dropfields passage",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(-58.1f,3.55f,0),new Vector3(-62.1f,2.8f,0),
+                "DropfieldCrosswind","YeastRestOventoDropfieldCrosswind","DropfieldCrosswindtoYeastRestOven",false);
+            CreateLabel(root.transform,"Dropfields passage sign",new Vector3(-58.1f,7.4f,0),"<color=#D4E7DE>PANCAKE DROPFIELDS</color>\n<size=78%>Beyond the shelter lies the exposed front.</size>",font,outline,3.5f,11);
+            CreateWarmLight(root.transform,new Vector3(-58.1f,4.5f,0),"Dropfields passage lamp");
+            EditorSceneManager.MarkSceneDirty(oven);if(!EditorSceneManager.SaveScene(oven))return;
+        }
+        var build=EditorBuildSettings.scenes.ToList();
+        foreach(string target in new[]{path,postPath}){int index=build.FindIndex(x=>x.path==target);if(index<0)build.Add(new EditorBuildSettingsScene(target,true));else build[index].enabled=true;}
+        EditorBuildSettings.scenes=build.ToArray();EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        Debug.Log("PANCAKE DROPFIELDS AUTHORED: 120-unit open crosswind battlefield, two high Dash crossings and low recovery routes, nine local enemies, three actual telegraphed portal drops, two caches and a safe Watch Post.");
+    }
+    [MenuItem("Tools/Room Design/Author Dropfields Lift Works")]
+    private static void AuthorDropfieldsLiftWorks(){
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        const string path="Assets/Scenes/DropfieldLiftWorks.unity",landingPath="Assets/Scenes/DropfieldDispatchLanding.unity";
+        // Use the existing original freight-workplace panorama while the new region's dressing is finalized.
+        Sprite art=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/FreightDepotBackdrop.png"),winch=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/FreightControlWinch.png");
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab"),rest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab"),coin=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab"),thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab"),flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(art==null||winch==null||portal==null||rest==null||coin==null||warrior==null||thrower==null||flyer==null||font==null||outline==null)return;
+        foreach(string target in new[]{path,landingPath}){
+            bool safe=target==landingPath;string name=safe?"Dropfields - Dispatch Landing":"Dropfields - Lift Works";
+            if(AssetDatabase.LoadAssetAtPath<SceneAsset>(target)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/Castle8.unity",target))return;
+            Scene scene=EditorSceneManager.OpenScene(target,OpenSceneMode.Single);var roots=scene.GetRootGameObjects();if(roots.Any(x=>x.name==name))continue;
+            var old=roots.SingleOrDefault(x=>x.name=="Sky Archive");var ground=roots.SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();var bounds=roots.SingleOrDefault(x=>x.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+            TileBase floor=ground?.GetTile(new Vector3Int(-64,0,0)),wall=ground?.GetTile(new Vector3Int(-87,3,0));Sprite tile=ground?.GetSprite(new Vector3Int(-64,0,0));
+            if(old==null||ground==null||bounds==null||floor==null||wall==null||tile==null)return;
+            Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author "+name);Undo.DestroyObjectImmediate(old);GameObject root=NewObject(name,null,Vector3.zero);RebuildFlatChapterTerrain(ground,bounds,floor,wall,safe?-54:32);
+            if(safe){
+                LiftWorksVista(root.transform,art,new Vector3(-70.5f,5,0),34,18,false);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),"DropfieldLiftWorks","DropfieldDispatchLandingtoDropfieldLiftWorks","DropfieldLiftWorkstoDropfieldDispatchLanding",false);
+                AddProofingBeacon(root.transform,rest,new Vector3(-70,2.35f,0),"Dispatch landing refuge beacon");CreateWarmLight(root.transform,new Vector3(-70,4.4f,0),"Dispatch shelter lamp");
+                CreateLabel(root.transform,"Dispatch landing title",new Vector3(-74.5f,7.4f,0),"<color=#F3C77A><b>DISPATCH LANDING</b></color>\n<size=80%>The freight lifts meet here.</size>",font,outline,4.8f,12);
+                var reward=InstantiatePrefab(coin,root.transform,new Vector3(-59,2.25f,0));reward.name="Dispatch landing cache";ConfigureRegionCoin(reward,"dropfields-dispatch-landing-cache",12);
+            }else{
+                for(int x=-87;x<=32;x++)ground.SetTile(new Vector3Int(x,12,0),null);RailLedge(ground,floor,-87,32,31);
+                for(int y=13;y<=31;y++){ground.SetTile(new Vector3Int(-87,y,0),wall);ground.SetTile(new Vector3Int(32,y,0),wall);}
+                // Loading approach, suspended trolley crossing and a lower recovery cut.
+                for(int x=-51;x<=-34;x++)ground.SetTile(new Vector3Int(x,0,0),null);RailLedge(ground,floor,-51,-34,-3);for(int y=-3;y<=0;y++){ground.SetTile(new Vector3Int(-52,y,0),wall);ground.SetTile(new Vector3Int(-33,y,0),wall);}
+                RailLedge(ground,floor,-51,-48,-1);RailLedge(ground,floor,-39,-34,-1);
+                RailLedge(ground,floor,-75,-70,2);RailLedge(ground,floor,-67,-62,4);RailLedge(ground,floor,-59,-54,6);
+                RailLedge(ground,floor,-31,-25,6);RailLedge(ground,floor,-22,-17,8);
+                RailLedge(ground,floor,-32,-29,2);RailLedge(ground,floor,-26,-23,4);RailLedge(ground,floor,-20,-16,4);
+                // The second lift travels vertically from lower deck to overhead dispatch cranes.
+                RailLedge(ground,floor,-22,-18,19);RailLedge(ground,floor,-8,-1,19);RailLedge(ground,floor,2,7,21);RailLedge(ground,floor,10,15,19);RailLedge(ground,floor,18,24,17);RailLedge(ground,floor,27,31,19);
+                // Lower maintenance return and winch-operated optional load shelf.
+                RailLedge(ground,floor,-16,-12,2);RailLedge(ground,floor,-3,2,2);RailLedge(ground,floor,8,12,2);RailLedge(ground,floor,20,25,6);RailLedge(ground,floor,27,31,2);
+                RefreshSyrupCollision(ground);Undo.RecordObject(bounds,"Fit lift works confiner");bounds.pathCount=1;bounds.SetPath(0,new[]{(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-5,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(33,-5,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(33,32,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,32,0))});
+                LiftWorksVista(root.transform,art,new Vector3(-57,12,0),60,38,false);LiftWorksVista(root.transform,art,new Vector3(3,12,0),60,38,true);
+                AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),"DropfieldWatchPost","DropfieldLiftWorkstoDropfieldWatchPost","DropfieldWatchPosttoDropfieldLiftWorks",false);
+                AddFreightDoor(root.transform,portal,new Vector3(29,22.55f,0),new Vector3(30.5f,21.8f,0),"DropfieldDispatchLanding","DropfieldLiftWorkstoDropfieldDispatchLanding","DropfieldDispatchLandingtoDropfieldLiftWorks",false);
+                NewLiftWorksMover(root.transform,tile,ground.gameObject.layer,"Suspended loading trolley",new Vector2(-51.5f,7.5f),new Vector2(-35.5f,7.5f),2.5f);
+                NewLiftWorksMover(root.transform,tile,ground.gameObject.layer,"Dispatch counterweight lift",new Vector2(-13.5f,9.5f),new Vector2(-13.5f,19.5f),2f);
+                AddProofingBeacon(root.transform,rest,new Vector3(-78,2.35f,0),"Lift works entry beacon");AddProofingBeacon(root.transform,rest,new Vector3(-28.5f,8.35f,0),"Loading deck beacon");AddProofingBeacon(root.transform,rest,new Vector3(30.2f,21.35f,0),"Dispatch upper landing beacon");
+                CreateLabel(root.transform,"Lift works title",new Vector3(-76.5f,7.6f,0),"<color=#F3C77A><b>LIFT WORKS</b></color>\n<size=80%>Cross the suspended freight yard.</size>",font,outline,4.8f,14);
+                CreateLabel(root.transform,"Trolley hint",new Vector3(-56.5f,11.1f,0),"<color=#D4E7DE>LOADING TROLLEY</color>\n<size=78%>Board when it reaches the deck.</size>",font,outline,3.6f,12);
+                CreateLabel(root.transform,"Upper lift hint",new Vector3(-20,13.2f,0),"<color=#D4E7DE>COUNTERWEIGHT LIFT</color>\n<size=78%>Ride to the dispatch cranes.</size>",font,outline,3.6f,13);
+                CreateLabel(root.transform,"West shelf sign",new Vector3(-20,24.5f,0),"<color=#F3C77A>CRANE SERVICE SHELF</color>",font,outline,3.5f,10);
+                CreateLabel(root.transform,"Lower passage sign",new Vector3(-44,2.4f,0),"<color=#D4E7DE>LOWER LOADING CUT</color>",font,outline,3.4f,12);
+                CreateLabel(root.transform,"Dispatch door sign",new Vector3(29,26,0),"<color=#F3C77A>DISPATCH LANDING</color>",font,outline,3.8f,10);
+                foreach(var p in new[]{new Vector3(-78,4.4f,0),new Vector3(-28.5f,10.4f,0),new Vector3(-20,23,0),new Vector3(30,23.4f,0)})CreateWarmLight(root.transform,p,"Lift works lamp");
+                var high=InstantiatePrefab(coin,root.transform,new Vector3(-20,21.25f,0));high.name="Crane service cache";ConfigureRegionCoin(high,"dropfields-crane-shelf-cache",20);
+                var low=InstantiatePrefab(coin,root.transform,new Vector3(-44,-.75f,0));low.name="Loading cut cache";ConfigureRegionCoin(low,"dropfields-loading-cut-cache",12);
+                var chainCache=InstantiatePrefab(coin,root.transform,new Vector3(22.5f,8.25f,0));chainCache.name="Winch cargo cache";ConfigureRegionCoin(chainCache,"dropfields-winch-cargo-cache",18);chainCache.SetActive(false);
+                GameObject load=NewObject("Hanging service cargo",root.transform,new Vector3(16.5f,11.5f,0));load.layer=ground.gameObject.layer;var loadBox=Undo.AddComponent<BoxCollider2D>(load);loadBox.size=new Vector2(5,1);var loadSprite=Undo.AddComponent<SpriteRenderer>(load);loadSprite.sprite=tile;loadSprite.drawMode=SpriteDrawMode.Tiled;loadSprite.size=new Vector2(5,1);loadSprite.sortingLayerName="Ground Structure";loadSprite.color=new Color(.88f,.61f,.39f);
+                GameObject chain=CreateMillhandControl(root.transform,winch,font,outline,"Lift works service chain","dropfield-service-load","SERVICE CARGO CHAIN",new Vector3(13,2.35f,0));var settings=new SerializedObject(chain.GetComponent<MillhandPullSwitch>());settings.FindProperty("movingLoad").objectReferenceValue=load.transform;settings.FindProperty("pulledLocalPosition").vector3Value=new Vector3(16.5f,4.5f,0);var reveals=settings.FindProperty("revealAfterPull");reveals.arraySize=1;reveals.GetArrayElementAtIndex(0).objectReferenceValue=chainCache;settings.ApplyModifiedProperties();
+                CreateRailEncounter(root.transform,warrior,"Loading gang guard",new Vector3(-72.5f,4.25f,0),new Vector3(-73,4.4f,0),new Vector2(8,5),1,1.6f);
+                CreateRailEncounter(root.transform,thrower,"Trolley deck skirmisher",new Vector3(-64,6.25f,0),new Vector3(-64,6.4f,0),new Vector2(8,5),2,1f);
+                CreateRailEncounter(root.transform,flyer,"Hanging crane scout",new Vector3(-43,12,0),new Vector3(-43,9.4f,0),new Vector2(10,6),2,2f);
+                CreateRailEncounter(root.transform,warrior,"Cut service guard",new Vector3(-44,-.75f,0),new Vector3(-44,0,0),new Vector2(8,5),1,1.6f);
+                CreateRailEncounter(root.transform,thrower,"Counterweight deck watch",new Vector3(-19,10.25f,0),new Vector3(-19,10.4f,0),new Vector2(8,5),2,1f);
+                CreateRailEncounter(root.transform,flyer,"High lift patrol",new Vector3(-8,24,0),new Vector3(-8,21.8f,0),new Vector2(9,6),2,2f);
+                CreateRailEncounter(root.transform,warrior,"Dispatch crane guard",new Vector3(5,23.25f,0),new Vector3(5,23.4f,0),new Vector2(8,5),1,1.7f);
+                CreateRailEncounter(root.transform,thrower,"Maintenance floor guard",new Vector3(-1,4.25f,0),new Vector3(-1,4.4f,0),new Vector2(8,5),2,1f);
+                CreateRailEncounter(root.transform,warrior,"Winch cargo guard",new Vector3(23,8.25f,0),new Vector3(23,8.4f,0),new Vector2(8,5),1,1.7f);
+            }
+            Undo.CollapseUndoOperations(group);EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene))return;
+        }
+        Scene post=EditorSceneManager.OpenScene("Assets/Scenes/DropfieldWatchPost.unity",OpenSceneMode.Single);
+        if(!post.GetRootGameObjects().Any(x=>x.name=="Lift Works passage")){
+            GameObject root=NewObject("Lift Works passage",null,Vector3.zero);AddFreightDoor(root.transform,portal,new Vector3(-57,3.55f,0),new Vector3(-60.5f,2.8f,0),"DropfieldLiftWorks","DropfieldWatchPosttoDropfieldLiftWorks","DropfieldLiftWorkstoDropfieldWatchPost",false);
+            CreateLabel(root.transform,"Lift works passage sign",new Vector3(-57,7.4f,0),"<color=#D4E7DE>LIFT WORKS</color>",font,outline,3.8f,10);EditorSceneManager.MarkSceneDirty(post);if(!EditorSceneManager.SaveScene(post))return;
+        }
+        var build=EditorBuildSettings.scenes.ToList();foreach(string target in new[]{path,landingPath}){int i=build.FindIndex(x=>x.path==target);if(i<0)build.Add(new EditorBuildSettingsScene(target,true));else build[i].enabled=true;}EditorBuildSettings.scenes=build.ToArray();EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        Debug.Log("LIFT WORKS AUTHORED: broad industrial chamber, nine localized foes, horizontal trolley, counterweight lift, optional Millhand load and lower cut, Dispatch Landing refuge.");
+    }
+    private static void LiftWorksVista(Transform parent,Sprite art,Vector3 pos,float width,float height,bool flip){GameObject go=NewObject("Lift works freight panorama",parent,pos);var r=Undo.AddComponent<SpriteRenderer>(go);r.sprite=art;r.sortingLayerName="Background";r.sortingOrder=8;r.flipX=flip;r.color=new Color(.79f,.67f,.61f);go.transform.localScale=new Vector3(width/art.bounds.size.x,height/art.bounds.size.y,1);}
+    private static void NewLiftWorksMover(Transform parent,Sprite tile,int layer,string name,Vector2 start,Vector2 end,float speed){
+        var go=NewObject(name,parent,start);go.layer=layer;var sr=Undo.AddComponent<SpriteRenderer>(go);sr.sprite=tile;sr.drawMode=SpriteDrawMode.Tiled;sr.size=new Vector2(5,1);sr.sortingLayerName="Ground Structure";sr.sortingOrder=1;sr.color=new Color(.93f,.66f,.40f);var box=Undo.AddComponent<BoxCollider2D>(go);box.size=new Vector2(5,1);var body=Undo.AddComponent<Rigidbody2D>(go);body.bodyType=RigidbodyType2D.Kinematic;var move=Undo.AddComponent<MovingPlatform2D>(go);move.speed=speed;move.snapToFirstWaypointOnStart=true;move.waypoint1=NewObject(name+" start",parent,start).transform;move.waypoint2=NewObject(name+" end",parent,end).transform;
+    }
+    private static void CreateDropfieldVista(Transform parent,Sprite art,Vector3 pos,float width,float height,bool flip)
+    {
+        GameObject obj=NewObject("Original dropfield vista",parent,pos);var sr=Undo.AddComponent<SpriteRenderer>(obj);sr.sprite=art;
+        sr.sortingLayerName="Background";sr.sortingOrder=8;sr.flipX=flip;sr.color=new Color(.80f,.83f,.86f);
+        obj.transform.localScale=new Vector3(width/art.bounds.size.x,height/art.bounds.size.y,1);
+    }
+
+    [MenuItem("Tools/Room Design/Polish Dropfields Return Clearance")]
+    private static void PolishDropfieldsReturnClearance()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        Scene scene=EditorSceneManager.OpenScene("Assets/Scenes/DropfieldCrosswind.unity",OpenSceneMode.Single);
+        Tilemap ground=scene.GetRootGameObjects().SingleOrDefault(x=>x.name=="Ground")?.GetComponentInChildren<Tilemap>();
+        if(ground==null||!scene.GetRootGameObjects().Any(x=>x.name=="Dropfields - Crosswind Trenches"))return;
+        Undo.RegisterCompleteObjectUndo(ground,"Open lower return between staggered terraces");
+        ground.SetTile(new Vector3Int(21,8,0),null);ground.SetTile(new Vector3Int(21,6,0),null);
+        TileBase support=ground.GetTile(new Vector3Int(19,4,0));if(support!=null){ground.SetTile(new Vector3Int(20,4,0),support);ground.SetTile(new Vector3Int(21,4,0),support);}
+        RefreshSyrupCollision(ground);EditorSceneManager.MarkSceneDirty(scene);
+        if(EditorSceneManager.SaveScene(scene))Debug.Log("Dropfields return clearance polished: staggered upper lip and lower descent remove a physical trap.");
+    }
+
+
+    [MenuItem("Tools/Room Design/Author Pancake King Arena")]
+    private static void AuthorPancakeKingArena()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        const string path="Assets/Scenes/DropfieldRoyalDispatch.unity", landingPath="Assets/Scenes/DropfieldDispatchLanding.unity";
+        if(AssetDatabase.LoadAssetAtPath<SceneAsset>(landingPath)==null)return;
+        Sprite vista=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/FreightDepotBackdrop.png");
+        Sprite king=AssetDatabase.LoadAllAssetsAtPath("Assets/Art/Enemies/RocketPack/Pancake Jetpack.png").OfType<Sprite>().FirstOrDefault();
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab"),rest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+        Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(vista==null||king==null||portal==null||rest==null||font==null||outline==null){Debug.LogError("Royal Dispatch assets missing.");return;}
+        if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/Castle8.unity",path))return;
+        Scene room=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);var roots=room.GetRootGameObjects();
+        if(!roots.Any(r=>r.name=="Dropfields - Royal Dispatch"))
+        {
+            var old=roots.SingleOrDefault(r=>r.name=="Sky Archive");var ground=roots.SingleOrDefault(r=>r.name=="Ground")?.GetComponentInChildren<Tilemap>();
+            var bounds=roots.SingleOrDefault(r=>r.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+            TileBase floor=ground?.GetTile(new Vector3Int(-64,0,0)),wall=ground?.GetTile(new Vector3Int(-87,3,0));
+            Sprite tile=ground?.GetSprite(new Vector3Int(-64,0,0));
+            if(old==null||ground==null||bounds==null||floor==null||wall==null||tile==null){Debug.LogError("Royal Dispatch template missing.");return;}
+            Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author Royal Dispatch Arena");
+            Undo.DestroyObjectImmediate(old);var root=NewObject("Dropfields - Royal Dispatch",null,Vector3.zero);
+            RebuildFlatChapterTerrain(ground,bounds,floor,wall,-17);
+            for(int x=-87;x<=-17;x++)ground.SetTile(new Vector3Int(x,12,0),null);
+            RailLedge(ground,floor,-87,-17,16);
+            for(int y=13;y<=16;y++){ground.SetTile(new Vector3Int(-87,y,0),wall);ground.SetTile(new Vector3Int(-17,y,0),wall);}
+            RailLedge(ground,floor,-65,-62,2);RailLedge(ground,floor,-38,-35,2);
+            RefreshSyrupCollision(ground);Undo.RecordObject(bounds,"Fit royal dispatch arena");
+            bounds.pathCount=1;bounds.SetPath(0,new[]{(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-3,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-16,-3,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-16,17,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,17,0))});
+            LiftWorksVista(root.transform,vista,new Vector3(-52,7,0),71,23,false);
+            AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),"DropfieldDispatchLanding","DropfieldRoyalDispatchtoDropfieldDispatchLanding","DropfieldDispatchLandingtoDropfieldRoyalDispatch",false);
+            AddProofingBeacon(root.transform,rest,new Vector3(-75.5f,2.35f,0),"Royal dispatch retry beacon");
+            CreateWarmLight(root.transform,new Vector3(-75.5f,4.4f,0),"Retry shelter lamp");
+            CreateLabel(root.transform,"Royal Dispatch title",new Vector3(-77,7.8f,0),"<color=#F3C77A><b>ROYAL DISPATCH</b></color>\n<size=80%>Rest before entering the flight deck.</size>",font,outline,4.8f,13);
+            CreateLabel(root.transform,"Flight deck instruction",new Vector3(-69,6.8f,0),"<color=#F3C77A>RED SIGNAL LAMPS</color>\n<size=76%>Bait the exhaust, dodge, then strike.</size>",font,outline,3.5f,12);
+            GameObject left=CreateFlightBarrier(root.transform,tile,-67),right=CreateFlightBarrier(root.transform,tile,-33);
+            NewLiftWorksMover(root.transform,tile,ground.gameObject.layer,"Royal horizontal cargo deck",new Vector2(-60,4.5f),new Vector2(-50,4.5f),2.4f);
+            NewLiftWorksMover(root.transform,tile,ground.gameObject.layer,"Royal counterweight deck",new Vector2(-42,4.5f),new Vector2(-42,9.5f),1.8f);
+            SpriteRenderer lamp0=CreateFlightLamp(root.transform,tile,font,outline,-59),lamp1=CreateFlightLamp(root.transform,tile,font,outline,-41);
+            GameObject reward=NewObject("Second Wind flight harness",root.transform,new Vector3(-24.5f,2.4f,0));
+            var trigger=Undo.AddComponent<BoxCollider2D>(reward);trigger.isTrigger=true;trigger.size=new Vector2(1.6f,2.5f);
+            var rewardArt=NewObject("Flight harness token",reward.transform,reward.transform.position);
+            var rr=Undo.AddComponent<SpriteRenderer>(rewardArt);rr.sprite=king;rr.sortingLayerName="NPCs";rr.sortingOrder=4;rr.color=new Color(.65f,1f,.92f);
+            rewardArt.transform.localScale=Vector3.one*(1.7f/king.bounds.size.y);
+            var item=Undo.AddComponent<SecondWindPickup>(reward);var itemData=new SerializedObject(item);itemData.FindProperty("requiredGauntletKey").stringValue=PancakeKingFlight.CompletionKey;itemData.ApplyModifiedProperties();
+            CreateLabel(reward.transform,"Flight harness reward label",new Vector3(-24.5f,5.1f,0),"<color=#A7FAE3>FLIGHT HARNESS</color>\n<size=75%>Second Wind</size>",font,outline,3.7f,9);
+            reward.SetActive(false);
+            GameObject boss=NewObject("Pancake King",root.transform,new Vector3(-50,7.2f,0));
+            boss.layer=LayerMask.NameToLayer("NPCs");var body=Undo.AddComponent<Rigidbody2D>(boss);body.bodyType=RigidbodyType2D.Kinematic;body.gravityScale=0;
+            var box=Undo.AddComponent<BoxCollider2D>(boss);box.size=new Vector2(4.4f,3.7f);box.isTrigger=true;
+            GameObject art=NewObject("Gilded flight harness prototype",boss.transform,boss.transform.position);
+            var render=Undo.AddComponent<SpriteRenderer>(art);render.sprite=king;render.sortingLayerName="NPCs";render.sortingOrder=2;art.transform.localScale=Vector3.one*(3.9f/king.bounds.size.y);
+            var fight=Undo.AddComponent<PancakeKingFlight>(boss);Undo.RecordObject(fight,"Configure royal flight");
+            fight.hp=12;fight.contactDamage=0;
+            var setting=new SerializedObject(fight);
+            var gates=setting.FindProperty("arenaGates");gates.arraySize=2;gates.GetArrayElementAtIndex(0).objectReferenceValue=left;gates.GetArrayElementAtIndex(1).objectReferenceValue=right;
+            var lamps=setting.FindProperty("lampIndicators");lamps.arraySize=2;lamps.GetArrayElementAtIndex(0).objectReferenceValue=lamp0;lamps.GetArrayElementAtIndex(1).objectReferenceValue=lamp1;
+            setting.FindProperty("completionReward").objectReferenceValue=reward;setting.FindProperty("hoverY").floatValue=7.2f;setting.ApplyModifiedProperties();
+            Undo.CollapseUndoOperations(group);EditorSceneManager.MarkSceneDirty(room);if(!EditorSceneManager.SaveScene(room))return;
+        }
+        Scene landing=EditorSceneManager.OpenScene(landingPath,OpenSceneMode.Single);
+        if(!landing.GetRootGameObjects().Any(r=>r.name=="Royal dispatch passage"))
+        {
+            var root=NewObject("Royal dispatch passage",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(-57,3.55f,0),new Vector3(-60.5f,2.8f,0),"DropfieldRoyalDispatch","DropfieldDispatchLandingtoDropfieldRoyalDispatch","DropfieldRoyalDispatchtoDropfieldDispatchLanding",false);
+            CreateLabel(root.transform,"Royal Dispatch sign",new Vector3(-57,7.4f,0),"<color=#F3C77A>ROYAL DISPATCH</color>",font,outline,3.8f,10);
+            EditorSceneManager.MarkSceneDirty(landing);if(!EditorSceneManager.SaveScene(landing))return;
+        }
+        var build=EditorBuildSettings.scenes.ToList();int idx=build.FindIndex(x=>x.path==path);
+        if(idx<0)build.Add(new EditorBuildSettingsScene(path,true));else build[idx].enabled=true;
+        EditorBuildSettings.scenes=build.ToArray();EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        Debug.Log("ROYAL DISPATCH AUTHORED: two cargo decks, red signal lamp exhaust mechanic, retry beacon and victory-only flight harness.");
+    }
+    [MenuItem("Tools/Room Design/Polish Royal Dispatch Presentation")]
+    private static void PolishRoyalDispatchPresentation()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        var scene=EditorSceneManager.OpenScene("Assets/Scenes/DropfieldRoyalDispatch.unity",OpenSceneMode.Single);
+        var king=scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<PancakeKingFlight>(true)).SingleOrDefault();
+        if(king==null)return;
+        Undo.RecordObject(king.transform,"Lower flight deck hover into view");
+        king.transform.position=new Vector3(king.transform.position.x,7.2f,0);
+        var data=new SerializedObject(king);data.FindProperty("hoverY").floatValue=7.2f;data.ApplyModifiedProperties();
+        EditorSceneManager.MarkSceneDirty(scene);if(EditorSceneManager.SaveScene(scene))Debug.Log("Royal Dispatch presentation polished: lower hover, readable red lenses, hero rendered in front and separated boss HUD.");
+    }
+
+    [MenuItem("Tools/Room Design/Polish Royal Dispatch Boarding")]
+    private static void PolishRoyalDispatchBoarding()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        var scene=EditorSceneManager.OpenScene("Assets/Scenes/DropfieldRoyalDispatch.unity",OpenSceneMode.Single);
+        var movers=scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<MovingPlatform2D>(true)).Where(x=>x.name=="Royal horizontal cargo deck"||x.name=="Royal counterweight deck").ToArray();
+        if(movers.Length!=2)return;
+        foreach(var mover in movers)
+        {
+            Undo.RecordObject(mover.transform,"Adjust boarding clearance");
+            Undo.RecordObject(mover.waypoint1,"Adjust boarding terminal");
+            var start=mover.waypoint1.position;start.y=4.5f;mover.waypoint1.position=start;mover.transform.position=start;
+            if(mover.name=="Royal horizontal cargo deck"){Undo.RecordObject(mover.waypoint2,"Adjust horizontal deck height");var end=mover.waypoint2.position;end.y=4.5f;mover.waypoint2.position=end;}
+        }
+        EditorSceneManager.MarkSceneDirty(scene);if(EditorSceneManager.SaveScene(scene))Debug.Log("Royal Dispatch boarding polished: both lower terminals reachable from existing two-unit steps; floor remains traversable.");
+    }
+    private static GameObject CreateFlightBarrier(Transform parent,Sprite tile,float x)
+    {
+        GameObject gate=NewObject("Royal flight arena barrier",parent,new Vector3(x,8.5f,0));
+        gate.layer=LayerMask.NameToLayer("Ground");var box=Undo.AddComponent<BoxCollider2D>(gate);box.size=new Vector2(1,15);
+        for(int y=1;y<16;y++)
+        {
+            var beam=NewObject("Royal barrier beam",gate.transform,new Vector3(x,y+.5f,0));
+            var sr=Undo.AddComponent<SpriteRenderer>(beam);sr.sprite=tile;sr.sortingLayerName="Ground Structure";sr.color=new Color(.86f,.56f,.27f);beam.transform.localScale=new Vector3(1/tile.bounds.size.x,1/tile.bounds.size.y,1);
+        }
+        gate.SetActive(false);return gate;
+    }
+    private static SpriteRenderer CreateFlightLamp(Transform parent,Sprite tile,TMP_FontAsset font,Material outline,float x)
+    {
+        var stand=NewObject("Red flight signal lamp",parent,new Vector3(x,3.0f,0));
+        var baseArt=Undo.AddComponent<SpriteRenderer>(stand);baseArt.sprite=tile;baseArt.color=new Color(.68f,.47f,.24f);baseArt.sortingLayerName="Background";baseArt.sortingOrder=10;
+        stand.transform.localScale=new Vector3(.75f/tile.bounds.size.x,3.25f/tile.bounds.size.y,1);
+        var glowing=NewObject("Powered red signal",parent,new Vector3(x,4.6f,0));var sr=Undo.AddComponent<SpriteRenderer>(glowing);
+        sr.sprite=tile;sr.color=new Color(1f,.13f,.09f);sr.sortingLayerName="Foreground";sr.sortingOrder=2;
+        glowing.transform.localScale=new Vector3(1.6f/tile.bounds.size.x,1.05f/tile.bounds.size.y,1);
+        CreateLabel(parent,"Signal lamp marker",new Vector3(x,6.2f,0),"<color=#FF9570>RED LAMP</color>",font,outline,3.3f,4.5f);
+        return sr;
+    }
+
+
+
+    [MenuItem("Tools/Room Design/Author Windspan and Return Shortcut")]
+    private static void AuthorWindspan()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        const string path="Assets/Scenes/DropfieldWindspan.unity",royalPath="Assets/Scenes/DropfieldRoyalDispatch.unity";
+        if(AssetDatabase.LoadAssetAtPath<SceneAsset>(royalPath)==null)return;
+        Sprite vista=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/PancakeDropfieldsBackdrop.png"),winch=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/FreightControlWinch.png");
+        GameObject portal=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/RoomTransition.prefab"),rest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Checkpoint.prefab"),coin=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Coin-Floating.prefab");
+        GameObject warrior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/PancakeWarrior.prefab"),thrower=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Pancake Thrower.prefab"),flyer=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Jetpack Pancake .prefab");
+        TMP_FontAsset font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");Material outline=AssetDatabase.LoadAssetAtPath<Material>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat");
+        if(vista==null||winch==null||portal==null||rest==null||coin==null||warrior==null||thrower==null||flyer==null||font==null||outline==null){Debug.LogError("Missing Windspan assets");return;}
+        if(AssetDatabase.LoadAssetAtPath<SceneAsset>(path)==null&&!AssetDatabase.CopyAsset("Assets/Scenes/Castle8.unity",path))return;
+        Scene room=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);var roots=room.GetRootGameObjects();
+        if(!roots.Any(r=>r.name=="Dropfields - Windspan"))
+        {
+            var old=roots.SingleOrDefault(r=>r.name=="Sky Archive");var ground=roots.SingleOrDefault(r=>r.name=="Ground")?.GetComponentInChildren<Tilemap>();
+            var bounds=roots.SingleOrDefault(r=>r.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+            TileBase floor=ground?.GetTile(new Vector3Int(-64,0,0)),wall=ground?.GetTile(new Vector3Int(-87,3,0));Sprite tile=ground?.GetSprite(new Vector3Int(-64,0,0));
+            if(old==null||ground==null||bounds==null||floor==null||wall==null||tile==null){Debug.LogError("Missing Windspan template");return;}
+            Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Author original Windspan causeway");Undo.DestroyObjectImmediate(old);
+            GameObject root=NewObject("Dropfields - Windspan",null,Vector3.zero);RebuildFlatChapterTerrain(ground,bounds,floor,wall,32);
+            for(int x=-87;x<=32;x++)ground.SetTile(new Vector3Int(x,12,0),null);RailLedge(ground,floor,-87,32,31);
+            for(int y=13;y<=31;y++){ground.SetTile(new Vector3Int(-87,y,0),wall);ground.SetTile(new Vector3Int(32,y,0),wall);}
+            // The first crossing has a survivable catch trench and a staircase back to the launch ledge.
+            for(int x=-51;x<=-41;x++)ground.SetTile(new Vector3Int(x,0,0),null);
+            RailLedge(ground,floor,-51,-41,-3);for(int y=-3;y<=0;y++){ground.SetTile(new Vector3Int(-52,y,0),wall);ground.SetTile(new Vector3Int(-40,y,0),wall);}
+            RailLedge(ground,floor,-51,-48,-1);
+            RailLedge(ground,floor,-75,-70,2);RailLedge(ground,floor,-67,-62,4);RailLedge(ground,floor,-59,-52,6);RailLedge(ground,floor,-43,-37,6);
+            // Far upper route twists around a high optional reward before reaching the return lift.
+            RailLedge(ground,floor,-34,-28,8);RailLedge(ground,floor,-25,-20,10);RailLedge(ground,floor,-17,-12,12);RailLedge(ground,floor,-9,-5,14);
+            RailLedge(ground,floor,-2,4,12);RailLedge(ground,floor,7,12,10);RailLedge(ground,floor,15,21,12);RailLedge(ground,floor,24,31,14);
+            // Lower service return. The main shutter stays released, so the taught burst is not repeatedly required.
+            RailLedge(ground,floor,-35,-30,2);RailLedge(ground,floor,-27,-22,4);RailLedge(ground,floor,-19,-14,2);RailLedge(ground,floor,-9,-4,4);
+            RailLedge(ground,floor,1,6,2);RailLedge(ground,floor,11,16,4);RailLedge(ground,floor,21,26,2);
+            RefreshSyrupCollision(ground);Undo.RecordObject(bounds,"Fit Windspan confiner");
+            bounds.pathCount=1;bounds.SetPath(0,new[]{(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,-5,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(33,-5,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(33,32,0)),(Vector2)bounds.transform.InverseTransformPoint(new Vector3(-87,32,0))});
+            CreateDropfieldVista(root.transform,vista,new Vector3(-57,13,0),60,38,false);CreateDropfieldVista(root.transform,vista,new Vector3(3,13,0),60,38,true);
+            AddFreightDoor(root.transform,portal,new Vector3(-83.84f,3.55f,0),new Vector3(-79.2f,2.8f,0),"DropfieldRoyalDispatch","DropfieldWindspantoDropfieldRoyalDispatch","DropfieldRoyalDispatchtoDropfieldWindspan",false);
+            AddFreightDoor(root.transform,portal,new Vector3(29,17.55f,0),new Vector3(30.5f,16.8f,0),"Castle2","DropfieldWindspantoCastle2","Castle2toDropfieldWindspan",false);
+            SetRegionDoorRequirement(root,"Castle2",WindspanReturnControl.PermitItemName);
+            AddProofingBeacon(root.transform,rest,new Vector3(-78,2.35f,0),"Windspan arrival beacon");
+            AddProofingBeacon(root.transform,rest,new Vector3(-55,8.35f,0),"Windspan launch recovery beacon");
+            AddProofingBeacon(root.transform,rest,new Vector3(-29.5f,10.35f,0),"Windspan ridge beacon");
+            AddProofingBeacon(root.transform,rest,new Vector3(27.1f,16.35f,0),"Windspan return landing beacon");
+            GameObject shutter=CreateWindspanShutter(root.transform,tile,-39);
+            Vector3 receiverPos=new Vector3(-46.5f,10.8f,0);var receiver=NewObject("Windspan burst receiver",root.transform,receiverPos);
+            var trigger=Undo.AddComponent<BoxCollider2D>(receiver);trigger.isTrigger=true;trigger.size=new Vector2(4.7f,4.6f);
+            var frame=new[]{CreateWindspanFrame(receiver.transform,tile,new Vector3(-2.35f,0),new Vector2(.25f,4.6f)),CreateWindspanFrame(receiver.transform,tile,new Vector3(2.35f,0),new Vector2(.25f,4.6f)),CreateWindspanFrame(receiver.transform,tile,new Vector3(0,2.3f),new Vector2(4.7f,.25f)),CreateWindspanFrame(receiver.transform,tile,new Vector3(0,-2.3f),new Vector2(4.7f,.25f))};
+            var indicator=CreateLabel(receiver.transform,"Windspan receiver instruction",new Vector3(-46.5f,14.1f,0),"<color=#A7FAE3>BURST RECEIVER</color>",font,outline,3.7f,11).GetComponent<TextMeshPro>();
+            var latch=Undo.AddComponent<WindspanBurstReceiver>(receiver);var receiverSettings=new SerializedObject(latch);receiverSettings.FindProperty("shutter").objectReferenceValue=shutter;receiverSettings.FindProperty("statusLabel").objectReferenceValue=indicator;
+            var lights=receiverSettings.FindProperty("indicators");lights.arraySize=frame.Length;for(int i=0;i<frame.Length;i++)lights.GetArrayElementAtIndex(i).objectReferenceValue=frame[i];receiverSettings.ApplyModifiedProperties();
+            CreateLabel(root.transform,"Windspan title",new Vector3(-76.5f,7.7f,0),"<color=#F3C77A><b>WINDSPAN</b></color>\n<size=80%>Cross the exposed freight causeway.</size>",font,outline,4.8f,13);
+            CreateLabel(root.transform,"Launch instruction",new Vector3(-55.5f,12.8f,0),"<color=#A7FAE3>SECOND WIND</color>\n<size=76%>Jump. Air Dash. Dash again.</size>",font,outline,3.9f,11);
+            CreateLabel(root.transform,"Catch trench instruction",new Vector3(-47.2f,3.0f,0),"<color=#D4E7DE>RECOVERY CUT</color>\n<size=75%>Climb west and try again.</size>",font,outline,3.3f,9);
+            CreateLabel(root.transform,"Ridge marker",new Vector3(-29.5f,15.5f,0),"<color=#F3C77A>FREIGHT RIDGE</color>",font,outline,3.7f,10);
+            CreateLabel(root.transform,"Upper archive marker",new Vector3(-7.5f,20,0),"<color=#F3C77A>HIGHWAY WATCH SHELF</color>",font,outline,3.7f,11);
+            CreateLabel(root.transform,"Lower service marker",new Vector3(-6.2f,9.0f,0),"<color=#D4E7DE>MAINTENANCE RETURN</color>",font,outline,3.4f,11);
+            var high=InstantiatePrefab(coin,root.transform,new Vector3(-7,16.25f,0));high.name="Windspan high cache";ConfigureWindspanCache(high,"windspan-high-cache",20);
+            var low=InstantiatePrefab(coin,root.transform,new Vector3(-6.2f,6.25f,0));low.name="Windspan maintenance cache";ConfigureWindspanCache(low,"windspan-maintenance-cache",14);
+            var catchReward=InstantiatePrefab(coin,root.transform,new Vector3(-45,-.75f,0));catchReward.name="Windspan catch cut cache";ConfigureWindspanCache(catchReward,"windspan-catch-cache",8);
+            GameObject terminal=NewObject("Windspan return lift control",root.transform,new Vector3(24.8f,16.35f,0));
+            var terminalArt=NewObject("Return lift winch",terminal.transform,new Vector3(24.8f,16.4f,0));var sr=Undo.AddComponent<SpriteRenderer>(terminalArt);sr.sprite=winch;sr.sortingLayerName="Foreground";sr.sortingOrder=0;terminalArt.transform.localScale=Vector3.one*(1.8f/winch.bounds.size.y);
+            var terminalLabel=CreateLabel(terminal.transform,"Return lift control instruction",new Vector3(24.6f,20f,0),"<color=#F3C77A>RETURN LIFT</color>",font,outline,3.7f,10).GetComponent<TextMeshPro>();
+            var control=Undo.AddComponent<WindspanReturnControl>(terminal);var controlSettings=new SerializedObject(control);controlSettings.FindProperty("statusLabel").objectReferenceValue=terminalLabel;controlSettings.ApplyModifiedProperties();
+            CreateRailEncounter(root.transform,warrior,"Windspan approach guard",new Vector3(-73,4.25f,0),new Vector3(-73,4.4f,0),new Vector2(8,5),1,1.6f);
+            CreateRailEncounter(root.transform,thrower,"Windspan west scout",new Vector3(-64,6.25f,0),new Vector3(-64,6.4f,0),new Vector2(7,4.5f),2,1f);
+            CreateRailEncounter(root.transform,warrior,"Windspan ridge sentry",new Vector3(-31.5f,10.25f,0),new Vector3(-31.5f,10.4f,0),new Vector2(7,5),1,1.6f);
+            CreateRailEncounter(root.transform,thrower,"Highway crossfire",new Vector3(-22,12.25f,0),new Vector3(-22,12.4f,0),new Vector2(8,5),2,1f);
+            CreateRailEncounter(root.transform,flyer,"Highway flight scout",new Vector3(-9,20.5f,0),new Vector3(-9,17.3f,0),new Vector2(10,7),2,2f);
+            CreateRailEncounter(root.transform,warrior,"Windspan east ledge guard",new Vector3(10,12.25f,0),new Vector3(10,12.4f,0),new Vector2(8,5),1,1.7f);
+            CreateRailEncounter(root.transform,thrower,"Windspan maintenance gunner",new Vector3(-8,6.25f,0),new Vector3(-8,6.4f,0),new Vector2(8,5),2,1f);
+            CreateRailEncounter(root.transform,warrior,"Windspan lower patrol",new Vector3(13,6.25f,0),new Vector3(13,6.4f,0),new Vector2(8,5),1,1.6f);
+            CreateRailEncounter(root.transform,flyer,"Freight lift air watch",new Vector3(20,17f,0),new Vector3(19,15,0),new Vector2(8,7),2,2f);
+            foreach(var p in new[]{new Vector3(-78,4.4f,0),new Vector3(-55,10.4f,0),new Vector3(-29.5f,12.4f,0),new Vector3(27.1f,18.4f,0)})CreateWarmLight(root.transform,p,"Windspan signal lamp");
+            Undo.CollapseUndoOperations(group);EditorSceneManager.MarkSceneDirty(room);if(!EditorSceneManager.SaveScene(room))return;
+        }
+        Scene royal=EditorSceneManager.OpenScene(royalPath,OpenSceneMode.Single);
+        if(!royal.GetRootGameObjects().Any(r=>r.name=="Windspan passage"))
+        {
+            GameObject root=NewObject("Windspan passage",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(-20.3f,3.55f,0),new Vector3(-23.4f,2.8f,0),"DropfieldWindspan","DropfieldRoyalDispatchtoDropfieldWindspan","DropfieldWindspantoDropfieldRoyalDispatch",false);
+            SetRegionDoorRequirement(root,"DropfieldWindspan",PlayerData.SecondWindItemName);
+            CreateLabel(root.transform,"Windspan sign",new Vector3(-20.8f,7.4f,0),"<color=#A7FAE3>WINDSPAN</color>",font,outline,3.8f,9);
+            EditorSceneManager.MarkSceneDirty(royal);if(!EditorSceneManager.SaveScene(royal))return;
+        }
+        Scene castle=EditorSceneManager.OpenScene("Assets/Scenes/Castle2.unity",OpenSceneMode.Single);
+        if(!castle.GetRootGameObjects().Any(r=>r.name=="Windspan return lift"))
+        {
+            // Western standing shelf: between existing beacon and aerial zone; no changes to legacy terrain or links.
+            var legacyGround=castle.GetRootGameObjects().SingleOrDefault(r=>r.name=="Ground")?.GetComponentInChildren<Tilemap>();
+            if(legacyGround==null||!legacyGround.HasTile(new Vector3Int(-71,0,0))||!legacyGround.HasTile(new Vector3Int(-74,0,0))){Debug.LogError("Crossroads return shelf no longer matches the inspected geometry.");return;}
+            var root=NewObject("Windspan return lift",null,Vector3.zero);
+            AddFreightDoor(root.transform,portal,new Vector3(-70.8f,3.55f,0),new Vector3(-73.7f,2.8f,0),"DropfieldWindspan","Castle2toDropfieldWindspan","DropfieldWindspantoCastle2",false);
+            SetRegionDoorRequirement(root,"DropfieldWindspan",WindspanReturnControl.PermitItemName);
+            CreateLabel(root.transform,"Windspan return lift sign",new Vector3(-70.8f,7.4f,0),"<color=#A7FAE3>WINDS PAN FREIGHT LIFT</color>".Replace("WINDS PAN","WINDSPAN"),font,outline,3.6f,9);
+            EditorSceneManager.MarkSceneDirty(castle);if(!EditorSceneManager.SaveScene(castle))return;
+        }
+        var build=EditorBuildSettings.scenes.ToList();int idx=build.FindIndex(x=>x.path==path);if(idx<0)build.Add(new EditorBuildSettingsScene(path,true));else build[idx].enabled=true;
+        EditorBuildSettings.scenes=build.ToArray();EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        Debug.Log("WINDSPAN AUTHORED: recoverable burst receiver crossing, shutter, nine local foes, high and lower routes, three caches, and two-way Crossroads freight shortcut.");
+    }
+    [MenuItem("Tools/Room Design/Polish Windspan Fixed Caches")]
+    private static void PolishWindspanFixedCaches()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))return;
+        var scene=EditorSceneManager.OpenScene("Assets/Scenes/DropfieldWindspan.unity",OpenSceneMode.Single);
+        var caches=scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<CoinPickup>(true)).Where(c=>c.gameObject.name=="Windspan high cache"||c.gameObject.name=="Windspan maintenance cache"||c.gameObject.name=="Windspan catch cut cache").ToArray();
+        if(caches.Length!=3)return;
+        foreach(var cache in caches)SetFixedWindspanCache(cache.gameObject);
+        EditorSceneManager.MarkSceneDirty(scene);if(EditorSceneManager.SaveScene(scene))Debug.Log("Windspan fixed caches now use stable, nonblocking trigger collection; original dropped coins unchanged.");
+    }
+    private static void ConfigureWindspanCache(GameObject coin,string id,int value)
+    {
+        ConfigureRegionCoin(coin,id,value);SetFixedWindspanCache(coin);
+    }
+    private static void SetFixedWindspanCache(GameObject coin)
+    {
+        var body=coin.GetComponent<Rigidbody2D>();var collider=coin.GetComponent<Collider2D>();
+        Undo.RecordObject(body,"Keep authored Windspan cache fixed");body.bodyType=RigidbodyType2D.Kinematic;body.gravityScale=0;body.constraints=RigidbodyConstraints2D.FreezeAll;
+        Undo.RecordObject(collider,"Make fixed cache nonblocking");collider.isTrigger=true;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(body);PrefabUtility.RecordPrefabInstancePropertyModifications(collider);
+    }
+    private static GameObject CreateWindspanShutter(Transform parent,Sprite tile,float x)
+    {
+        var gate=NewObject("Windspan physical shutter",parent,new Vector3(x,13.5f,0));gate.layer=LayerMask.NameToLayer("Ground");
+        var box=Undo.AddComponent<BoxCollider2D>(gate);box.size=new Vector2(.9f,35);
+        for(int y=-4;y<31;y++){var segment=NewObject("Windspan shutter panel",gate.transform,new Vector3(x,y+.5f,0));var sr=Undo.AddComponent<SpriteRenderer>(segment);sr.sprite=tile;sr.sortingLayerName="Ground Structure";sr.color=new Color(.30f,.66f,.70f);segment.transform.localScale=new Vector3(.9f/tile.bounds.size.x,1f/tile.bounds.size.y,1);}
+        return gate;
+    }
+    private static SpriteRenderer CreateWindspanFrame(Transform parent,Sprite tile,Vector3 offset,Vector2 size)
+    {
+        var obj=NewObject("Burst receiver frame",parent,parent.position+offset);
+        var sr=Undo.AddComponent<SpriteRenderer>(obj);sr.sprite=tile;sr.sortingLayerName="Foreground";sr.sortingOrder=3;sr.color=new Color(.23f,.86f,.94f);
+        obj.transform.localScale=new Vector3(size.x/tile.bounds.size.x,size.y/tile.bounds.size.y,1);return sr;
+    }
+
+
+    private static GameObject NewObject(string name, Transform parent, Vector3 position)
+    {
+        GameObject go = new GameObject(name);
+        Undo.RegisterCreatedObjectUndo(go, "Create " + name);
+        if (parent != null)
+            Undo.SetTransformParent(go.transform, parent, "Parent " + name);
+        go.transform.position = position;
+        return go;
+    }
+
+    private static GameObject InstantiatePrefab(GameObject prefab, Transform parent, Vector3 position)
+    {
+        GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+        Undo.RegisterCreatedObjectUndo(instance, "Create " + prefab.name);
+        instance.transform.position = position;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
+        return instance;
+    }
+
+    private static void SetDormant(GameObject target)
+    {
+        Undo.RecordObject(target, "Set encounter dormant");
+        target.SetActive(false);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(target);
+    }
+
+    private static void CreateZone(Transform parent, string name, Vector3 position, Vector2 size, GameObject target)
+    {
+        GameObject zone = NewObject(name, parent, position);
+        BoxCollider2D collider = Undo.AddComponent<BoxCollider2D>(zone);
+        collider.isTrigger = true;
+        collider.size = size;
+        EncounterActivationZone activation = Undo.AddComponent<EncounterActivationZone>(zone);
+        SerializedObject settings = new SerializedObject(activation);
+        SerializedProperty targets = settings.FindProperty("encounterTargets");
+        targets.arraySize = 1;
+        targets.GetArrayElementAtIndex(0).objectReferenceValue = target;
+        settings.ApplyModifiedProperties();
+    }
+
+    private static GameObject CreateLabel(Transform parent, string name, Vector3 position, string text,
+        TMP_FontAsset font, Material material, float fontSize, float width)
+    {
+        GameObject label = NewObject(name, parent, position);
+        TextMeshPro tmp = Undo.AddComponent<TextMeshPro>(label);
+        tmp.font = font;
+        tmp.fontSharedMaterial = material;
+        tmp.text = text;
+        tmp.fontSize = fontSize;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = new Color32(230, 229, 223, 255);
+        tmp.rectTransform.sizeDelta = new Vector2(width, 2f);
+        MeshRenderer renderer = label.GetComponent<MeshRenderer>();
+        renderer.sortingLayerName = "Foreground";
+        renderer.sortingOrder = 15;
+        return label;
+    }
+}
+#endif

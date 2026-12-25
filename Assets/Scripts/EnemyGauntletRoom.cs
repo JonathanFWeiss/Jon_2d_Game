@@ -85,6 +85,8 @@ public class EnemyGauntletRoom : MonoBehaviour
     [Header("Persistence")]
     [Tooltip("Optional stable completion key. If left empty, scene, bounds, and object hierarchy keys are used.")]
     [SerializeField] private string completionLogKey;
+    [Tooltip("Optional scene rewards that remain unavailable until this gauntlet has been completed.")]
+    [SerializeField] private GameObject[] completionRewardObjects;
 
     [Header("Audio")]
     [Tooltip("Optional music clip that temporarily replaces the Main Camera AudioSource while the gauntlet is active.")]
@@ -98,6 +100,7 @@ public class EnemyGauntletRoom : MonoBehaviour
     [Tooltip("Optional font for the banner text. Assign a Trajan font asset here; if empty, an installed Trajan font is used when available.")]
     [SerializeField] private Font bannerFont;
     [SerializeField] private float bannerDuration = 1.5f;
+    [SerializeField, Range(.4f, 1.4f)] private float bannerScale = 1f;
     [SerializeField] private float bannerTopOffset = 86f;
     [SerializeField] private string counterLabelName = DefaultCounterLabelName;
     [SerializeField] private float counterTopOffset = 86f;
@@ -144,6 +147,7 @@ public class EnemyGauntletRoom : MonoBehaviour
         ResolveSpawnArea();
         ThrowIfLiveSceneEnemyPrefabReferencesExist();
         ThrowIfGauntletBoundsIntersectGroundColliders();
+        SetCompletionRewardsVisible(false);
         ApplyLoggedCompletionIfNeeded();
     }
 
@@ -345,6 +349,7 @@ public class EnemyGauntletRoom : MonoBehaviour
         activeEnemyBoundsCheckUpdateCounter = 0;
 
         LogGauntletCompletion();
+        SetCompletionRewardsVisible(true);
         DestroyDoors();
         StopGauntletMusic();
         RemoveCounterLabel();
@@ -385,7 +390,20 @@ public class EnemyGauntletRoom : MonoBehaviour
             this
         );
         DestroyDoors();
+        SetCompletionRewardsVisible(true);
         RemoveCounterLabel();
+    }
+
+    private void SetCompletionRewardsVisible(bool visible)
+    {
+        if (completionRewardObjects == null)
+            return;
+        foreach (GameObject reward in completionRewardObjects)
+        {
+            // A reward may destroy itself when its ability is already owned.
+            if (reward != null && reward != gameObject && !transform.IsChildOf(reward.transform))
+                reward.SetActive(visible);
+        }
     }
 
     private void LogGauntletCompletion()
@@ -1568,7 +1586,7 @@ public class EnemyGauntletRoom : MonoBehaviour
         if (label == null)
             return;
 
-        label.style.fontSize = GauntletLabelFontSize * BannerFontSizeMultiplier;
+        label.style.fontSize = GauntletLabelFontSize * BannerFontSizeMultiplier * Mathf.Clamp(bannerScale,.4f,1.4f);
         label.style.unityFontStyleAndWeight = FontStyle.Normal;
 
         Font resolvedBannerFont = ResolveBannerFont();

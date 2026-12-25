@@ -55,6 +55,33 @@ public class MainMenu : MonoBehaviour
         StartCoroutine(RestoreMainMenuInteractionAfterSceneActivation());
     }
 
+    // A background pointer click or an input-device change can leave the
+    // EventSystem with no selected control. Keep controller navigation
+    // recoverable without overriding a legitimate mouse/controller selection.
+    private void LateUpdate()
+    {
+        EventSystem es = ResolveSceneEventSystem();
+        if (es == null || es.alreadySelecting) return;
+        GameObject selected = es.currentSelectedGameObject;
+        if (selected != null && selected.scene == gameObject.scene && selected.activeInHierarchy &&
+            selected.TryGetComponent<Button>(out var valid) && valid.IsInteractable()) return;
+        if (saveMenuRoot != null && saveMenuRoot.activeInHierarchy)
+        {
+            foreach (Button button in currentMenuButtons)
+            {
+                if (button != null && button.gameObject.activeInHierarchy && button.IsInteractable())
+                {
+                    es.SetSelectedGameObject(button.gameObject);
+                    return;
+                }
+            }
+            return;
+        }
+        Button first = ResolveMainMenuDefaultButton();
+        if (first != null && first.gameObject.activeInHierarchy && first.IsInteractable())
+            es.SetSelectedGameObject(first.gameObject);
+    }
+
     public void PlayGame()
     {
         ShowPlayChoiceMenu();
@@ -76,7 +103,24 @@ public class MainMenu : MonoBehaviour
 
         AddButton(contentRoot, "Load Game", ButtonHeight, true, ShowLoadSlotMenu);
         AddButton(contentRoot, "New Game", ButtonHeight, true, ShowNewGameSlotMenu);
+        bool replay=false;for(int i=PlayerSaveSystem.FirstSlotNumber;i<=PlayerSaveSystem.LastSlotNumber;i++)replay|=PlayerSaveSystem.HasPreEndingSnapshot(i);
+        if(replay)AddButton(contentRoot,"Replay an ending (new slot)",ButtonHeight,true,ShowEndingReplaySources);
         AddButton(contentRoot, "Back", ButtonHeight, true, CloseSaveMenu);
+    }
+
+    private void ShowEndingReplaySources()
+    {
+        if(!CreateMenuRoot("Replay an Ending",out Transform root))return;
+        AddMessage(root,"Choose an earlier yard decision. Your completed save stays intact.");
+        for(int i=PlayerSaveSystem.FirstSlotNumber;i<=PlayerSaveSystem.LastSlotNumber;i++)if(PlayerSaveSystem.HasPreEndingSnapshot(i)){int source=i;AddButton(root,$"Slot {source}: Return to the Yard",ButtonHeight,true,()=>ShowEndingReplayTargets(source));}
+        AddButton(root,"Back",ButtonHeight,true,ShowPlayChoiceMenu);
+    }
+    private void ShowEndingReplayTargets(int source,string status=null)
+    {
+        if(!CreateMenuRoot("Choose an Empty Slot",out Transform root))return;
+        if(!string.IsNullOrEmpty(status))AddMessage(root,status);bool available=false;
+        for(int i=PlayerSaveSystem.FirstSlotNumber;i<=PlayerSaveSystem.LastSlotNumber;i++)if(!PlayerSaveSystem.SlotExists(i)){available=true;int target=i;AddButton(root,$"Copy to slot {target} (empty)",ButtonHeight,true,()=>{if(PlayerSaveSystem.TryForkPreEnding(source,target,out string scene))LoadGameplayScene(scene);else ShowEndingReplayTargets(source,"Could not create the copy. Original save was not changed.");});}
+        if(!available)AddMessage(root,"All four slots are in use. Replay needs an empty slot so nothing is overwritten.");AddButton(root,"Back",ButtonHeight,true,ShowEndingReplaySources);
     }
 
     private void ShowLoadSlotMenu()
@@ -219,6 +263,7 @@ public class MainMenu : MonoBehaviour
         if (inputModule == null)
             return;
 
+        inputModule.deselectOnBackgroundClick = false;
         RestoreUiInputActions(inputModule.actionsAsset);
         inputModule.enabled = false;
         inputModule.enabled = true;

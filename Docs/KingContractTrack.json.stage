@@ -1,0 +1,132 @@
+{
+  "id": "king-contract",
+  "displayName": "King of Donuts",
+  "beats": [
+    {
+      "id": "the-employer",
+      "requiredItem": "",
+      "requiredFlag": "",
+      "grantFlag": "king-contract-signed",
+      "grantMessage": "Find the miller. Ask about the parcel.",
+      "lines": [
+        {
+          "id": "01",
+          "speaker": "The portrait",
+          "text": "A charcoal likeness of a human woman. Across the bottom, in eighteen years of different inks, a list of towns. All crossed out except this one."
+        },
+        {
+          "id": "02",
+          "speaker": "Pip",
+          "text": "It’s me. I wrote you. I sent three, actually, so if you’ve got the other two you can stop looking for me."
+        },
+        {
+          "id": "03",
+          "speaker": "Parcel wrapping",
+          "text": "FOR THE LITTLE ONES. CUT LENGTHWAYS."
+        },
+        {
+          "id": "04",
+          "speaker": "Knight",
+          "text": "That’s her G."
+        },
+        {
+          "id": "05",
+          "speaker": "Pip",
+          "text": "Is it? Oh, thank God. I’ve had four other men come and look at that G."
+        },
+        {
+          "id": "06",
+          "speaker": "Knight",
+          "text": "She starts at the bottom. My teacher sent mine home once with a red circle round it. Came back next morning with a circle round his."
+        },
+        {
+          "id": "07",
+          "speaker": "Pip",
+          "text": "Came tied round a parcel at the East Mill. I asked the miller to hang on to the rest. I said you’d be here Tuesday. Well. A Tuesday."
+        },
+        {
+          "id": "08",
+          "speaker": "Knight",
+          "text": "How do I get there?"
+        },
+        {
+          "id": "09",
+          "speaker": "King of Donuts",
+          "text": "Under contract, I hope."
+        },
+        {
+          "id": "10",
+          "speaker": "King of Donuts",
+          "text": "How much?"
+        },
+        {
+          "id": "11",
+          "speaker": "Knight",
+          "text": "Three crowns a day. Six if there’s sorcery. Eight if I’m to be made an example of after capture."
+        },
+        {
+          "id": "12",
+          "speaker": "King of Donuts",
+          "text": "How would you collect?"
+        },
+        {
+          "id": "13",
+          "speaker": "Knight",
+          "text": "My mother used to do collections for the guild."
+        },
+        {
+          "id": "14",
+          "speaker": "King of Donuts",
+          "text": "Formidable woman?"
+        },
+        {
+          "id": "15",
+          "speaker": "Knight",
+          "text": "We got paid."
+        },
+        {
+          "id": "16",
+          "speaker": "King of Donuts",
+          "text": "Philippa, let me see that hand. Other one. The East Mill drives six bread engines along this wall. We lost it this morning. By supper the wall will be lying across the houses in Pear Street."
+        },
+        {
+          "id": "17",
+          "speaker": "Knight",
+          "text": "You want the mill."
+        },
+        {
+          "id": "18",
+          "speaker": "King of Donuts",
+          "text": "I want Mistress Bess and every one of her hands home. Start with Bess. She can get an engine turning with a clothes peg."
+        },
+        {
+          "id": "19",
+          "speaker": "Knight",
+          "text": "I get to speak to her first. Alone."
+        },
+        {
+          "id": "20",
+          "speaker": "Pip",
+          "text": "I know a way! It’s quite safe. Most of it you can do on your bottom."
+        },
+        {
+          "id": "21",
+          "speaker": "King of Donuts",
+          "text": "You’ll stay on this wall, Philippa."
+        },
+        {
+          "id": "22",
+          "speaker": "Pip",
+          "text": "Yes, sire. Which bit?"
+        },
+        {
+          "id": "23",
+          "speaker": "The contract",
+          "text": "He signs the contract Robin.",
+          "actionLabel": "sign"
+        }
+      ],
+      "grantClue": "king-contract-letter"
+    }
+  ]
+}

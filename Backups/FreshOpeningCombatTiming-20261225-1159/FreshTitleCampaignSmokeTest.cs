@@ -1,0 +1,241 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+/// <summary>One genuine menu-created isolated save. Unlike the independent
+/// no-slot suite, it intentionally writes exactly one disposable slot, using
+/// the real New Game, first room, Garrison, conversation, Save & Quit and Load
+/// Game path. No ability, health, position, clue or money fixture grants.</summary>
+[InitializeOnLoad]
+public static class FreshTitleCampaignSmokeTest
+{
+    const string Prefix="BreakfastWar.FreshTitleQA.",RootKey="BreakfastWar.QA.SaveRoot";
+    static Keyboard kb;static Gamepad pad;static IEnumerator<double> routine;static double next,deadline;
+    static string Get(string k)=>SessionState.GetString(Prefix+k,"");
+    static void Set(string k,string v)=>SessionState.SetString(Prefix+k,v);
+    static bool Active=>Get("Stage")!="";
+    static FreshTitleCampaignSmokeTest(){EditorApplication.update+=Tick;EditorApplication.playModeStateChanged+=PlayState;}
+    [MenuItem("Tools/Adventure QA/Run Isolated Fresh Title and Garrison Save Loop")]
+    static void Start()=>Begin(false);
+    [MenuItem("Tools/Adventure QA/Run Isolated Fresh Opening Combat Walk")]
+    static void StartCombat()=>Begin(true);
+    static void Begin(bool combat)
+    {
+        var old=SceneManager.GetActiveScene();
+        if(Active||EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling||old.isDirty||SceneManager.sceneCount!=1||EditorSceneManager.playModeStartScene!=null||!string.IsNullOrEmpty(SessionState.GetString(RootKey,""))){Debug.LogWarning("Start in a clean saved Edit Mode scene with no other QA coordinator.");return;}
+        string root=Path.GetFullPath(Path.Combine(Path.GetTempPath(),"BreakfastWar-FreshTitleQA-"+Guid.NewGuid().ToString("N")));
+        if(Directory.Exists(root))throw new InvalidOperationException("Unexpected existing temporary save root.");
+        Set("Combat",combat?"yes":"no");Set("Root",root);Set("Original",old.path);Set("Result","");Set("Stage","enter");Set("EntryDeadline",(EditorApplication.timeSinceStartup+90).ToString("R",System.Globalization.CultureInfo.InvariantCulture));SessionState.SetString(RootKey,root);
+        try{EditorSceneManager.OpenScene("Assets/MainMenu.unity",OpenSceneMode.Single);EditorApplication.EnterPlaymode();}
+        catch(Exception ex){Set("Result","FAILED: "+ex);Finish();}
+    }
+    static void Guard()
+    {
+        string root=Get("Root");
+        if(string.IsNullOrWhiteSpace(root)||!root.StartsWith(Path.GetFullPath(Path.GetTempPath()),StringComparison.OrdinalIgnoreCase)||Path.GetFileName(root).IndexOf("BreakfastWar-FreshTitleQA-",StringComparison.Ordinal)!=0||
+            !string.Equals(root,SessionState.GetString(RootKey,""),StringComparison.Ordinal)||!string.Equals(root,PlayerSaveSystem.SaveDirectoryPath,StringComparison.Ordinal)||PlayerSaveSystem.ActiveSlotNumber>1)throw new InvalidOperationException("Isolated temporary save guard failed.");
+    }
+    static void Tick()
+    {
+        if(!Active||EditorApplication.isCompiling||EditorApplication.isUpdating)return;
+        if(Get("Stage")=="exit"){if(!EditorApplication.isPlayingOrWillChangePlaymode)Finish();return;}
+        if(Get("Stage")=="enter"&&double.TryParse(Get("EntryDeadline"),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var enterLimit)&&EditorApplication.timeSinceStartup>enterLimit){Set("Result","FAILED: Title scene entry timeout.");Exit();return;}
+        if(!EditorApplication.isPlaying)return;
+        try
+        {
+            Guard();
+            if(Get("Stage")=="enter")
+            {
+                if(SceneManager.GetActiveScene().name!="MainMenu")throw new InvalidOperationException("Fresh title fixture did not open MainMenu.");
+                if(FindMenu()==null||EventSystem.current==null)return;
+                if(PlayerSaveSystem.HasActiveSlot||Enumerable.Range(1,4).Any(PlayerSaveSystem.SlotExists))throw new InvalidOperationException("New isolated slot root not empty.");
+                routine=Trial().GetEnumerator();next=EditorApplication.timeSinceStartup+.8;deadline=next+(Get("Combat")=="yes"?420:240);Set("Stage","run");
+            }
+            if(EditorApplication.timeSinceStartup<next)return;
+            if(EditorApplication.timeSinceStartup>deadline||routine==null)throw new InvalidOperationException("Fresh title fixture timeout.");
+            if(routine.MoveNext()){next=EditorApplication.timeSinceStartup+routine.Current;return;}
+            Set("Result","PASSED");Exit();
+        }
+        catch(Exception e){Set("Result","FAILED: "+e);Exit();}
+    }
+    static void Exit()
+    {
+        if(kb!=null&&kb.added)InputSystem.RemoveDevice(kb);if(pad!=null&&pad.added)InputSystem.RemoveDevice(pad);kb=null;pad=null;routine=null;Set("Stage","exit");
+        if(EditorApplication.isPlayingOrWillChangePlaymode)EditorApplication.ExitPlaymode();
+    }
+    static void PlayState(PlayModeStateChange state)
+    {
+        if(!Active)return;
+        if(state==PlayModeStateChange.ExitingPlayMode&&Get("Stage")!="exit"){Set("Result","FAILED: Unexpected Play Mode exit.");Set("Stage","exit");}
+        if(state==PlayModeStateChange.EnteredEditMode&&Get("Stage")=="exit")Finish();
+    }
+    static void Finish()
+    {
+        string root=Get("Root"),original=Get("Original"),result=Get("Result");bool combat=Get("Combat")=="yes";Set("Combat","");
+        if(SessionState.GetString(RootKey,"")==root)SessionState.SetString(RootKey,"");
+        Set("Stage","");Set("Root","");
+        if(!string.IsNullOrEmpty(original)&&!SceneManager.GetActiveScene().isDirty)EditorSceneManager.OpenScene(original,OpenSceneMode.Single);
+        string report=Path.Combine("Docs",(combat?"QA-FreshOpeningCombat-":"QA-FreshTitle-")+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".md");
+        Directory.CreateDirectory("Docs");
+        File.WriteAllText(report,(combat?"# Fresh enemy-on opening combat walk\n\n":"# Fresh title to Garrison save loop\n\n")+result+"\n\nAttempted one disposable slot only; personal slots untouched. A pass certifies actual game menu, movement, coin, Garrison, checkpoint, original contract and save/reload."+(combat?" Also certifies uninterrupted actual input return across initial spike, recruit sword combat, Bestiary and first recovery beacon; no enemy/terrain fixture changes.":"")+" See editor log for each explicit assertion.\n");
+        string label=combat?"FRESH OPENING COMBAT WALK SMOKE TEST":"FRESH TITLE CAMPAIGN SAVE LOOP SMOKE TEST";if(result=="PASSED")Debug.Log(label+" PASSED: "+report);else Debug.LogError(label+" "+result+" "+report);
+    }
+    static MainMenu FindMenu()=>UnityEngine.Object.FindAnyObjectByType<MainMenu>();
+    static JonCharacterController Hero()=>UnityEngine.Object.FindAnyObjectByType<JonCharacterController>();
+    static string Selected()=>EventSystem.current?.currentSelectedGameObject?.name??"";
+    static IEnumerable<double> Pad(GamepadButton button)
+    {InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(button));yield return .2;InputSystem.QueueStateEvent(pad,new GamepadState());yield return .24;}
+    static IEnumerable<double> Choose(Func<string,bool> expect,string label)
+    {
+        int attempts=0;
+        while(!expect(Selected())){if(attempts++>7)throw new InvalidOperationException("Real menu navigation could not select "+label+"; currently "+Selected());foreach(var w in Pad(GamepadButton.DpadDown))yield return w;}
+        Check(expect(Selected()),"Actual selected menu control "+label);foreach(var w in Pad(GamepadButton.South))yield return w;yield return .45;
+    }
+    static IEnumerable<double> NextScene(string scene)
+    {double end=EditorApplication.timeSinceStartup+18;while(SceneManager.GetActiveScene().name!=scene||(scene!="MainMenu"&&(Hero()==null||!Hero().isGrounded))){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual scene or grounded arrival timeout "+scene);yield return .05;}yield return .6;Check(SceneManager.GetActiveScene().name==scene,"Actual scene arrival "+scene);}
+    static IEnumerable<double> Walk(float x)
+    {
+        double end=EditorApplication.timeSinceStartup+16;
+        while(Mathf.Abs(Hero().transform.position.x-x)>.25f){if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual opening walking timeout "+x);Keys(Hero().transform.position.x<x?Key.D:Key.A);yield return .035;}
+        Keys();yield return .5;Check(Hero().isGrounded&&Mathf.Abs(Hero().transform.position.x-x)<.8f,"Actual grounded walking to "+x);
+    }
+    static IEnumerable<double> Interact(){Keys(Key.E);yield return .22;Keys();yield return .22;}
+    static void Keys(params Key[] keys)=>InputSystem.QueueStateEvent(kb,new KeyboardState(keys));
+    static void Check(bool cond,string message){if(!cond)throw new InvalidOperationException(message);Debug.Log("Fresh title QA: "+message);}
+    // This extends the genuine title-created and reloaded slot. Unlike local
+    // unpopulated geometry trials, all encounter zones/enemies are left enabled.
+    // The only commands applied to the actual game are ordinary input states.
+    static IEnumerable<double> TraverseOpeningLeg()
+    {
+        var entrance=UnityEngine.Object.FindObjectsByType<RoomTransition>(FindObjectsSortMode.None).Single(d=>d.sceneToLoad=="CastleStart");
+        double end=EditorApplication.timeSinceStartup+18;
+        while(SceneManager.GetActiveScene().name=="Castle6"&&!entrance.IsTransitioning)
+        {
+            var p=Hero().transform.position;
+            if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Garrison return walking timeout at "+p);
+            if(entrance.RequiresInteraction&&Mathf.Abs(p.x-entrance.transform.position.x)<.65f)
+            {Keys();foreach(var w in Interact())yield return w;}
+            else{Keys(Key.A);yield return .035;}
+        }
+        Keys();foreach(var w in NextScene("CastleStart"))yield return w;
+        Check(StoryJournal.IsRecorded("king-contract-letter")&&!Hero().CanDash&&!Hero().CanDoubleJump&&!Hero().CanWallJump,"Actual contract return; base kit and earlier coin retained.");
+        int hp=PlayerData.HP, defeats=BestiaryProgress.Defeated(BestiaryCatalog.WarriorId);
+        var recruit=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<EnemyBase>(true)).Single(e=>e.name=="Recruit pancake");
+        Check(!recruit.gameObject.activeInHierarchy&&recruit.hp==1,"First one-HP recruit dormant at safe return.");
+        foreach(var w in Walk(-74.7f))yield return w;
+        foreach(var w in CombatLegJump(-69.2f,2.74f))yield return w;
+        Check(PlayerData.HP==hp,"Actual base jump over first spike with all hazards enabled, without losing a heart.");
+        end=EditorApplication.timeSinceStartup+10;
+        while(recruit!=null&&recruit.hp>0&&Mathf.Abs(recruit.transform.position.x-Hero().transform.position.x)>2.5f)
+        {
+            if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual recruit approach timeout at "+Hero().transform.position);
+            Keys(Hero().transform.position.x<recruit.transform.position.x?Key.D:Key.A);yield return .035;
+        }
+        Keys();yield return .08;
+        if(recruit!=null&&recruit.hp>0)
+        {
+            var dir=Hero().transform.position.x<recruit.transform.position.x?Key.D:Key.A;
+            Keys(dir);yield return .055;Keys();yield return .035;
+            var attack=InputSystem.actions.FindAction("Attack");attack.Disable();attack.Enable();
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));InputSystem.Update();yield return .24;
+            InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .55;
+        }
+        Check((recruit==null||recruit.hp<=0)&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)==defeats+1,
+            "Actual sword defeats original recruit and Bestiary counts one. HP="+PlayerData.HP);
+        foreach(var w in Walk(-64f))yield return w;
+        foreach(var w in CombatLegJump(-59f,2.74f))yield return w;
+        foreach(var w in Walk(-56f))yield return w;
+        foreach(var w in CombatLegJump(-51f,2.74f))yield return w;
+        foreach(var w in CombatLegJump(-49.2f,4.74f))yield return w;
+        foreach(var w in CombatLegJump(-46f,6.74f))yield return w;
+        var anchorData=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(anchorData);
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        var hero=Hero();
+        Check(!hero.isDead&&hero.isGrounded&&PlayerData.HP>0&&anchorData.hasCheckpointRespawnPosition&&anchorData.checkpointRespawnSceneName=="CastleStart"&&
+            Mathf.Abs(anchorData.checkpointRespawnPosition.x+46)<2&&disk.hasCheckpointRespawnPosition&&disk.checkpointRespawnSceneName=="CastleStart"&&
+            Vector3.Distance(disk.checkpointRespawnPosition,anchorData.checkpointRespawnPosition)<.05f,
+            "Actual live climb reaches and auto-saves the first recovery beacon; HP="+PlayerData.HP+", anchor="+anchorData.checkpointRespawnPosition);
+    }
+    static IEnumerable<double> CombatLegJump(float x,float y)
+    {
+        var start=Hero().transform.position;
+        Check(Hero().isGrounded&&!Hero().isDead,"Actual jump started grounded at "+start);
+        double end=EditorApplication.timeSinceStartup+5;
+        bool started=false;
+        while(Mathf.Abs(Hero().transform.position.x-x)>.25f||!started)
+        {
+            var p=Hero().transform.position;
+            if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual enemy-on jump timeout at "+p+" toward "+x+","+y+" HP="+PlayerData.HP);
+            Keys(p.x<x?Key.D:Key.A,Key.Space);started=true;yield return .035;
+        }
+        Keys();yield return 1.1;
+        var dest=Hero().transform.position;
+        Check(!Hero().isDead&&Hero().isGrounded&&Mathf.Abs(dest.x-x)<1f&&Mathf.Abs(dest.y-y)<.9f,
+            "Actual jump from "+start+" to "+dest+", target="+x+","+y+"; HP="+PlayerData.HP);
+    }
+
+    static IEnumerable<double> Trial()
+    {
+        Debug.Log("Fresh title QA: selected before fixture input devices: "+Selected());
+        kb=InputSystem.AddDevice<Keyboard>("Isolated fresh title QA keyboard");pad=InputSystem.AddDevice<Gamepad>("Isolated fresh title QA controller");
+        yield return .7;Guard();
+        Debug.Log("Fresh title QA: selected after fixture input devices: "+Selected()+", event system="+EventSystem.current?.name+", module="+EventSystem.current?.currentInputModule?.GetType().Name);
+        string visualFolder=Path.GetFullPath(Path.Combine("Docs","TitleQA-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")));
+        Directory.CreateDirectory(visualFolder);string titleImage=Path.Combine(visualFolder,"MainMenu.png");
+        ScreenCapture.CaptureScreenshot(titleImage);double captureEnd=EditorApplication.timeSinceStartup+8;
+        while(!File.Exists(titleImage)||new FileInfo(titleImage).Length<4096){if(EditorApplication.timeSinceStartup>captureEnd)throw new InvalidOperationException("Title capture missing.");yield return .1;}
+        Debug.Log("Fresh title QA: Actual title image "+titleImage);
+        foreach(var w in Choose(n=>n=="PlayButton","Play"))yield return w;
+        foreach(var w in Choose(n=>n.StartsWith("New Game",StringComparison.Ordinal),"New Game"))yield return w;
+        foreach(var w in Choose(n=>n.StartsWith("Slot 1: New Game",StringComparison.Ordinal),"empty slot 1"))yield return w;
+        foreach(var w in NextScene("CastleStart"))yield return w;
+        Check(PlayerSaveSystem.ActiveSlotNumber==1&&PlayerSaveSystem.SlotExists(1)&&PlayerData.HP==3&&!PlayerData.HasInventoryItem(PlayerData.DashPickupItemName),"Actual title creates one empty slot and base kit.");
+        foreach(var w in Walk(-79f))yield return w;
+        foreach(var w in Walk(-76.3f))yield return w;
+        Check(PlayerData.HasCollectedCoinPickup("castle-arrival-coin-01")&&PlayerData.Coins>0,"Actual arrival coin was earned by walking.");
+        foreach(var w in Interact())yield return w;foreach(var w in NextScene("Castle6"))yield return w;
+        foreach(var w in Walk(-73f))yield return w;
+        var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        var restData=new PlayerSaveData(); GameMaster.WriteCheckpointSaveData(restData);
+        Check(gm.TryGetCurrentRespawnPosition(out var anchor)&&restData.hasCheckpointRespawnPosition&&restData.checkpointRespawnSceneName=="Castle6"&&
+            Vector3.Distance(restData.checkpointRespawnPosition,anchor)<.05f&&Mathf.Abs(anchor.x+73f)<2.1f&&Mathf.Abs(anchor.y-2.74f)<.5f,
+            "Actual Garrison rest becomes active at the real trigger entry: "+anchor);
+        var diskAtRest=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(diskAtRest.hasCheckpointRespawnPosition&&diskAtRest.checkpointRespawnSceneName=="Castle6"&&Vector3.Distance(anchor,diskAtRest.checkpointRespawnPosition)<.05f&&
+            diskAtRest.coins==PlayerData.Coins,"Actual rest auto-saved the exact local checkpoint and earned coins.");
+        foreach(var w in Walk(-39.3f))yield return w;
+        var king=GameObject.Find("King of Donuts employer").GetComponent<PersistentConversation>();var employer=ConversationCatalog.Get("king-contract").beats.Single(b=>b.id=="the-employer");
+        foreach(var w in Interact())yield return w;
+        foreach(var line in employer.lines){Check(king.ActiveLineId==line.id,"Actual original contract line "+line.id);foreach(var w in Interact())yield return w;}
+        int coins=PlayerData.Coins;
+        Check(StoryJournal.IsRecorded("king-contract-letter")&&!PlayerData.HasInventoryItem(PlayerData.DashPickupItemName),"Actual signed contract without fixture upgrades.");
+        Keys(Key.P);yield return .3;Keys();yield return .15;
+        var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual pause Save & Quit control is available.");
+        using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        foreach(var w in NextScene("MainMenu"))yield return w;
+        Guard();Check(Time.timeScale>0&&PlayerSaveSystem.TryGetSlotInfo(1,out var info)&&info.coins==coins,"Actual Save & Quit returns unpaused, disk slot has earned coins.");
+        foreach(var w in Choose(n=>n=="PlayButton","Play after save"))yield return w;
+        foreach(var w in Choose(n=>n.StartsWith("Load Game",StringComparison.Ordinal),"Load Game"))yield return w;
+        foreach(var w in Choose(n=>n.StartsWith("Slot 1"+Environment.NewLine,StringComparison.Ordinal)||n.StartsWith("Slot 1\n",StringComparison.Ordinal),"saved slot 1"))yield return w;
+        foreach(var w in NextScene("Castle6"))yield return w;
+        Check(PlayerSaveSystem.ActiveSlotNumber==1&&PlayerData.Coins==coins&&PlayerData.HasCollectedCoinPickup("castle-arrival-coin-01")&&StoryJournal.IsRecorded("king-contract-letter")&&Mathf.Abs(Hero().transform.position.x-anchor.x)<1.5f,"Actual menu load restores earned coin, clue and saved physical checkpoint.");
+        foreach(var w in Walk(-39.3f))yield return w;foreach(var w in Interact())yield return w;
+        Check(GameObject.Find("King of Donuts employer").GetComponent<PersistentConversation>().ActiveBeatId==null,"Actual reloaded contract cannot repeat or grant separate unavailable wage.");
+        if(Get("Combat")=="yes")foreach(var w in TraverseOpeningLeg())yield return w;
+        var files=Directory.GetFiles(Get("Root"),"*",SearchOption.AllDirectories);
+        Check(files.Length==1&&Path.GetFileName(files[0])=="player-slot-1.json","Exactly one isolated disposable slot written, no temporary partial files.");
+    }
+}
+#endif

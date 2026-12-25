@@ -1,0 +1,39 @@
+    static IEnumerable<double> TraverseMovementLeg()
+    {
+        Check(Hero().isGrounded&&Mathf.Abs(Hero().transform.position.x+46)<.9f&&StoryJournal.IsRecorded("king-contract-letter"),"Actual uninterrupted movement trial begins at earned first recovery.");
+        foreach(var w in Walk(-44.8f))yield return w;
+        Check(Hero().CanWallJump&&PlayerData.GetInventoryItemCount(PlayerData.WallJumpPickupItemName)==1&&!Hero().CanDoubleJump,
+            "Actual walk collects the original visible Wall Jump exactly once before Double Jump.");
+        foreach(var w in CombatLegJump(-39.25f,9.74f))yield return w;
+        foreach(var w in Walk(-38.35f))yield return w;
+        foreach(var w in CombatLegJump(-32.5f,9.74f))yield return w;
+        if(!Hero().CanDoubleJump)foreach(var w in Walk(-32f))yield return w;
+        Check(Hero().CanWallJump&&Hero().CanDoubleJump&&PlayerData.GetInventoryItemCount(PlayerData.DoubleJumpPickupItemName)==1,
+            "Actual visible shelf-to-shelf platforming earns the original Double Jump once.");
+        var rb=Hero().GetComponent<Rigidbody2D>();var start=Hero().transform.position;
+        Keys(Key.D,Key.Space);yield return .24;Keys(Key.D);yield return .10;
+        float velBefore=rb.linearVelocity.y;Check(!Hero().isGrounded,"Actual first jump is airborne before second jump.");
+        Keys(Key.D,Key.Space);yield return .075;
+        Check(rb.linearVelocity.y>Mathf.Max(3,velBefore+1.5f),"Actual second airborne jump applies new upward velocity: "+velBefore+" to "+rb.linearVelocity.y);
+        double end=EditorApplication.timeSinceStartup+5;
+        while(Mathf.Abs(Hero().transform.position.x+27.3f)>.25f)
+        {if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Double jump landing approach timeout at "+Hero().transform.position);Keys(Hero().transform.position.x<-27.3f?Key.D:Key.A,Key.Space);yield return .035;}
+        Keys();end=EditorApplication.timeSinceStartup+4;while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .045;
+        var landed=Hero().transform.position;Check(Hero().isGrounded&&!Hero().isDead&&Mathf.Abs(landed.x+27.3f)<.9f&&Mathf.Abs(landed.y-12.74f)<.9f,
+            "Actual Double Jump reaches the higher look-out shelf from "+start+" to "+landed);
+        // Actual player menu save and reload, not a PlayerData fixture grant.
+        Keys(Key.P);yield return .3;Keys();yield return .15;
+        var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual pause control available after both earned upgrades.");
+        using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        foreach(var w in NextScene("MainMenu"))yield return w;
+        foreach(var w in Choose(n=>n=="PlayButton","Play after movement save"))yield return w;
+        foreach(var w in Choose(n=>n.StartsWith("Load Game",StringComparison.Ordinal),"Load Game after movement save"))yield return w;
+        foreach(var w in Choose(n=>n.StartsWith("Slot 1"+Environment.NewLine,StringComparison.Ordinal)||n.StartsWith("Slot 1\n",StringComparison.Ordinal),"earned movement slot"))yield return w;
+        foreach(var w in NextScene("CastleStart"))yield return w;
+        Check(PlayerSaveSystem.ActiveSlotNumber==1&&Hero().CanWallJump&&Hero().CanDoubleJump&&
+            PlayerData.GetInventoryItemCount(PlayerData.WallJumpPickupItemName)==1&&PlayerData.GetInventoryItemCount(PlayerData.DoubleJumpPickupItemName)==1&&
+            StoryJournal.IsRecorded("king-contract-letter")&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)>=1&&Mathf.Abs(Hero().transform.position.x+46)<1.3f,
+            "Actual menu reload retains both earned movement upgrades, contract, Bestiary kill and first recovery.");
+        Check(UnityEngine.Object.FindAnyObjectByType<WallJumpPickup>()==null&&UnityEngine.Object.FindAnyObjectByType<DoubleJumpPickup>()==null,"Owned unique movement pickups are not recreated.");
+    }

@@ -1640,6 +1640,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8768080428820627230, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.6749225
+      objectReference: {fileID: 0}
     - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
       propertyPath: m_Name
       value: Checkpoint
@@ -1647,7 +1651,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3752631575768895386, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
 --- !u!1 &91006787
 GameObject:
@@ -15839,6 +15846,7 @@ MonoBehaviour:
   playerTransform: {fileID: 1153534840}
   respawnPoint: {fileID: 0}
   deathRespawnDelay: 1
+  beginningSceneName: CastleStart
   uiDocument: {fileID: 0}
   countersLabelName: Counters
   heartIconPrefab: {fileID: 3590932436896681316, guid: 4ea56a2ae6e1c914d95eba74976676f0, type: 3}
@@ -16864,6 +16872,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomTransition
   transitionAnim: {fileID: 1305968726}
   sceneToLoad: AllTheMechanics
+  targetEntryId: 
+  transitionTime: 1
+  requireInteraction: 0
+  requiredInventoryItem: 
 --- !u!212 &1821776341
 SpriteRenderer:
   serializedVersion: 2

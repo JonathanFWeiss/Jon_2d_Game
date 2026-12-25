@@ -1,0 +1,135 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
+
+/// <summary>Read-only scene inspection. Writes a derived atlas JSON, never edits a room.</summary>
+public static class RoomMapAtlasBaker
+{
+    const string AtlasPath="Assets/Resources/RoomFootprints.json";
+    const string ReportPath="Docs/ROOM_MAP_FOOTPRINTS.md";
+    [MenuItem("Tools/Scene Map/Bake Room Geometry Footprints")]
+    public static void Bake()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode||Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))
+        {Debug.LogWarning("Save any open scenes and exit Play Mode before baking map data.");return;}
+        var graph=SceneMapDataLoader.Load();if(graph==null){Debug.LogError("Rebuild scene graph first.");return;}
+        var names=graph.GetReachableSceneNames();
+        var paths=EditorBuildSettings.scenes.Where(s=>s.enabled).ToDictionary(s=>Path.GetFileNameWithoutExtension(s.path),s=>s.path,StringComparer.Ordinal);
+        var result=new RoomMapAtlasData();var problems=new List<string>();var prior=SceneManager.GetActiveScene();
+        try
+        {
+            foreach(string name in names)
+            {
+                if(!paths.TryGetValue(name,out string path)){problems.Add(name+" missing enabled path");continue;}
+                var s=SceneManager.GetSceneByPath(path);bool added=!s.IsValid()||!s.isLoaded;
+                if(added)s=EditorSceneManager.OpenScene(path,OpenSceneMode.Additive);
+                try
+                {
+                    var data=Inspect(s);
+                    if(data.cells.Count==0||data.Width<=0||data.Height<=0){problems.Add(name+" has no usable footprint");continue;}
+                    result.rooms.Add(data);
+                }
+                finally{if(added&&s.IsValid()&&s.isLoaded)EditorSceneManager.CloseScene(s,true);}
+            }
+        }
+        finally{if(prior.IsValid()&&prior.isLoaded)SceneManager.SetActiveScene(prior);}
+        if(problems.Count>0||result.rooms.Count!=names.Count){Debug.LogError("ROOM FOOTPRINT BAKE FAILED: "+string.Join("; ",problems));return;}
+        File.WriteAllText(AtlasPath,JsonUtility.ToJson(result,true),new UTF8Encoding(false));AssetDatabase.ImportAsset(AtlasPath,ImportAssetOptions.ForceUpdate);RoomMapAtlas.Invalidate();
+        var report=new StringBuilder("# Baked room geometry footprints\n\nAll reachable rooms are inspected without modifying the underlying scenes. Exposed ground ledges, actual doors/entries, checkpoint positions, moving platforms and pogo targets identify playable screen-scale cells. The map is intentionally schematic, not a promise that every cell is reachable with current abilities. Only explored cells show inner ledges and landmarks.\n\n");
+        report.Append("| Room | Camera W x H | Shape cells W x H | Footprint cells | Ledge runs | Landmarks |\n| --- | ---: | ---: | ---: | ---: | ---: |\n");
+        foreach(var r in result.rooms)
+            report.Append($"| {r.scene} | {r.cameraMaxX-r.cameraMinX:F0} x {r.cameraMaxY-r.cameraMinY:F0} | {r.maxCellX-r.minCellX+1} x {r.maxCellY-r.minCellY+1} | {r.cells.Count} | {r.ledges.Count} | {r.landmarks.Count} |\n");
+        File.WriteAllText(ReportPath,report.ToString(),new UTF8Encoding(false));
+        Debug.Log("ROOM FOOTPRINT BAKE PASSED: "+result.rooms.Count+" rooms, "+result.rooms.Sum(r=>r.cells.Count)+" genuine screen-scale footprint cells, "+result.rooms.Sum(r=>r.ledges.Count)+" terrain ledge runs, "+result.rooms.Sum(r=>r.landmarks.Count)+" landmarks.");
+    }
+
+    private static RoomMapFootprint Inspect(Scene scene)
+    {
+        var roots=scene.GetRootGameObjects();T[] All<T>()where T:Component=>roots.SelectMany(g=>g.GetComponentsInChildren<T>(true)).ToArray();
+        var confiner=roots.FirstOrDefault(g=>g.name=="CameraBounds")?.GetComponent<PolygonCollider2D>();
+        var ground=roots.FirstOrDefault(g=>g.name=="Ground")?.GetComponentInChildren<Tilemap>(true);
+        var result=new RoomMapFootprint{scene=scene.name};
+        Vector2 min,max;
+        if(confiner!=null&&confiner.pathCount>0)
+        {
+            var pts=confiner.GetPath(0).Select(p=>(Vector2)confiner.transform.TransformPoint(p)).ToArray();
+            min=new Vector2(pts.Min(p=>p.x),pts.Min(p=>p.y));max=new Vector2(pts.Max(p=>p.x),pts.Max(p=>p.y));
+        }
+        else if(ground!=null)
+        {
+            min=ground.CellToWorld(ground.cellBounds.min);max=ground.CellToWorld(ground.cellBounds.max);
+        }
+        else
+        {
+            var entry=All<RoomEntryPoint>().FirstOrDefault();Vector2 p=entry!=null?entry.transform.position:Vector3.zero;
+            min=p-new Vector2(10,6);max=p+new Vector2(10,6);
+        }
+        result.cameraMinX=min.x;result.cameraMaxX=max.x;result.cameraMinY=min.y;result.cameraMaxY=max.y;
+        var cells=new HashSet<Vector2Int>();
+        void Mark(Vector2 p)
+        {
+            if(p.x<min.x-.1f||p.x>max.x+.1f||p.y<min.y-.1f||p.y>max.y+.1f)return;
+            cells.Add(new Vector2Int(RoomMapAtlas.CellX(Mathf.Clamp(p.x,min.x+.01f,max.x-.01f)),RoomMapAtlas.CellY(Mathf.Clamp(p.y,min.y+.01f,max.y-.01f))));
+        }
+        void AddLedge(int x0,int x1,int row)
+        {
+            if(x1-x0<1)return;
+            var a=ground.CellToWorld(new Vector3Int(x0,row+1,0));var b=ground.CellToWorld(new Vector3Int(x1,row+1,0));
+            if(a.y<min.y-.1f||a.y>max.y-1.1f||b.x<min.x||a.x>max.x)return;
+            float start=Mathf.Max(min.x+.05f,Mathf.Min(a.x,b.x)),end=Mathf.Min(max.x-.05f,Mathf.Max(a.x,b.x));
+            if(end<=start)return;
+            result.ledges.Add(new RoomMapLedge{x1=start,x2=end,y=a.y});
+            for(float x=start+.05f;x<=end;x+=2)Mark(new Vector2(x,a.y+1.6f));
+            Mark(new Vector2(end-.05f,a.y+1.6f));
+        }
+        if(ground!=null)
+        {
+            var b=ground.cellBounds;
+            for(int y=b.yMin;y<b.yMax;y++)
+            {
+                int runStart=int.MinValue;
+                for(int x=b.xMin;x<=b.xMax;x++)
+                {
+                    var cell=new Vector3Int(x,y,0);
+                    bool top=x<b.xMax&&ground.HasTile(cell)&&!ground.HasTile(cell+Vector3Int.up);
+                    if(top&&runStart==int.MinValue)runStart=x;
+                    else if(!top&&runStart!=int.MinValue){AddLedge(runStart,x,y);runStart=int.MinValue;}
+                }
+            }
+        }
+        foreach(var p in All<RoomEntryPoint>().Where(x=>x.gameObject.activeInHierarchy))Mark(p.transform.position);
+        foreach(var moving in All<MovingPlatform2D>().Where(x=>x.gameObject.activeInHierarchy))
+        {
+            Mark((Vector2)moving.transform.position+Vector2.up*1.3f);
+            foreach(var t in new[]{moving.waypoint1,moving.waypoint2,moving.waypoint3,moving.waypoint4,moving.waypoint5})if(t!=null)Mark((Vector2)t.position+Vector2.up*1.3f);
+        }
+        foreach(var pogo in All<PogoableObject>().Where(x=>x.gameObject.activeInHierarchy))Mark((Vector2)pogo.transform.position+Vector2.up);
+        foreach(var c in All<Checkpoint>().Where(x=>x.gameObject.activeInHierarchy&&x.GetComponent<SpriteRenderer>()!=null&&x.GetComponent<SpriteRenderer>().enabled))
+        {
+            Vector2 pos=c.FixedRespawnAnchor!=null?c.FixedRespawnAnchor.position:c.transform.position;
+            Mark(pos);result.landmarks.Add(new RoomMapLandmark{kind=c.RestoresHealth?"rest":"recovery",label=c.RestoresHealth?"Rest beacon":"Recovery beacon",position=pos});
+        }
+        foreach(var door in All<RoomTransition>().Where(x=>x.gameObject.activeInHierarchy&&!string.IsNullOrWhiteSpace(x.sceneToLoad)))
+        {
+            Vector2 pos=door.transform.position;Mark(pos);
+            result.landmarks.Add(new RoomMapLandmark{kind="door",label=SceneMapOverlay.GetDisplaySceneName(door.sceneToLoad),position=pos,requiredItem=door.RequiredInventoryItem});
+        }
+        if(cells.Count==0)Mark((min+max)*.5f);
+        // Include a single-cell gap between two known surfaces so a jump/shaft
+        // can be explored without filling unused corners of the confiner.
+        var seeds=cells.ToArray();
+        foreach(var c in seeds){if(cells.Contains(c+Vector2Int.right*2))cells.Add(c+Vector2Int.right);if(cells.Contains(c+Vector2Int.up*2))cells.Add(c+Vector2Int.up);}
+        result.cells=cells.OrderBy(c=>c.y).ThenBy(c=>c.x).Select(c=>new RoomMapCell{x=c.x,y=c.y}).ToList();
+        if(cells.Count>0){result.minCellX=cells.Min(c=>c.x);result.maxCellX=cells.Max(c=>c.x);result.minCellY=cells.Min(c=>c.y);result.maxCellY=cells.Max(c=>c.y);}
+        return result;
+    }
+}
+#endif

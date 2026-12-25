@@ -1,0 +1,459 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEngine.UIElements;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+
+/// <summary>Continue a byte-for-byte copy ONLY of a previous actual menu-created
+/// isolated movement-progression slot, through the actual Load Game menu.
+/// No player placement, death/hp edits, enemy disabling, scene loading in play,
+/// or fixture rewards. This is an automated, enemy-on continuation, not human QA.</summary>
+[InitializeOnLoad]
+public static class EarnedOpeningContinuationQA
+{
+    const string Prefix="BreakfastWar.EarnedOpeningRouteQA.",RootKey="BreakfastWar.QA.SaveRoot",Result="EARNED OPENING CONTINUATION SMOKE TEST";
+    static Keyboard kb;static Gamepad pad;static IEnumerator<double> run;static double next,deadline;
+    static string Get(string k)=>SessionState.GetString(Prefix+k,"");static void Set(string k,string v)=>SessionState.SetString(Prefix+k,v);
+    static bool Active=>Get("Stage")!="";
+    static EarnedOpeningContinuationQA(){EditorApplication.update+=Tick;EditorApplication.playModeStateChanged+=OnPlay;}
+    static bool Has(PlayerSaveData d,string s)=>d.inventoryItems!=null&&d.inventoryItems.Exists(i=>i!=null&&i.itemName==s&&i.count==1);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Opening Continuation")]
+    static void Start()=>StartRoute(false);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Eastern Rest Reload")]
+    static void StartEast()=>StartRoute(true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Eastern Gauntlet")]
+    static void StartBattle()=>StartRoute(true,true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Crossroads Arrival")]
+    static void StartCrossroads()=>StartRoute(true,false,true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Crossroads West Recovery")]
+    static void StartCrossroadsWest()=>StartRoute(true,false,true,true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Crossroads Junction")]
+    static void StartJunction()=>StartRoute(true,false,false,false,true);
+    static void StartRoute(bool eastOnly,bool battle=false,bool crossroads=false,bool west=false,bool junction=false)
+    {
+        var old=SceneManager.GetActiveScene();
+        if(Active||EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling||old.isDirty||SceneManager.sceneCount!=1||EditorSceneManager.playModeStartScene!=null||!string.IsNullOrEmpty(SessionState.GetString(RootKey,""))){Debug.LogWarning("Start in clean Edit Mode without another isolated coordinator.");return;}
+        // Bounded directory search: only this game's actual QA fixture prefix,
+        // never personal persistentDataPath/current production slots.
+        string temp=Path.GetFullPath(Path.GetTempPath());string earned=null;
+        foreach(var dir in Directory.GetDirectories(temp,eastOnly?"BreakfastWar-EarnedRouteQA-*":"BreakfastWar-FreshTitleQA-*",SearchOption.TopDirectoryOnly).OrderByDescending(Directory.GetLastWriteTimeUtc))
+        {
+            string root=Path.GetFullPath(dir);if(!string.Equals(Path.GetDirectoryName(root),temp.TrimEnd(Path.DirectorySeparatorChar),StringComparison.OrdinalIgnoreCase))continue;
+            if((File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0)continue;
+            string f=Path.Combine(root,"player-slot-1.json");if(!File.Exists(f)||(File.GetAttributes(f)&FileAttributes.ReparsePoint)!=0||Directory.GetFiles(root).Length!=1)continue;
+            try{var d=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(f));if(d!=null&&d.slotNumber==1&&d.hasCheckpointRespawnPosition&&d.checkpointRespawnSceneName==(junction?"Castle2":"CastleStart")&&
+                Vector2.Distance(d.checkpointRespawnPosition,(junction?new Vector2(-75f,2.74f):eastOnly?new Vector2(54.2f,5.74f):new Vector2(-46f,6.74f)))<.1f&&Has(d,PlayerData.WallJumpPickupItemName)&&Has(d,PlayerData.DoubleJumpPickupItemName)&&!Has(d,PlayerData.DashPickupItemName)&&
+                d.collectedCoinPickupIds.Contains("castlestart-former-dash-cache-01")&&d.bestiaryEntries.Any(x=>x.speciesId==BestiaryCatalog.WarriorId&&x.defeated>=(eastOnly?2:1))&&d.visitedSceneNames.Contains("Castle6")&&(!junction||d.visitedSceneNames.Contains("Castle2")&&!d.visitedSceneNames.Contains("Castle3")&&d.completedGauntletKeys.Any(k=>k.StartsWith("CastleStart/Gauntlet Room@center(64.48",StringComparison.Ordinal)))&&(!battle||!d.completedGauntletKeys.Any(k=>k!=null&&k.StartsWith("CastleStart/",StringComparison.Ordinal)))&&(!crossroads||d.completedGauntletKeys.Any(k=>k!=null&&k.StartsWith("CastleStart/Gauntlet Room@center(64.48",StringComparison.Ordinal))&&d.visitedSceneNames.Contains("Castle2")==west)){earned=f;break;}}catch(Exception){/* Not the earned witness; no writes. */}
+        }
+        if(earned==null){Debug.LogError(Result+" requires a successful genuine movement-progression slot including the original eight-coin reserve.");return;}
+        string rootCopy=Path.Combine(temp,"BreakfastWar-EarnedRouteQA-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(rootCopy);File.Copy(earned,Path.Combine(rootCopy,"player-slot-1.json"),false);
+        Set("Root",rootCopy);Set("Mode",junction?"junction":west?"west":crossroads?"crossroads":battle?"gauntlet":eastOnly?"east":"route");Set("Original",old.path);string shots=Path.Combine("Docs","EarnedOpeningRouteQA-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"));Directory.CreateDirectory(shots);Set("Shots",shots);Set("Source",earned);Set("Result","");Set("Stage","enter");Set("EntryDeadline",(EditorApplication.timeSinceStartup+90).ToString("R",System.Globalization.CultureInfo.InvariantCulture));SessionState.SetString(RootKey,rootCopy);
+        try{EditorSceneManager.OpenScene("Assets/MainMenu.unity",OpenSceneMode.Single);EditorApplication.EnterPlaymode();}catch(Exception e){Set("Result","FAILED: "+e);Finish();}
+    }
+    static void Guard(){string r=Get("Root");if(string.IsNullOrEmpty(r)||!r.StartsWith(Path.GetFullPath(Path.GetTempPath()),StringComparison.OrdinalIgnoreCase)||!Path.GetFileName(r).StartsWith("BreakfastWar-EarnedRouteQA-",StringComparison.Ordinal)||r!=SessionState.GetString(RootKey,"")||r!=PlayerSaveSystem.SaveDirectoryPath||PlayerSaveSystem.ActiveSlotNumber>1)throw new InvalidOperationException("Isolated continuation save guard failed");}
+    static void Tick()
+    {
+        if(!Active||EditorApplication.isCompiling||EditorApplication.isUpdating)return;
+        if(Get("Stage")=="exit"){if(!EditorApplication.isPlayingOrWillChangePlaymode)Finish();return;}
+        if(Get("Stage")=="enter"&&double.TryParse(Get("EntryDeadline"),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var lim)&&EditorApplication.timeSinceStartup>lim){Set("Result","FAILED: title entry timeout");Exit();return;}
+        if(!EditorApplication.isPlaying)return;
+        try{Guard();if(Get("Stage")=="enter"){
+            if(SceneManager.GetActiveScene().name!="MainMenu")throw new InvalidOperationException("Expected actual title menu");if(UnityEngine.Object.FindAnyObjectByType<MainMenu>()==null||EventSystem.current==null)return;
+            Check(!PlayerSaveSystem.HasActiveSlot&&PlayerSaveSystem.SlotExists(1)&&!Enumerable.Range(2,3).Any(PlayerSaveSystem.SlotExists),"Only copied earned disposable slot exists before actual menu load.");
+            run=Trial().GetEnumerator();next=EditorApplication.timeSinceStartup+.8;deadline=next+240;Set("Stage","run");}
+            if(EditorApplication.timeSinceStartup<next)return;if(EditorApplication.timeSinceStartup>deadline||run==null)throw new InvalidOperationException("Continuation deadline");
+            if(run.MoveNext()){next=EditorApplication.timeSinceStartup+run.Current;return;}Set("Result","PASSED");Exit();}
+        catch(Exception e){Set("Result","FAILED: "+e);Exit();}
+    }
+    static void Exit(){if(kb!=null&&kb.added)InputSystem.RemoveDevice(kb);if(pad!=null&&pad.added)InputSystem.RemoveDevice(pad);kb=null;pad=null;run=null;Set("Stage","exit");if(EditorApplication.isPlayingOrWillChangePlaymode)EditorApplication.ExitPlaymode();}
+    static void OnPlay(PlayModeStateChange s){if(!Active)return;if(s==PlayModeStateChange.ExitingPlayMode&&Get("Stage")!="exit"){Set("Result","FAILED: Unexpected exit");Set("Stage","exit");}if(s==PlayModeStateChange.EnteredEditMode&&Get("Stage")=="exit")Finish();}
+    static void Finish(){string root=Get("Root"),prior=Get("Original"),result=Get("Result");if(SessionState.GetString(RootKey,"")==root)SessionState.SetString(RootKey,"");Set("Stage","");Set("Root","");if(!string.IsNullOrEmpty(prior)&&!SceneManager.GetActiveScene().isDirty)EditorSceneManager.OpenScene(prior,OpenSceneMode.Single);string report=Path.Combine("Docs","QA-EarnedOpeningContinuation-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".md");File.WriteAllText(report,"# Actual earned opening continuation ("+Get("Mode")+")\n\n"+result+"\n\nLoaded copied actual menu-created movement-progression fixture. Only ordinary menu/movement/combat inputs, all live enemy AI and existing hazards enabled; no personal slots touched. Report does not certify a full human playthrough. See editor log for checkpoints.\n");if(result=="PASSED")Debug.Log(Result+" PASSED: "+report);else Debug.LogError(Result+" "+result+" "+report);}
+    static JonCharacterController Hero()=>UnityEngine.Object.FindAnyObjectByType<JonCharacterController>();
+    static string Selected()=>EventSystem.current?.currentSelectedGameObject?.name??"";
+    static void Check(bool yes,string label){if(!yes)throw new InvalidOperationException(label);Debug.Log(Result+": "+label);}
+    static void Keys(params Key[] keys)=>InputSystem.QueueStateEvent(kb,new KeyboardState(keys));
+    static IEnumerable<double> Pad(GamepadButton b){InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(b));yield return .2;InputSystem.QueueStateEvent(pad,new GamepadState());yield return .24;}
+    static IEnumerable<double> Choose(Func<string,bool> expect,string label){int attempts=0;while(!expect(Selected())){if(attempts++>7)throw new InvalidOperationException("Actual menu cannot select "+label+" current="+Selected());foreach(var w in Pad(GamepadButton.DpadDown))yield return w;}foreach(var w in Pad(GamepadButton.South))yield return w;yield return .45;}
+    static IEnumerable<double> Arrival(string scene){double end=EditorApplication.timeSinceStartup+18;while(SceneManager.GetActiveScene().name!=scene||Hero()==null||!Hero().isGrounded){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual arrival timeout "+scene);yield return .05;}yield return .35;}
+    static IEnumerable<double> Walk(float x,float y){double end=EditorApplication.timeSinceStartup+9;while(Mathf.Abs(Hero().transform.position.x-x)>.24f){if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual walk timeout target="+x+", actual="+Hero().transform.position+", hp="+PlayerData.HP);Keys(Hero().transform.position.x<x?Key.D:Key.A);yield return .035;}Keys();yield return .12;var p=Hero().transform.position;Check(!Hero().isDead&&Hero().isGrounded&&Mathf.Abs(p.x-x)<.8f&&Mathf.Abs(p.y-y)<.9f,"Actual walking reached "+p+", hp="+PlayerData.HP);}
+    static IEnumerable<double> Arc(float x,float y,bool twice)
+    {
+        Vector2 start=Hero().transform.position;Check(Hero().isGrounded&&!Hero().isDead,"Actual grounded jump from "+start);Key dir=start.x<x?Key.D:Key.A;
+        if(twice){Keys(dir,Key.Space);yield return .24;Keys(dir);yield return .10;Keys(dir,Key.Space);yield return .075;}
+        double end=EditorApplication.timeSinceStartup+5;bool began=twice;
+        while(Mathf.Abs(Hero().transform.position.x-x)>.25f||!began){if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual arc timeout "+x+","+y+" from "+start+" at "+Hero().transform.position+", hp="+PlayerData.HP);Keys(Hero().transform.position.x<x?Key.D:Key.A,Key.Space);began=true;yield return .035;}
+        Keys();end=EditorApplication.timeSinceStartup+4;while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .035;var p=Hero().transform.position;
+        Check(Hero().isGrounded&&!Hero().isDead&&Mathf.Abs(p.x-x)<1&&Mathf.Abs(p.y-y)<.92f,"Actual "+(twice?"double":"single")+" arc from "+start+" to "+p+"; expected "+x+","+y+" hp="+PlayerData.HP);
+    }
+    static IEnumerable<double> FightParapet()
+    {
+        var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        var patrol=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<EnemyBase>(true)).Single(e=>e.name=="PancakeWarrior");
+        Check(patrol.hp==3&&Hero().isGrounded&&gm.TryGetCurrentRespawnPosition(out var rest)&&Mathf.Abs(rest.x-3.15f)<.15f&&PlayerData.HP==PlayerData.MaxHP,"Actual central rest is safely active before the three-HP patrol.");
+        int defeats=BestiaryProgress.Defeated(BestiaryCatalog.WarriorId);int hits=0;double end=EditorApplication.timeSinceStartup+28;
+        while(patrol!=null&&patrol.hp>0)
+        {
+            var h=Hero();if(h.isDead||EditorApplication.timeSinceStartup>end||!h.isGrounded)throw new InvalidOperationException("Actual central sword encounter failed at "+h.transform.position+" patrol="+(patrol==null?"none":patrol.transform.position.ToString())+" hits="+hits+" hp="+PlayerData.HP);
+            float dx=patrol.transform.position.x-h.transform.position.x,dy=patrol.transform.position.y-h.transform.position.y;
+            if(patrol.gameObject.activeInHierarchy&&Mathf.Abs(dx)>=1.25f&&Mathf.Abs(dx)<=2.85f&&Mathf.Abs(dy)<1.1f)
+            {
+                Key face=dx>0?Key.D:Key.A;Keys(face);yield return .025;Keys();yield return .025;
+                int old=patrol.hp;var attack=InputSystem.actions.FindAction("Attack");attack.Disable();attack.Enable();
+                InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));InputSystem.Update();yield return .19;
+                InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .39;
+                if(patrol==null||patrol.hp<old){hits++;Debug.Log(Result+": Actual central patrol sword damage "+old+" -> "+(patrol==null?0:patrol.hp)+", player HP="+PlayerData.HP);}
+            }
+            else if(!patrol.gameObject.activeInHierarchy) {Keys(Key.D);yield return .04;}
+            else if(Mathf.Abs(dx)<1.25f&&h.transform.position.x>3.2f){Keys(dx>0?Key.A:Key.D);yield return .04;}
+            else if(Mathf.Abs(dx)>2.85f&&h.transform.position.x<7.2f){Keys(dx>0?Key.D:Key.A);yield return .04;}
+            else{Keys();yield return .04;}
+        }
+        Keys();yield return .35;
+        Check(hits==3&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)==defeats+1&&!Hero().isDead&&Hero().isGrounded,"Actual three sword hits defeat the original warrior on broad shelf and count once; HP="+PlayerData.HP);
+    }
+    static IEnumerable<double> DefendFerryLookout()
+    {
+        var hero=Hero();var flyer=UnityEngine.Object.FindObjectsByType<RocketPack>().FirstOrDefault(r=>r.name.Trim()=="Jetpack Pancake");
+        if(flyer==null)yield break;
+        int oldHP=flyer.hp;double end=EditorApplication.timeSinceStartup+32;
+        while(flyer!=null&&flyer.hp>0&&EditorApplication.timeSinceStartup<end)
+        {
+            if(hero.isDead)throw new InvalidOperationException("Actual aerial combat at ferry lookout was fatal.");
+            Vector2 p=hero.transform.position,d=(Vector2)flyer.transform.position-p;
+            // Guard the broad portion of the actual plateau, never stand on
+            // the lip while an incoming committed rocket charge is in range.
+            if(hero.isGrounded&&Mathf.Abs(d.x)<1.25f&&d.y>1.05f&&d.y<2.8f)
+            {
+                Keys();var state=new GamepadState {leftStick=Vector2.up};InputSystem.QueueStateEvent(pad,state);InputSystem.Update();yield return .035;
+                InputSystem.QueueStateEvent(pad,state.WithButton(GamepadButton.West));InputSystem.Update();yield return .18;
+                InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .35;
+            }
+            else if(hero.isGrounded&&Mathf.Abs(d.x)>=1.3f&&Mathf.Abs(d.x)<=3.0f&&Mathf.Abs(d.y)<1.15f)
+            {
+                Keys(d.x>0?Key.D:Key.A);yield return .025;Keys();
+                var attack=InputSystem.actions.FindAction("Attack");attack.Disable();attack.Enable();InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));InputSystem.Update();yield return .18;
+                InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .34;
+            }
+            else if(hero.isGrounded&&Mathf.Abs(p.x-6.0f)>.5f){Keys(p.x<6f?Key.D:Key.A);yield return .035;}
+            else{Keys();yield return .035;}
+            if(flyer==null||flyer.hp<oldHP){Debug.Log(Result+": Actual ferry lookout aerial sword damage "+oldHP+" -> "+(flyer==null?0:flyer.hp)+", HP="+PlayerData.HP);oldHP=flyer==null?0:flyer.hp;}
+        }
+        Keys();yield return .2;
+        Check(hero.isGrounded&&!hero.isDead&&PlayerData.HP>0,"Actual guarded lookout survived aerial approach; remaining flyer HP="+(flyer==null?0:flyer.hp)+", player "+PlayerData.HP);
+    }
+    static bool OnDeck(MovingPlatform2D m)
+    {var h=Hero();var b=m.GetComponent<Collider2D>().bounds;var p=h.transform.position;return h.isGrounded&&!h.isDead&&Mathf.Abs(p.x-b.center.x)<=b.extents.x+.32f&&Mathf.Abs(p.y-b.max.y-1.74f)<.7f;}
+    static IEnumerable<double> Board(Func<MovingPlatform2D[]> candidates,Action<MovingPlatform2D> use,float maxRise=1.25f)
+    {
+        Keys();double end=EditorApplication.timeSinceStartup+38;MovingPlatform2D chosen=null;
+        while(chosen==null)
+        {
+            var h=Hero();if(h==null||h.isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual ferry wait timed out at "+(h==null?"no hero":h.transform.position.ToString()));
+            chosen=candidates().Where(m=>h.isGrounded&&m!=null&&Mathf.Abs(m.CurrentPosition.x-h.transform.position.x)<6.6f&&m.CurrentPosition.y-h.transform.position.y<maxRise&&m.CurrentPosition.y-h.transform.position.y> -4.5f).OrderBy(m=>Vector2.Distance(m.CurrentPosition,h.transform.position)).FirstOrDefault();
+            if(chosen==null)yield return .05;
+        }
+        Check(Hero().isGrounded,"Actual grounded passenger boarding begins for "+chosen.name+" at "+chosen.CurrentPosition);
+        Key dir=Hero().transform.position.x<chosen.CurrentPosition.x?Key.D:Key.A;Keys(dir,Key.Space);yield return .22;Keys(dir);yield return .10;Keys(dir,Key.Space);yield return .08;
+        end=EditorApplication.timeSinceStartup+4;
+        while(!OnDeck(chosen))
+        {
+            if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual moving deck boarding timeout "+chosen.name+" hero="+Hero().transform.position+", ferry="+chosen.CurrentPosition+", hp="+PlayerData.HP);
+            float dx=chosen.CurrentPosition.x-Hero().transform.position.x;
+            if(Mathf.Abs(dx)<.25f)Keys();else Keys(dx>0?Key.D:Key.A);
+            yield return .035;
+        }
+        Keys();yield return .12;Check(OnDeck(chosen),"Actual passenger landed on physical "+chosen.name+" deck at "+Hero().transform.position);use(chosen);
+    }
+    static IEnumerable<double> Ride(MovingPlatform2D m,Func<Vector2,bool> arrived,bool allowIsland=false)
+    {
+        Vector2 start=m.CurrentPosition;double end=EditorApplication.timeSinceStartup+65;double loseSince=0;float farthest=0f,maxX=start.x,maxY=start.y;
+        Keys();while(!arrived(m.CurrentPosition)||farthest<1.5f)
+        {
+            farthest=Mathf.Max(farthest,Vector2.Distance(start,m.CurrentPosition));maxX=Mathf.Max(maxX,m.CurrentPosition.x);maxY=Mathf.Max(maxY,m.CurrentPosition.y);
+            if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual passenger ride timeout "+m.name+" hero="+Hero().transform.position+", ferry="+m.CurrentPosition+", actual max X/Y="+maxX+"/"+maxY);
+                        if(!OnDeck(m))
+            {
+                if(loseSince==0)loseSince=EditorApplication.timeSinceStartup;
+                if(EditorApplication.timeSinceStartup-loseSince>.5f)
+                {
+                    var p=Hero().transform.position;
+                    if(allowIsland&&farthest>=1.5f&&Hero().isGrounded&&p.x>=23.6f&&p.x<=25.6f&&Mathf.Abs(p.y-8.74f)<.55f)
+                    {Debug.Log(Result+": Actual "+m.name+" carries player "+farthest+" units then deposits onto original intermediate island at "+p);yield break;}
+                    throw new InvalidOperationException("Actual player lost moving deck "+m.name+" at "+p);
+                }
+            }else loseSince=0;
+            yield return .045;
+        }
+        var vp=Camera.main.WorldToViewportPoint(Hero().transform.position);Check(OnDeck(m)&&vp.x>.04f&&vp.x<.96f&&vp.y>.04f&&vp.y<.96f,"Actual visible carried ride "+m.name+" from "+start+"→"+m.CurrentPosition+", furthest physical displacement="+farthest+", player="+Hero().transform.position+", viewport="+vp);
+    }
+    static T ViewGauntlet<T>(EnemyGauntletRoom room,string field)
+    {
+        var member=typeof(EnemyGauntletRoom).GetField(field,BindingFlags.NonPublic|BindingFlags.Instance);
+        if(member==null)throw new InvalidOperationException("Missing runtime witness field "+field);
+        return (T)member.GetValue(room); // read only
+    }
+    static int OrdinaryCount()=>BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)+BestiaryProgress.Defeated(BestiaryCatalog.ThrowerId)+BestiaryProgress.Defeated(BestiaryCatalog.JetpackId);
+    static IEnumerable<double> SwordPad(Vector2 direction,Key? face=null)
+    {
+        if(face.HasValue){Keys(face.Value);yield return .025;}Keys();
+        var state=new GamepadState{leftStick=direction};
+        InputSystem.QueueStateEvent(pad,state);InputSystem.Update();yield return .025;
+        if(direction==Vector2.zero){var attack=InputSystem.actions.FindAction("Attack");attack.Disable();attack.Enable();}
+        InputSystem.QueueStateEvent(pad,state.WithButton(GamepadButton.West));InputSystem.Update();yield return .16;
+        InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .36;
+    }
+    static IEnumerable<double> FightEasternGauntlet()
+    {
+        var room=UnityEngine.Object.FindObjectsByType<EnemyGauntletRoom>().Single(x=>Mathf.Abs(x.transform.position.x-62.33535f)<.2f);
+        Check(!ViewGauntlet<bool>(room,"isRunning")&&!ViewGauntlet<bool>(room,"isComplete"),"Genuine earned eastern save begins before original four-wave arena.");
+        int before=OrdinaryCount();var initial=PlayerData.CreateSaveData().completedGauntletKeys.ToArray();
+        double end=EditorApplication.timeSinceStartup+12;
+        while(!ViewGauntlet<bool>(room,"isRunning"))
+        {if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual arena activation failed");Keys(Key.D);yield return .035;}
+        Keys();yield return .18;
+        int total=ViewGauntlet<int>(room,"totalEnemyCount"),lastWave=-1,observed=0,heals=0;var bounds=room.GetComponent<Collider2D>().bounds;
+        Check(total>=4&&total<=16,"Actual original arena activated with "+total+" spawned foes planned, doors closed.");
+        foreach(var w in Capture("OriginalEasternGauntlet"))yield return w;
+        end=EditorApplication.timeSinceStartup+180;double nextJump=0,nextHeal=0;
+        while(!ViewGauntlet<bool>(room,"isComplete"))
+        {
+            var hero=Hero();
+            int wave=ViewGauntlet<int>(room,"currentWaveIndex"),count=ViewGauntlet<int>(room,"defeatedEnemyCount");
+            if(wave!=lastWave){lastWave=wave;Debug.Log(Result+": Actual eastern gauntlet wave "+(wave+1)+", resolved "+count+"/"+total+", player HP="+PlayerData.HP+", energy="+PlayerData.Energy);}
+            if(count!=observed){observed=count;Debug.Log(Result+": Actual gauntlet resolved "+count+"/"+total+", Bestiary delta="+(OrdinaryCount()-before)+", HP="+PlayerData.HP);}
+            if(hero==null||hero.isDead||!ViewGauntlet<bool>(room,"isRunning")||EditorApplication.timeSinceStartup>end)
+                throw new InvalidOperationException("Genuine arena attempt failed: wave="+(lastWave+1)+" resolved="+observed+"/"+total+" actual kills="+(OrdinaryCount()-before)+" HP="+PlayerData.HP+" heals="+heals);
+            var active=ViewGauntlet<List<GameObject>>(room,"activeWaveEnemies").Where(g=>g!=null&&g.activeInHierarchy).Select(g=>g.GetComponent<EnemyBase>()).Where(e=>e!=null&&e.hp>0).ToArray();
+            if(active.Length==0){Keys();yield return .03;continue;}
+            Vector2 p=hero.transform.position;var target=active.OrderBy(e=>Vector2.Distance(e.transform.position,p)).First();Vector2 d=(Vector2)target.transform.position-p;var rb=hero.GetComponent<Rigidbody2D>();
+            float nearest=Vector2.Distance(target.transform.position,p);
+            if(hero.isGrounded&&PlayerData.HP<=1&&PlayerData.Energy>=5&&nearest>2.8f&&EditorApplication.timeSinceStartup>nextHeal)
+            {
+                int old=PlayerData.HP,energy=PlayerData.Energy;Keys();InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.LeftShoulder));InputSystem.Update();yield return .12;InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .58;
+                if(PlayerData.HP>old){heals++;Debug.Log(Result+": Actual healing spell restored HP "+old+" -> "+PlayerData.HP+", energy "+energy+" -> "+PlayerData.Energy);}nextHeal=EditorApplication.timeSinceStartup+1;
+            }
+            else if(Mathf.Abs(d.x)>=1.18f&&Mathf.Abs(d.x)<=2.9f&&Mathf.Abs(d.y)<1.1f)
+            {foreach(var w in SwordPad(Vector2.zero,d.x>0?Key.D:Key.A))yield return w;}
+            else if(Mathf.Abs(d.x)<1.3f&&d.y>1.0f&&d.y<2.8f)
+            {foreach(var w in SwordPad(Vector2.up))yield return w;}
+            else if(!hero.isGrounded&&Mathf.Abs(d.x)<1.25f&&d.y< -2f&&d.y> -3.65f&&rb.linearVelocity.y<1f)
+            {Keys(Key.Q);InputSystem.Update();yield return .12;Keys();yield return .23;}
+            else if(hero.isGrounded&&(Mathf.Abs(d.x)<1.15f||d.y>2.2f)&&EditorApplication.timeSinceStartup>nextJump)
+            {
+                Key dir=d.x>=0?Key.D:Key.A;
+                if(Mathf.Abs(d.x)<1.15f)dir=p.x<bounds.center.x?Key.D:Key.A;
+                if(p.x<bounds.min.x+1.1f)dir=Key.D;if(p.x>bounds.max.x-1.1f)dir=Key.A;
+                Keys(dir,Key.Space);yield return .20;Keys();yield return .055;nextJump=EditorApplication.timeSinceStartup+.5;
+            }
+            else if(Mathf.Abs(d.x)>2.5f){Keys(d.x>0?Key.D:Key.A);yield return .035;}
+            else if(!hero.isGrounded&&Mathf.Abs(d.x)>1.0f){Keys(d.x>0?Key.D:Key.A);yield return .035;}
+            else{Keys();yield return .035;}
+        }
+        Keys();yield return .4;
+        Check(!Hero().isDead&&OrdinaryCount()-before>=total&&PlayerData.CreateSaveData().completedGauntletKeys.Except(initial).Any(),"All "+total+" original gauntlet foes defeated with real sword/Bestiary evidence and persistent completion; HP="+PlayerData.HP+" heals="+heals);
+        foreach(var w in Capture("OriginalEasternGauntletVictory"))yield return w;
+        // Use actual Pause Save & Quit, not fixture data injection.
+        Keys(Key.P);yield return .3;Keys();yield return .15;
+        var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual pause Save & Quit available after real gauntlet victory.");
+        using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        end=EditorApplication.timeSinceStartup+20;while(SceneManager.GetActiveScene().name!="MainMenu"){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual save/quit did not return to menu.");yield return .05;}
+        yield return .35;var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&disk.completedGauntletKeys.Except(initial).Any()&&disk.checkpointRespawnSceneName=="CastleStart","Actual pause save writes newly earned arena completion to disposable slot.");
+    }
+    static IEnumerable<double> TryHeal()
+    {
+        if(PlayerData.HP<=1&&PlayerData.Energy>=5&&Hero().isGrounded)
+        {
+            Keys();int old=PlayerData.HP;
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.LeftShoulder));InputSystem.Update();yield return .12;
+            InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .6;
+            Debug.Log(Result+": Actual Crossroads healing, HP "+old+" -> "+PlayerData.HP);
+        }
+    }
+    static IEnumerable<double> JunctionRoute()
+    {
+        var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        Check(gm.TryGetCurrentRespawnPosition(out var at)&&Vector2.Distance(at,new Vector2(-75f,2.74f))<.1f&&Hero().isGrounded&&PlayerData.HP==3,"Actual title reload restores earned western Crossroads recovery at full HP.");
+        var flyer=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<RocketPack>(true)).Single();
+        Check(!flyer.gameObject.activeInHierarchy,"Original Crossroads flyer dormant until local approach.");
+        foreach(var w in Walk(-69.3f,2.74f))yield return w;
+        if(!flyer.gameObject.activeInHierarchy)foreach(var w in Arc(-67.6f,2.74f,false))yield return w;
+        int before=BestiaryProgress.Defeated(BestiaryCatalog.JetpackId);
+        Check(flyer.gameObject.activeInHierarchy,"Actual Crossroads approach wakes original flyer.");
+        double end=EditorApplication.timeSinceStartup+43;int hp=flyer.hp;double jump=0;
+        while(flyer!=null&&flyer.hp>0&&EditorApplication.timeSinceStartup<end)
+        {
+            var h=Hero();if(h.isDead)throw new InvalidOperationException("Actual Crossroads aerial combat fatal.");
+            Vector2 p=h.transform.position,d=(Vector2)flyer.transform.position-p;float dist=d.magnitude;
+            if(PlayerData.HP<=1&&PlayerData.Energy>=5&&dist>3.5f&&h.isGrounded){foreach(var w in TryHeal())yield return w;}
+            else if(Mathf.Abs(d.x)<1.35f&&d.y>1.05f&&d.y<2.8f){foreach(var w in SwordPad(Vector2.up))yield return w;}
+            else if(Mathf.Abs(d.x)>=1.15f&&Mathf.Abs(d.x)<2.9f&&Mathf.Abs(d.y)<1.15f){foreach(var w in SwordPad(Vector2.zero,d.x>0?Key.D:Key.A))yield return w;}
+            else if(!h.isGrounded&&Mathf.Abs(d.x)<1.2f&&d.y<-2f&&d.y>-3.7f){Keys(Key.Q);InputSystem.Update();yield return .1;Keys();yield return .2;}
+            else if(h.isGrounded&&d.y>3f&&d.y<7f&&Mathf.Abs(d.x)<3f&&EditorApplication.timeSinceStartup>jump)
+            {Keys(Key.Space);yield return .18;Keys();yield return .05;jump=EditorApplication.timeSinceStartup+.7;}
+            else if(Mathf.Abs(p.x-Mathf.Clamp(flyer.transform.position.x,-71f,-65.5f))>.5f){Keys(p.x<Mathf.Clamp(flyer.transform.position.x,-71f,-65.5f)?Key.D:Key.A);yield return .035;}
+            else{Keys();yield return .035;}
+            if(flyer==null||flyer.hp<hp){Debug.Log(Result+": Actual Crossroads aerial sword damage "+hp+" -> "+(flyer==null?0:flyer.hp)+"; player HP="+PlayerData.HP);hp=flyer==null?0:flyer.hp;}
+        }
+        Keys();yield return .4;
+        Check(!Hero().isDead&&Hero().isGrounded&&BestiaryProgress.Defeated(BestiaryCatalog.JetpackId)==before+1,"Actual original Crossroads aerial encounter defeated before water gap, HP="+PlayerData.HP);
+        foreach(var w in TryHeal())yield return w;
+        foreach(var w in Walk(-64.1f,2.74f))yield return w;
+        foreach(var w in Arc(-59.8f,2.74f,false))yield return w;
+        var thrower=UnityEngine.Object.FindObjectsByType<EnemyBase>().Where(e=>e.name=="Pancake Thrower").Single();
+        int prior=BestiaryProgress.Defeated(BestiaryCatalog.ThrowerId);end=EditorApplication.timeSinceStartup+20;
+        while(thrower!=null&&thrower.hp>0)
+        {
+            var h=Hero();if(h.isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual Crossroads western thrower fight failed at "+h.transform.position+" HP="+PlayerData.HP);
+            Vector2 d=(Vector2)thrower.transform.position-(Vector2)h.transform.position;
+            if(Mathf.Abs(d.x)>=1.1f&&Mathf.Abs(d.x)<=2.9f&&Mathf.Abs(d.y)<1.1f){foreach(var w in SwordPad(Vector2.zero,d.x>0?Key.D:Key.A))yield return w;}
+            else if(Mathf.Abs(d.x)<1.1f&&h.transform.position.x>-60f){Keys(Key.A);yield return .035;}
+            else if(Mathf.Abs(d.x)>2.9f&&h.transform.position.x<-57f){Keys(Key.D);yield return .035;}
+            else{Keys();yield return .035;}
+        }
+        Keys();yield return .25;
+        Check(!Hero().isDead&&Hero().isGrounded&&BestiaryProgress.Defeated(BestiaryCatalog.ThrowerId)==prior+1,"Actual western thrower defeated at original narrow approach, HP="+PlayerData.HP);
+        foreach(var w in TryHeal())yield return w;
+        foreach(var w in Walk(-56f,2.74f))yield return w;
+        foreach(var w in Arc(-52.45f,5.74f,true))yield return w;
+        foreach(var w in Arc(-49.1f,10.74f,true))yield return w;
+        foreach(var w in Arc(-46.7f,8.74f,false))yield return w;
+        foreach(var w in Walk(-45.4f,8.74f))yield return w;
+        yield return .4;Check(gm.TryGetCurrentRespawnPosition(out var mid)&&Vector2.Distance(mid,new Vector2(-45.4f,8.74f))<.1f,"Actual reaches and activates original middle Crossroads recovery at "+Hero().transform.position);
+        foreach(var w in Capture("EarnedCrossroadsJunction"))yield return w;
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&disk.checkpointRespawnSceneName=="Castle2"&&Vector2.Distance(disk.checkpointRespawnPosition,new Vector2(-45.4f,8.74f))<.1f&&disk.bestiaryEntries.Any(e=>e.speciesId==BestiaryCatalog.JetpackId&&e.defeated==before+1),"Actual middle recovery auto-saves earned combat and exact local anchor.");
+    }
+    static IEnumerable<double> CrossroadsArrival()
+    {
+        var room=UnityEngine.Object.FindObjectsByType<EnemyGauntletRoom>().Single(x=>Mathf.Abs(x.transform.position.x-62.33535f)<.2f);
+        var patrol=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<EnemyBase>(true)).Single(e=>e.name=="PancakeWarrior (1)");
+        int before=BestiaryProgress.Defeated(BestiaryCatalog.WarriorId),hits=0;
+        Check(ViewGauntlet<bool>(room,"isComplete")&&!ViewGauntlet<bool>(room,"isRunning")&&patrol.hp==3&&!patrol.gameObject.activeInHierarchy,"Actual reload keeps completed four-wave arena open; original post-arena warrior waits beyond.");
+        double end=EditorApplication.timeSinceStartup+18;
+        while(!patrol.gameObject.activeInHierarchy)
+        {
+            if(EditorApplication.timeSinceStartup>end||Hero().isDead||SceneManager.GetActiveScene().name!="CastleStart"||ViewGauntlet<bool>(room,"isRunning"))throw new InvalidOperationException("Actual traversal of cleared eastern arena failed at "+Hero().transform.position);
+            Keys(Key.D);yield return .035;
+        }
+        Keys();yield return .07;end=EditorApplication.timeSinceStartup+30;
+        while(patrol!=null&&patrol.hp>0)
+        {
+            var h=Hero();if(h==null||h.isDead||EditorApplication.timeSinceStartup>end||SceneManager.GetActiveScene().name!="CastleStart")throw new InvalidOperationException("Actual post-arena combat failed; hero="+(h==null?"none":h.transform.position.ToString())+" HP="+PlayerData.HP+" accepted hits="+hits);
+            Vector2 d=(Vector2)patrol.transform.position-(Vector2)h.transform.position;
+            if(Mathf.Abs(d.x)>=1.15f&&Mathf.Abs(d.x)<=2.9f&&Mathf.Abs(d.y)<1.1f)
+            {
+                int old=patrol.hp;foreach(var w in SwordPad(Vector2.zero,d.x>0?Key.D:Key.A))yield return w;
+                if(patrol==null||patrol.hp<old){hits++;Debug.Log(Result+": Actual post-arena sword hit "+old+" -> "+(patrol==null?0:patrol.hp));}
+            }
+            else if(Mathf.Abs(d.x)<1.15f&&h.transform.position.x>72.4f){Keys(Key.A);yield return .035;}
+            else if(Mathf.Abs(d.x)>2.85f&&h.transform.position.x<76f){Keys(d.x>0?Key.D:Key.A);yield return .035;}
+            else{Keys();yield return .035;}
+        }
+        Keys();yield return .2;
+        Check(hits==3&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)==before+1&&!Hero().isDead,"Actual post-arena encounter accepts three real sword hits, one Bestiary defeat, HP="+PlayerData.HP);
+        var door=UnityEngine.Object.FindObjectsByType<RoomTransition>().Single(d=>d.sceneToLoad=="Castle2");
+        end=EditorApplication.timeSinceStartup+12;
+        while(SceneManager.GetActiveScene().name=="CastleStart"&&!door.IsTransitioning)
+        {
+            if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Original Crossroads door approach failed at "+Hero().transform.position);
+            Keys(Key.D);yield return .035;
+            if(door.RequiresInteraction&&Vector2.Distance(door.transform.position,Hero().transform.position)<1.8f){Keys(Key.E);yield return .12;}
+        }
+        Keys();foreach(var w in Arrival("Castle2"))yield return w;Guard();
+        var p=Hero().transform.position;
+        Check(Hero().isGrounded&&!Hero().isDead&&PlayerData.HP>0&&Mathf.Abs(p.x+85.2f)<1.5f&&PlayerData.HasVisitedScene("Castle2")&&Hero().CanWallJump&&Hero().CanDoubleJump&&!Hero().CanDash,"Actual original doorway arrives at Castle Crossroads west entry "+p+" with earned movement and no Dash.");
+        yield return .8;foreach(var w in Capture("EarnedCrossroadsArrival"))yield return w;
+        if(Get("Mode")=="west")
+        {
+            foreach(var w in Walk(-75f,2.74f))yield return w;
+            var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();yield return .4;
+            var checkpoint=UnityEngine.Object.FindObjectsByType<Checkpoint>().Single(c=>Mathf.Abs(c.transform.position.x+75)<1f);
+            var visual=checkpoint.GetComponent<CheckpointBeaconVisual>();
+            Check(gm.TryGetCurrentRespawnPosition(out var cp)&&Vector2.Distance(cp,new Vector2(-75f,2.74f))<.1f&&visual!=null&&visual.Ready&&visual.IsCurrentCheckpoint,"Actual western Crossroads recovery sets a new local fixed checkpoint visibly ACTIVE.");
+            Check(!SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<RocketPack>(true)).Single().gameObject.activeInHierarchy,"Distant original flyer remains dormant at the actual west recovery.");
+            foreach(var w in Capture("EarnedCrossroadsWestRecovery"))yield return w;
+        }
+        Keys(Key.P);yield return .3;Keys();yield return .15;
+        var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual Save & Quit available after first Crossroads arrival.");
+        using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        end=EditorApplication.timeSinceStartup+20;while(SceneManager.GetActiveScene().name!="MainMenu"){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual Crossroads save/quit timeout");yield return .05;}
+        yield return .35;var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&disk.visitedSceneNames.Contains("Castle2")&&disk.completedGauntletKeys.Any(k=>k.StartsWith("CastleStart/Gauntlet Room@center(64.48",StringComparison.Ordinal))&&disk.bestiaryEntries.Any(x=>x.speciesId==BestiaryCatalog.WarriorId&&x.defeated==before+1)&&(Get("Mode")!="west"||disk.checkpointRespawnSceneName=="Castle2"&&Vector2.Distance(disk.checkpointRespawnPosition,new Vector2(-75f,2.74f))<.1f),"Actual disk save preserves earned opening arena, original patrol and Crossroads visit.");
+    }
+    static IEnumerable<double> Capture(string name)
+    {
+        var path=Path.Combine(Get("Shots"),name+".png");ScreenCapture.CaptureScreenshot(path);double until=EditorApplication.timeSinceStartup+4;
+        while(!File.Exists(path)&&EditorApplication.timeSinceStartup<until)yield return .05;
+        if(File.Exists(path))Debug.Log(Result+": Actual capture "+path);else Debug.LogWarning(Result+": capture unavailable "+path);
+    }
+    static IEnumerable<double> Trial()
+    {
+        kb=InputSystem.AddDevice<Keyboard>("Earned route actual keyboard");pad=InputSystem.AddDevice<Gamepad>("Earned route actual controller");yield return .6;
+        foreach(var w in Choose(n=>n=="PlayButton","Play"))yield return w;
+        foreach(var w in Choose(n=>n.StartsWith("Load Game",StringComparison.Ordinal),"Load"))yield return w;
+        foreach(var w in Choose(n=>n.StartsWith("Slot 1"+Environment.NewLine,StringComparison.Ordinal)||n.StartsWith("Slot 1\n",StringComparison.Ordinal),"Earned movement slot"))yield return w;
+        foreach(var w in Arrival(Get("Mode")=="junction"?"Castle2":"CastleStart"))yield return w;Guard();
+        Check(Hero().CanWallJump&&Hero().CanDoubleJump&&!Hero().CanDash&&StoryJournal.IsRecorded("king-contract-letter")&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)>=1&&PlayerData.HasCollectedCoinPickup("castlestart-former-dash-cache-01"),"Actual Load Game retains genuinely earned moves, reserve, contract and kill.");
+        if(Get("Mode")=="junction"){foreach(var w in JunctionRoute())yield return w;yield break;}
+        if(Get("Mode")=="east"||Get("Mode")=="gauntlet"||Get("Mode")=="crossroads"||Get("Mode")=="west")
+        {
+            var reloadMaster=UnityEngine.Object.FindAnyObjectByType<GameMaster>();var h=Hero();var cp=UnityEngine.Object.FindObjectsByType<Checkpoint>().Single(x=>x.name=="Eastern crossing recovery");
+            var visual=cp.GetComponent<CheckpointBeaconVisual>();
+            Check(h.isGrounded&&PlayerData.HP==PlayerData.MaxHP&&Mathf.Abs(h.transform.position.x-54.2f)<.65f&&reloadMaster.TryGetCurrentRespawnPosition(out var anchor)&&Vector2.Distance(anchor,new Vector2(54.2f,5.74f))<.1f,"Actual Load Game restores the genuinely earned eastern full-health rest anchor.");
+            Check(visual!=null&&visual.Ready&&visual.IsRest&&visual.IsCurrentCheckpoint&&visual.VisibleRole.Contains("ACTIVE"),"Actual restored original eastern beacon visibly says REST | ACTIVE.");
+            foreach(var w in Capture("VisibleEasternRestReload"))yield return w;
+            if(Get("Mode")=="gauntlet")foreach(var w in FightEasternGauntlet())yield return w;
+            if(Get("Mode")=="crossroads"||Get("Mode")=="west")foreach(var w in CrossroadsArrival())yield return w;
+            yield break;
+        }
+        foreach(var w in Walk(-44.8f,6.74f))yield return w;foreach(var w in Arc(-39.25f,9.74f,false))yield return w;foreach(var w in Walk(-38.35f,9.74f))yield return w;
+        foreach(var w in Arc(-32.5f,9.74f,false))yield return w;foreach(var w in Arc(-27.25f,12.74f,true))yield return w;
+        foreach(var t in new[]{(-22f,7.74f,false),(-16f,10.74f,true)})foreach(var w in Arc(t.Item1,t.Item2,t.Item3))yield return w;
+        foreach(var w in Arc(-9.5f,6.74f,false))yield return w;
+        foreach(var t in new[]{(-2.1f,7.74f,true),(-.4f,8.74f,false),(1.5f,9.74f,false),(3.15f,10.74f,false)})foreach(var w in Arc(t.Item1,t.Item2,t.Item3))yield return w;
+        yield return .25;foreach(var w in FightParapet())yield return w;
+        foreach(var w in DefendFerryLookout())yield return w;
+        foreach(var w in Capture("CentralParapet"))yield return w;
+        foreach(var w in Walk(9.1f,10.74f))yield return w;
+        foreach(var m in UnityEngine.Object.FindObjectsByType<MovingPlatform2D>(FindObjectsSortMode.None))Debug.Log(Result+": actual original carrier "+m.name+" at "+m.CurrentPosition+", speed="+m.speed);
+        MovingPlatform2D lift=null,ferry=null;
+        foreach(var w in Board(()=>UnityEngine.Object.FindObjectsByType<MovingPlatform2D>(FindObjectsSortMode.None).Where(m=>m.name=="Moving Platform (1)").ToArray(),m=>lift=m))yield return w;
+        foreach(var w in Ride(lift,p=>p.x>=12.8f&&p.y>=11.5f))yield return w;
+        foreach(var w in Board(()=>UnityEngine.Object.FindObjectsByType<MovingPlatform2D>().Where(m=>m.name=="Moving Platform (2)"&&m.CurrentPosition.x<=19.1f&&m.CurrentPosition.y<=Hero().transform.position.y-.7f).ToArray(),m=>ferry=m,.75f))yield return w;
+        foreach(var w in Ride(ferry,p=>p.x>=21.2f&&p.y>=10f))yield return w;
+        foreach(var w in Arc(25.5f,11.74f,false))yield return w;
+        var transferMaster=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        Check(transferMaster.TryGetCurrentRespawnPosition(out var transferAnchor)&&Mathf.Abs(transferAnchor.x-25.5f)<.15f&&Hero().isGrounded,"Actual new solid intermediate landing and recovery activated by physical entry.");
+        var partial=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(partial!=null&&partial.checkpointRespawnSceneName=="CastleStart"&&Mathf.Abs(partial.checkpointRespawnPosition.x-25.5f)<.15f&&partial.collectedCoinPickupIds.Contains("castlestart-former-dash-cache-01"),"Actual new intermediate transfer recovery auto-saved earlier earned reserve.");
+        foreach(var w in Capture("FerryTransfer"))yield return w;
+        foreach(var w in Walk(26.6f,11.74f))yield return w;
+        foreach(var w in Board(()=>UnityEngine.Object.FindObjectsByType<MovingPlatform2D>().Where(m=>m.name=="Moving Platform").ToArray(),m=>ferry=m,2.2f))yield return w;
+        foreach(var w in Ride(ferry,p=>p.x>=34.9f&&p.y>=10f))yield return w;
+        Check(Hero().transform.position.x>=34.2f&&OnDeck(ferry),"Actual physically carried east ferry reaches its distinct high disembark position.");
+        foreach(var w in Arc(39.65f,8.74f,false))yield return w;
+        foreach(var w in Arc(44.2f,7.74f,false))yield return w;
+        foreach(var w in Arc(47.5f,6.74f,false))yield return w;
+        foreach(var w in Arc(49.55f,3.74f,false))yield return w;
+        foreach(var w in Arc(54.2f,5.74f,true))yield return w;
+        var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();double until=EditorApplication.timeSinceStartup+5;
+        while(!gm.TryGetCurrentRespawnPosition(out var at)||at.x<53f){if(EditorApplication.timeSinceStartup>until||Hero().isDead)throw new InvalidOperationException("Eastern recovery approach timeout at "+Hero().transform.position);Keys(Key.D);yield return .04;}
+        Keys();yield return .35;
+        Check(Hero().isGrounded&&!Hero().isDead&&PlayerData.HP==PlayerData.MaxHP&&gm.TryGetCurrentRespawnPosition(out var finalAnchor)&&Mathf.Abs(finalAnchor.x-54.2f)<.15f&&PlayerSaveSystem.ActiveSlotNumber==1,"Earned save continues uninterrupted across original platforms and physical passenger carriers to the eastern recovery, enemies live.");
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));Check(disk!=null&&disk.hasCheckpointRespawnPosition&&disk.checkpointRespawnSceneName=="CastleStart"&&gm.TryGetCurrentRespawnPosition(out var savedAnchor)&&Vector2.Distance(disk.checkpointRespawnPosition,savedAnchor)<.1f&&disk.collectedCoinPickupIds.Contains("castlestart-former-dash-cache-01"),"Actual eastern recovery auto-save persists the exact earned anchor and reserve.");
+        foreach(var w in Capture("EasternRest"))yield return w;
+    }
+}
+#endif

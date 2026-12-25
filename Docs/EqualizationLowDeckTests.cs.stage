@@ -1,0 +1,45 @@
+// Staged additions to SyrupEqualizationSmokeTest (inside existing class).
+// Add isolated suite entries for each test; use existing no-real-slot wrapper.
+    [MenuItem("Tools/Adventure QA/Smoke Test Equalization Initial Low East Recovery")]
+    static void LowEastTest()=>Begin(Room,"LOW EAST RECOVERY",LowDeckRecovery(false));
+    [MenuItem("Tools/Adventure QA/Smoke Test Equalization Drained West Recovery")]
+    static void LowWestTest()=>Begin(Room,"LOW WEST RECOVERY",LowDeckRecovery(true));
+    static IEnumerable<double> LowDeckRecovery(bool west)
+    {
+        Devices();Isolate();yield return .7;var c=Chamber();
+        Check(!c.westLowDeck.gameObject.activeSelf&&c.eastLowDeck.gameObject.activeSelf,"Initial physical recovery decks match low eastern water.");
+        if(west)
+        {
+            // Fixture restores the separately verified earned transfer, then
+            // attempts the independent low-water escape without a teleport.
+            PlayerData.TryGrantUniqueInventoryItem(Transfer);
+            foreach(var w in Until(()=>c.AtEquilibrium,8,"Real west water drains and east fills."))yield return w;
+            Check(c.westLowDeck.gameObject.activeSelf&&!c.eastLowDeck.gameObject.activeSelf,"Low service deck swaps to west at real final waterline.");
+        }
+        var deck=west?c.westLowDeck:c.eastLowDeck;float x=deck.CurrentPosition.x;
+        Place(west?-52:6,-1.8f);yield return .45;
+        Check(Hero().isSwimming,"Actual low tank still contains physical swimming liquid.");
+        foreach(var w in Swim(new Vector2(west?-52:6,-2.25f)))yield return w;
+        Check(PlayerData.HasCollectedCoinPickup(west?"equalization-west-low":"equalization-east-low"),"Low tank cache is not missable after/before transfer.");
+        // Approach at the real low surface above the inward y=0 catch shelf.
+        // Wait beside the shaft for its ascending low stop, then swim over it.
+        foreach(var w in Swim(new Vector2(west?-52:6,3.4f)))yield return w;
+        foreach(var w in Swim(new Vector2(west?-46.7f:-1.7f,3.4f)))yield return w;
+        foreach(var w in Until(()=>deck.CurrentPosition.y<-3.05f&&deck.ActiveWaypointIndex==1,25,"Actual deck leaves its low endpoint ascending."))yield return w;
+        foreach(var w in Swim(new Vector2(x,3.4f)))yield return w;
+        Keys();
+        foreach(var w in Until(()=>Hero().transform.position.y>5&&Mathf.Abs(Hero().transform.position.y-deck.CurrentPosition.y-2.24f)<.95f,22,"Physical rising deck catches and raises the actual swimmer."))yield return w;
+        Keys(Key.P);yield return .25;Keys();yield return .15;var held=deck.CurrentPosition;var passenger=Hero().transform.position;yield return .65;
+        Check(Time.timeScale==0&&Vector2.Distance(deck.CurrentPosition,held)<.02f&&Vector3.Distance(Hero().transform.position,passenger)<.02f,"Actual pause freezes the low recovery deck and passenger.");
+        Keys(Key.P);yield return .3;Keys();yield return .15;
+        float start=Hero().transform.position.y;double end=EditorApplication.timeSinceStartup+20;
+        while(deck.CurrentPosition.y<13.2f)
+        {
+            if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Low deck top timeout.");
+            var p=Hero().transform.position;var d=deck.CurrentPosition;
+            Check(Mathf.Abs(p.x-d.x)<1.2f&&Mathf.Abs(p.y-d.y-2.24f)<.95f,"Continuous low-deck passenger ride at "+d.y.ToString("F2"));yield return .25;
+        }
+        Check(Hero().transform.position.y>=15f&&Hero().transform.position.y>start+6f&&!Hero().isSwimming,"Actual low-deck ascent clears water and reaches dry rim.");
+        foreach(var w in Move(west?-37.2f:-10.8f,15.74f,true))yield return w;
+        Check(Hero().isGrounded&&!Hero().isSwimming,"Real exit from initially low or drained tank; no softlock.");
+    }

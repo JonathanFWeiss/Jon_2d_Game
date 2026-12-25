@@ -26,6 +26,11 @@ public class DashPickup : MonoBehaviour
     private void Awake()
     {
         currentPickupDelay = pickupDelay;
+        if (PlayerData.HasInventoryItem(PlayerData.DashPickupItemName))
+        {
+            collected = true;
+            Destroy(gameObject);
+        }
     }
 
     private void Update()
@@ -56,8 +61,13 @@ public class DashPickup : MonoBehaviour
             return;
 
         collected = true;
+        if (!PlayerData.TryGrantUniqueInventoryItem(PlayerData.DashPickupItemName))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         playerController.CanDash = true;
-        PlayerData.AddInventoryItem(PlayerData.DashPickupItemName);
         ShowDashGrantedMessage();
 
         Debug.Log("Dash granted. Inventory count: " + PlayerData.GetInventoryItemCount(PlayerData.DashPickupItemName));
