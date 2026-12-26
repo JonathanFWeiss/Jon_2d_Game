@@ -38,7 +38,7 @@ public static class ArchiveFootnotesSmokeTest
             case 16:Keys();Advance(2.4);break;
             case 17:Check(SceneManager.GetActiveScene().name==Landing&&!All<EnemyBase>().Any(e=>e.gameObject.activeInHierarchy),"Real upper door enters safe reading court");StartRoute(S(-75,2.74f),S(-68,2.74f));break;
             case 18:Keys(Key.E);Advance(.25);break;
-            case 19:Keys();Check(All<PersistentConversation>().Single().ActiveBeatId!=null,"Actual E opens original Quill conversation");Debug.Log("ARCHIVE FOOTNOTES SMOKE TEST PASSED: ten encounters, actual sword, continuous shelf jumps, horizontal folio ferry, vertical map roller, high cache, upper reading court door and Quill greeting.");Stop();EditorApplication.ExitPlaymode();break;
+            case 19:Keys();Check(All<PersistentConversation>().Single(x=>x.name=="Professor Quill").ActiveBeatId=="quill-city-of-footnotes","Actual E opens original Quill conversation");Debug.Log("ARCHIVE FOOTNOTES SMOKE TEST PASSED: ten encounters, actual sword, continuous shelf jumps, horizontal folio ferry, vertical map roller, high cache, upper reading court door and Quill greeting.");Stop();EditorApplication.ExitPlaymode();break;
         }
     }catch(Exception e){Debug.LogError("ARCHIVE FOOTNOTES SMOKE TEST FAILED phase "+phase+" segment "+idx+": "+e);Stop();EditorApplication.ExitPlaymode();}}
     private static void StartRoute(params Segment[] segments){route=segments;idx=0;routing=true;arrived=false;segmentDeadline=0;next=EditorApplication.timeSinceStartup+.05;phase++;}

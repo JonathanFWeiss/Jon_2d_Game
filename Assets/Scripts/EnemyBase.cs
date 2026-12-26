@@ -290,7 +290,7 @@ public class EnemyBase : MonoBehaviour
 
     protected virtual void TryDamagePlayer(GameObject hitObject)
     {
-        if (isDead || contactDamage <= 0 || hitObject == null)
+        if (RoomTransition.IsRoomTransitionInProgress || isDead || contactDamage <= 0 || hitObject == null)
             return;
 
         if (Time.time < lastContactDamageTime + contactDamageCooldown)

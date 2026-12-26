@@ -1,0 +1,18 @@
+    // Scope the physical/gameplay reruns to the regions modified by the
+    // reviewed arrival repair plans; existing tests retain their inputs and assertions.
+    static Test[] ArrivalRepairAdjacentCases()=>
+        Syrup.Skip(6).Concat(Equalization)
+        .Concat(Siege.Skip(3).Take(2))
+        .Concat(QuietAcreEnemyOn).Concat(QuietAcre.Skip(1).Take(1)).Concat(Recent).Concat(Garrison.Skip(4))
+        .Concat(Dropfields.Skip(8))
+        .Concat(Archive.Where((t,i)=>i!=1))
+        .Concat(Harvest.Skip(3)).Concat(Switchyard)
+        .Concat(Yeast.Skip(1).Take(2)).Concat(Yeast.Skip(7)).Concat(Carousel)
+        .Concat(new[]{new Test("Castle5","Tools/Room Design/Smoke Test Jellyworks Recovery","JELLYWORKS RECOVERY SMOKE TEST",100),new Test("Castle5","Tools/Opening Chapter/Smoke Test Sky Archive","Sky Archive smoke test",100)})
+        .Concat(Core).GroupBy(t=>t.menu).Select(g=>g.First()).ToArray();
+    [MenuItem("Tools/Opening Chapter/Run Isolated Arrival Repair Adjacent First")]
+    static void StartArrivalRepairAdjacentFirst()=>Start("arrival-repair-adjacent-first");
+    [MenuItem("Tools/Opening Chapter/Run Isolated Arrival Repair Adjacent Middle")]
+    static void StartArrivalRepairAdjacentMiddle()=>Start("arrival-repair-adjacent-middle");
+    [MenuItem("Tools/Opening Chapter/Run Isolated Arrival Repair Adjacent Tail")]
+    static void StartArrivalRepairAdjacentTail()=>Start("arrival-repair-adjacent-tail");

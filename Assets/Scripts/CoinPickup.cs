@@ -22,11 +22,48 @@ public class CoinPickup : MonoBehaviour
     void Awake()
     {
         currentPickupDelay = pickupDelay;
+        NormalizeCoinVisual();
         if (PlayerData.HasCollectedCoinPickup(persistentPickupId))
         {
             collected = true;
             Destroy(gameObject);
         }
+    }
+
+    // A common world-space diameter for loose drops, placed coins and caches.
+    // Leave root scale, rigidbody, pickup colliders, values and persistence alone:
+    // the two original prefabs deliberately have different collection physics.
+    public const float VisualDiameter = 0.56f;
+    private void NormalizeCoinVisual()
+    {
+        var source = GetComponent<SpriteRenderer>();
+        if (source == null || !source.enabled || source.sprite == null) return;
+        // The old eight-coin treasure chest also uses CoinPickup. It is a
+        // container, not a loose coin; keep its own large chest artwork.
+        if (!string.Equals(source.sprite.name, "Coin", System.StringComparison.OrdinalIgnoreCase)) return;
+        var spriteSize = source.sprite.bounds.size;
+        var inherited = transform.lossyScale;
+        if (spriteSize.x <= .001f || spriteSize.y <= .001f ||
+            Mathf.Abs(inherited.x) <= .001f || Mathf.Abs(inherited.y) <= .001f) return;
+        var obj = new GameObject("Uniform coin art");
+        obj.layer = gameObject.layer;
+        obj.transform.SetParent(transform, false);
+        // Preserve the sprite's aspect ratio and pivot while cancelling inherited
+        // prefab/room scaling. The largest rendered dimension is VisualDiameter.
+        float factor = VisualDiameter / Mathf.Max(spriteSize.x, spriteSize.y);
+        obj.transform.localScale = new Vector3(factor / Mathf.Abs(inherited.x),
+            factor / Mathf.Abs(inherited.y), 1f);
+        var visual = obj.AddComponent<SpriteRenderer>();
+        visual.sprite = source.sprite;
+        visual.color = source.color;
+        visual.sharedMaterial = source.sharedMaterial;
+        visual.sortingLayerID = source.sortingLayerID;
+        visual.sortingOrder = source.sortingOrder;
+        visual.flipX = source.flipX;
+        visual.flipY = source.flipY;
+        visual.maskInteraction = source.maskInteraction;
+        visual.spriteSortPoint = source.spriteSortPoint;
+        source.enabled = false;
     }
 
     void Update()

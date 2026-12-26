@@ -133,7 +133,15 @@ public static class QuietAcreSmokeTest
         var cp=All<Checkpoint>().Single(c=>c.name==(west?"First trench rest":"Second trench rest"));
         var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
         Check(cp.RestoresHealth&&cp.FixedRespawnAnchor!=null&&gm.TryGetCurrentRespawnPosition(out var anchor)&&Vector2.Distance(anchor,new Vector2(bank,2.74f))<.1f,"Actual rest activation stores the newly safe trench bank.");
-        Check(PlayerData.HP==PlayerData.MaxHP&&Hero().isGrounded&&All<EnemyBase>().Single(e=>e.name==enemyName).gameObject.activeInHierarchy==false,"Actual bank is dry, grounded, full health and outside the dormant patrol.");
+        // The patrol may now prewarm outside the actual camera. Check the
+        // real safety invariant instead of requiring enemies to be invisible.
+        Keys();yield return 2.5;
+        var patrol=All<EnemyBase>().Single(e=>e.name==enemyName);
+        var body=patrol.GetComponent<Collider2D>();
+        Check(PlayerData.HP==PlayerData.MaxHP&&Hero().isGrounded&&Vector2.Distance(Hero().transform.position,new Vector2(bank,2.74f))<.8f,
+            "Actual starting bank remains safe for 2.5 seconds with the prewarmed patrol at "+patrol.transform.position+".");
+        Check(!patrol.gameObject.activeInHierarchy||!body.bounds.Intersects(Hero().GetComponent<Collider2D>().bounds),
+            "Prewarmed patrol does not overlap the hero at the bank.");
         damageTaken=deathCount=healthRecovered=handledDeaths=attackAttempts=0;previousHp=PlayerData.HP;PlayerData.PlayerDied+=CountDeath;
         try
         {
@@ -150,7 +158,10 @@ public static class QuietAcreSmokeTest
             foreach(var w in RetryGenuineDeath(false))yield return w;
             Keys();yield return 2;TrackDamage();
             Check(deathCount==1&&Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP&&Vector2.Distance(Hero().transform.position,new Vector2(bank,2.74f))<.8f,"Actual restored bank remains safe with all encounters enabled.");
-            Check(!All<EnemyBase>().Single(e=>e.name==enemyName).gameObject.activeInHierarchy,"Reloaded trench beetle cannot immediately contact the safe bank.");
+            var reloaded=All<EnemyBase>().Single(e=>e.name==enemyName);
+            var newBody=reloaded.GetComponent<Collider2D>();
+            Check(!reloaded.gameObject.activeInHierarchy||!newBody.bounds.Intersects(Hero().GetComponent<Collider2D>().bounds),
+                "Reloaded visible patrol cannot immediately contact the safe bank.");
             var previous=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(previous);
             var legacy=new PlayerSaveData{hasCheckpointRespawnPosition=true,checkpointRespawnSceneName=Room,checkpointRespawnPosition=new Vector3(old,-.26f,0)};
             GameMaster.ApplyCheckpointSaveData(legacy);var migrated=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(migrated);

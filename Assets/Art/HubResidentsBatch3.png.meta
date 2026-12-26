@@ -1,0 +1,394 @@
+fileFormatVersion: 2
+guid: 87974ca15f4ef9640942363ddd321521
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8718674263760275218
+    second: HubResidentsBatch3_0
+  - first:
+      213: -5319692830093606191
+    second: HubResidentsBatch3_1
+  - first:
+      213: -4927366557216027978
+    second: HubResidentsBatch3_2
+  - first:
+      213: 8450478162465106545
+    second: HubResidentsBatch3_3
+  - first:
+      213: -4382373661073943044
+    second: HubResidentsBatch3_4
+  - first:
+      213: -5425990648850666095
+    second: HubResidentsBatch3_5
+  - first:
+      213: 415197092516627444
+    second: HubResidentsBatch3_6
+  - first:
+      213: 1285486633120647749
+    second: HubResidentsBatch3_7
+  - first:
+      213: 79658559911748302
+    second: HubResidentsBatch3_8
+  - first:
+      213: 9126526434673784658
+    second: HubResidentsBatch3_9
+  - first:
+      213: 6274573732092994875
+    second: HubResidentsBatch3_10
+  - first:
+      213: 8429040062739532819
+    second: HubResidentsBatch3_11
+  - first:
+      213: 6836373957205524501
+    second: HubResidentsBatch3_12
+  - first:
+      213: -1077898143757035755
+    second: HubResidentsBatch3_13
+  - first:
+      213: 4702677725721241226
+    second: HubResidentsBatch3_14
+  - first:
+      213: -1364310071320611749
+    second: HubResidentsBatch3_15
+  - first:
+      213: -1287479721570750943
+    second: HubResidentsBatch3_16
+  - first:
+      213: -1521739653602261975
+    second: HubResidentsBatch3_17
+  - first:
+      213: -2404318283880236114
+    second: HubResidentsBatch3_18
+  - first:
+      213: 4623079010582051632
+    second: HubResidentsBatch3_19
+  - first:
+      213: -5307636508170032460
+    second: HubResidentsBatch3_20
+  - first:
+      213: 7604916369572574944
+    second: HubResidentsBatch3_21
+  - first:
+      213: -1752611523888231695
+    second: HubResidentsBatch3_22
+  - first:
+      213: -1350374343417665336
+    second: HubResidentsBatch3_23
+  - first:
+      213: -1147339289072489663
+    second: HubResidentsBatch3_24
+  - first:
+      213: -5710299197263157845
+    second: HubResidentsBatch3_25
+  - first:
+      213: 32337046277598382
+    second: HubResidentsBatch3_26
+  - first:
+      213: -8873635277467415557
+    second: HubResidentsBatch3_27
+  - first:
+      213: -4600760604894316417
+    second: HubResidentsBatch3_28
+  - first:
+      213: -956570135844985125
+    second: HubResidentsBatch3_29
+  - first:
+      213: 3881361551891381612
+    second: HubResidentsBatch3_30
+  - first:
+      213: 6632945500040698449
+    second: HubResidentsBatch3_31
+  - first:
+      213: -1746284849586151883
+    second: HubResidentsBatch3_32
+  - first:
+      213: -412421118543881627
+    second: HubResidentsBatch3_33
+  - first:
+      213: -2398515622429701218
+    second: HubResidentsBatch3_34
+  - first:
+      213: 5292552673372975022
+    second: HubResidentsBatch3_35
+  - first:
+      213: -454887207525702540
+    second: HubResidentsBatch3_36
+  - first:
+      213: 938546048805967087
+    second: HubResidentsBatch3_37
+  - first:
+      213: -1784263783391635151
+    second: HubResidentsBatch3_38
+  - first:
+      213: 9149421712115246109
+    second: HubResidentsBatch3_39
+  - first:
+      213: 6583179354852531758
+    second: HubResidentsBatch3_40
+  - first:
+      213: -830873643549543705
+    second: HubResidentsBatch3_41
+  - first:
+      213: -6406561593352372455
+    second: HubResidentsBatch3_42
+  - first:
+      213: -4110050491578366201
+    second: HubResidentsBatch3_43
+  - first:
+      213: 8335433209826325176
+    second: HubResidentsBatch3_44
+  - first:
+      213: -3745372404189268398
+    second: HubResidentsBatch3_45
+  - first:
+      213: 6905082115156892094
+    second: HubResidentsBatch3_46
+  - first:
+      213: -8794151734121467844
+    second: HubResidentsBatch3_47
+  - first:
+      213: -3225745603910845496
+    second: HubResidentsBatch3_48
+  - first:
+      213: 3203160986912432105
+    second: HubResidentsBatch3_49
+  - first:
+      213: -1194611837770253635
+    second: HubResidentsBatch3_50
+  - first:
+      213: 5280515283857569067
+    second: HubResidentsBatch3_51
+  - first:
+      213: 4978204310380106103
+    second: HubResidentsBatch3_52
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: TallyClerk
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 646
+        width: 609
+        height: 646
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0615a4b620fa8e46b304f3740a2c613
+      internalID: -90396546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MnemeKeeper
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 646
+        width: 609
+        height: 646
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d6cc2e512fa62b458da20e56fe0b71f
+      internalID: -382053982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ParchReader
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 609
+        height: 646
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5615d557000beb740b88f22f0ffdb11c
+      internalID: 1000211721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VeraVolunteer
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 0
+        width: 609
+        height: 646
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3edd348f73bcb3840b094dd3f37115cc
+      internalID: 1437870847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 1d879a5e7326e964aac350eaa8b5aeb8
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      MnemeKeeper: -382053982
+      ParchReader: 1000211721
+      TallyClerk: -90396546
+      VeraVolunteer: 1437870847
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

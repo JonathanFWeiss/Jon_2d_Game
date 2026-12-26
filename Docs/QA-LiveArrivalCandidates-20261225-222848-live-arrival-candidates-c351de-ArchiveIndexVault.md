@@ -1,0 +1,9 @@
+# Live enemy-on arrival candidate audit: ArchiveIndexVault
+
+This is a direct fixture, not a human progression run. Unsafe observations are findings, not a failed test harness. No foes were disabled; all markers were resolved from the current live scene.
+- REVIEW rest West index rest: authored (-56.30, 8.74, 0.00); actual start (-56.30, 8.74, 0.00); HP low 1/3; death False; max displacement 8.93; actual wait up to 3.5s; first-hit location hero (-54.86, 8.79, 0.00); closest active cataloged foe First shelf raider at (-56.91, 8.16, 0.00) (closest foe is evidence, not an attribution).
+- REVIEW rest Middle index rest: authored (-29.70, 14.74, 0.00); actual start (-29.70, 14.74, 0.00); HP low 2/3; death False; max displacement 0.03; actual wait up to 3.5s; first-hit location hero (-29.70, 14.74, 0.00); closest active cataloged foe Middle Blot Moth at (-28.00, 14.40, 0.00) (closest foe is evidence, not an attribution).
+- REVIEW rest East index rest: authored (0.10, 20.74, 0.00); actual start (0.10, 20.74, 0.00); HP low 2/3; death False; max displacement 10.16; actual wait up to 3.5s; first-hit location hero (-1.27, 10.74, 0.00); closest active cataloged foe Lower records sentry at (2.00, 9.79, 0.00) (closest foe is evidence, not an attribution).
+- REVIEW rest Index high shelf rest: authored (-46.10, 30.74, 0.00); actual start (-46.10, 30.74, 0.00); HP low 2/3; death False; max displacement 0.03; actual wait up to 3.5s; first-hit location hero (-46.10, 30.74, 0.00); closest active cataloged foe Cartographer Blot Moth at (-48.00, 30.58, 0.00) (closest foe is evidence, not an attribution).
+
+A REVIEW finding needs actual contact/cover diagnosis with the legitimate regional gate state before changing checkpoint or enemy positions. Base-kit direct fixtures can lack conditional platforms or unlocked doors; these are not certified late-campaign states. A CLEAR fixture means no harm during this observation interval, not immunity forever.

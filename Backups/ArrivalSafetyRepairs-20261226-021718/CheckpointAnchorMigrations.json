@@ -1,0 +1,131 @@
+{
+    "version": 1,
+    "entries": [
+        {
+            "scene": "ArchiveIndexVault",
+            "marker": "Index high shelf rest",
+            "from": {
+                "x": -46.099998474121097,
+                "y": 30.739999771118165,
+                "z": 0.0
+            },
+            "to": {
+                "x": -38.29999923706055,
+                "y": 28.739999771118165,
+                "z": 0.0
+            }
+        },
+        {
+            "scene": "ArchiveFootnotes",
+            "marker": "Lower stacks recovery",
+            "from": {
+                "x": 18.200000762939454,
+                "y": 6.739999771118164,
+                "z": 0.0
+            },
+            "to": {
+                "x": 11.050000190734864,
+                "y": 4.739999771118164,
+                "z": 0.0
+            }
+        },
+        {
+            "scene": "GarrisonBellFoundry",
+            "marker": "Mold loft rest",
+            "from": {
+                "x": -55.0,
+                "y": 20.739999771118165,
+                "z": 0.0
+            },
+            "to": {
+                "x": -47.04999923706055,
+                "y": 18.739999771118165,
+                "z": 0.0
+            }
+        },
+        {
+            "scene": "DropfieldAirmailYards",
+            "marker": "West catch gully rest",
+            "from": {
+                "x": -37.0,
+                "y": 1.7400000095367432,
+                "z": 0.0
+            },
+            "to": {
+                "x": -48.79999923706055,
+                "y": 2.740000009536743,
+                "z": 0.0
+            }
+        },
+        {
+            "scene": "DropfieldAirmailYards",
+            "marker": "West landing rest",
+            "from": {
+                "x": -27.5,
+                "y": 12.74000072479248,
+                "z": 0.0
+            },
+            "to": {
+                "x": -33.150001525878909,
+                "y": 12.739999771118164,
+                "z": 0.0
+            }
+        },
+        {
+            "scene": "DropfieldAirmailYards",
+            "marker": "East catch gully rest",
+            "from": {
+                "x": 0.0,
+                "y": 1.7400000095367432,
+                "z": 0.0
+            },
+            "to": {
+                "x": 9.949999809265137,
+                "y": 1.7400000095367432,
+                "z": 0.0
+            }
+        },
+        {
+            "scene": "DropfieldAirmailYards",
+            "marker": "Upper ridge rest",
+            "from": {
+                "x": 42.0,
+                "y": 26.739999771118165,
+                "z": 0.0
+            },
+            "to": {
+                "x": 32.04999923706055,
+                "y": 24.739999771118165,
+                "z": 0.0
+            }
+        },
+        {
+            "scene": "GarrisonRoofworks",
+            "marker": "Maintenance loft rest",
+            "from": {
+                "x": -73.0,
+                "y": 20.739999771118165,
+                "z": 0.0
+            },
+            "to": {
+                "x": -64.5,
+                "y": 22.739999771118165,
+                "z": 0.0
+            }
+        },
+        {
+            "scene": "ArchiveIndexVault",
+            "marker": "Middle index rest",
+            "from": {
+                "x": -29.700000762939454,
+                "y": 14.74000072479248,
+                "z": 0.0
+            },
+            "to": {
+                "x": -24.100000381469728,
+                "y": 14.739999771118164,
+                "z": 0.0
+            }
+        }
+    ]
+}

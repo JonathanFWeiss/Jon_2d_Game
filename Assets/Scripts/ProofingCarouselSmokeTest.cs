@@ -105,15 +105,15 @@ public static class ProofingCarouselSmokeTest
         Devices();var ticker=All<GarrisonBelfryTicker>().Single(e=>e.name=="Carousel recovery Ticker");
         foreach(var z in All<EncounterActivationZone>())if(!z.name.Contains("Carousel recovery Ticker"))z.gameObject.SetActive(false);
         foreach(var e in All<EnemyBase>())if(e!=ticker)e.gameObject.SetActive(false);
-        BestiaryProgress.Reset();yield return 1.2;Check(ticker.hp==2,"Fresh local Ticker starts with two hearts");Place(26.3f,2.74f);yield return .3;
+        BestiaryProgress.Reset();yield return 1.2;Check(ticker.hp==2,"Fresh local Ticker starts with two hearts");Place(ticker.transform.position.x-2.7f,ticker.transform.position.y+.49f);yield return .3;
         foreach(var w in Until(()=>ticker.Phase==GarrisonBelfryTicker.TickerPhase.Warn,5,"Actual clapper warns"))yield return w;
         int hp=PlayerData.HP;float direction=ticker.LockedDirection;Vector2 origin=ticker.LockedOrigin;
         foreach(var w in Until(()=>ticker.Phase==GarrisonBelfryTicker.TickerPhase.Swing,4,"Actual attacks locked arc"))yield return w;
         Keys(Key.Space);yield return .82;Keys();foreach(var w in Until(()=>ticker.Phase==GarrisonBelfryTicker.TickerPhase.Recover,4,"Actual enemy recovers"))yield return w;
         Check(PlayerData.HP==hp&&ticker.LockedDirection==direction&&ticker.LockedOrigin==origin,"Actual jump avoids the clapper");
-        Place(26.9f,2.74f);yield return .05;Keys(Key.D);yield return .07;Keys();foreach(var w in Attack())yield return w;
+        Place(ticker.transform.position.x-2.1f,ticker.transform.position.y+.49f);yield return .05;Keys(Key.D);yield return .07;Keys();foreach(var w in Attack())yield return w;
         Check(ticker!=null&&ticker.hp==1,"First real gamepad sword hit");
-        Place(26.9f,2.74f);yield return .05;Keys(Key.D);yield return .07;Keys();foreach(var w in Attack())yield return w;
+        Place(ticker.transform.position.x-2.1f,ticker.transform.position.y+.49f);yield return .05;Keys(Key.D);yield return .07;Keys();foreach(var w in Attack())yield return w;
         Check((ticker==null||ticker.hp<=0)&&BestiaryProgress.Defeated(BestiaryCatalog.BelfryTickerId)==1,"Second real sword hit records precisely one Bestiary defeat");
     }
     static void Devices(){kb=InputSystem.AddDevice<Keyboard>("Carousel QA keyboard");pad=InputSystem.AddDevice<Gamepad>("Carousel QA controller");}

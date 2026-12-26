@@ -1,0 +1,2223 @@
+fileFormatVersion: 2
+guid: f58e48e8d97ff67418680907b316c893
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1184640108627711680
+    second: ThematicEnemySheet_0
+  - first:
+      213: 2045281687724692011
+    second: ThematicEnemySheet_1
+  - first:
+      213: 6531039233924062621
+    second: ThematicEnemySheet_2
+  - first:
+      213: -8423650090997512719
+    second: ThematicEnemySheet_3
+  - first:
+      213: 1973858699964708213
+    second: ThematicEnemySheet_4
+  - first:
+      213: 4551456742862132721
+    second: ThematicEnemySheet_5
+  - first:
+      213: 4814394187238647258
+    second: ThematicEnemySheet_6
+  - first:
+      213: -6254404705169594635
+    second: ThematicEnemySheet_7
+  - first:
+      213: -4976005222623127768
+    second: ThematicEnemySheet_8
+  - first:
+      213: 2384338626442126689
+    second: ThematicEnemySheet_9
+  - first:
+      213: 1920696311867927355
+    second: ThematicEnemySheet_10
+  - first:
+      213: -8476140606415009916
+    second: ThematicEnemySheet_11
+  - first:
+      213: 1277728226754687581
+    second: ThematicEnemySheet_12
+  - first:
+      213: -2035410464713924156
+    second: ThematicEnemySheet_13
+  - first:
+      213: -2341502611015507467
+    second: ThematicEnemySheet_14
+  - first:
+      213: -176974080366278572
+    second: ThematicEnemySheet_15
+  - first:
+      213: 5959750963964119407
+    second: ThematicEnemySheet_16
+  - first:
+      213: -3962640337211424698
+    second: ThematicEnemySheet_17
+  - first:
+      213: -7077582867153901638
+    second: ThematicEnemySheet_18
+  - first:
+      213: -4738146676444612171
+    second: ThematicEnemySheet_19
+  - first:
+      213: 4473547947061688584
+    second: ThematicEnemySheet_20
+  - first:
+      213: 8486810827994009567
+    second: ThematicEnemySheet_21
+  - first:
+      213: 5859515584631888175
+    second: ThematicEnemySheet_22
+  - first:
+      213: 3325552033993000816
+    second: ThematicEnemySheet_23
+  - first:
+      213: 7005131407828654662
+    second: ThematicEnemySheet_24
+  - first:
+      213: -8804106965816080015
+    second: ThematicEnemySheet_25
+  - first:
+      213: 3185712308629308772
+    second: ThematicEnemySheet_26
+  - first:
+      213: 5283535179037485703
+    second: ThematicEnemySheet_27
+  - first:
+      213: -1070794785185247054
+    second: ThematicEnemySheet_28
+  - first:
+      213: 7010375522327309957
+    second: ThematicEnemySheet_29
+  - first:
+      213: -1685773238010791190
+    second: ThematicEnemySheet_30
+  - first:
+      213: 4274040006602861550
+    second: ThematicEnemySheet_31
+  - first:
+      213: 2222879837170454618
+    second: ThematicEnemySheet_32
+  - first:
+      213: 1394181609665647374
+    second: ThematicEnemySheet_33
+  - first:
+      213: -9172699954447686756
+    second: ThematicEnemySheet_34
+  - first:
+      213: -101431745015200370
+    second: ThematicEnemySheet_35
+  - first:
+      213: 3484989909684249576
+    second: ThematicEnemySheet_36
+  - first:
+      213: -1497083948283316273
+    second: ThematicEnemySheet_37
+  - first:
+      213: 9117885498399574443
+    second: ThematicEnemySheet_38
+  - first:
+      213: -2554429384055074871
+    second: ThematicEnemySheet_39
+  - first:
+      213: 2155722257451895788
+    second: ThematicEnemySheet_40
+  - first:
+      213: 7863594927734505183
+    second: ThematicEnemySheet_41
+  - first:
+      213: -5562964538098156203
+    second: ThematicEnemySheet_42
+  - first:
+      213: 6689662999294635495
+    second: ThematicEnemySheet_43
+  - first:
+      213: 3171165882918004747
+    second: ThematicEnemySheet_44
+  - first:
+      213: -8466716797563645854
+    second: ThematicEnemySheet_45
+  - first:
+      213: 8079758531904173787
+    second: ThematicEnemySheet_46
+  - first:
+      213: -2495711194158134599
+    second: ThematicEnemySheet_47
+  - first:
+      213: 2101581874725031106
+    second: ThematicEnemySheet_48
+  - first:
+      213: 7683162473776794396
+    second: ThematicEnemySheet_49
+  - first:
+      213: 361760416724853116
+    second: ThematicEnemySheet_50
+  - first:
+      213: 5508789723400381575
+    second: ThematicEnemySheet_51
+  - first:
+      213: -2188226358030108094
+    second: ThematicEnemySheet_52
+  - first:
+      213: 6346619404205404528
+    second: ThematicEnemySheet_53
+  - first:
+      213: -7401936279768980683
+    second: ThematicEnemySheet_54
+  - first:
+      213: 3511742181890413216
+    second: ThematicEnemySheet_55
+  - first:
+      213: 1905263038354769292
+    second: ThematicEnemySheet_56
+  - first:
+      213: 1376105302860524204
+    second: ThematicEnemySheet_57
+  - first:
+      213: 1800510457588051754
+    second: ThematicEnemySheet_58
+  - first:
+      213: -3268067585252901323
+    second: ThematicEnemySheet_59
+  - first:
+      213: -1907636352050103718
+    second: ThematicEnemySheet_60
+  - first:
+      213: 7883632197430583288
+    second: ThematicEnemySheet_61
+  - first:
+      213: 7978899212154177256
+    second: ThematicEnemySheet_62
+  - first:
+      213: -7045329304728132857
+    second: ThematicEnemySheet_63
+  - first:
+      213: 4924934580743788199
+    second: ThematicEnemySheet_64
+  - first:
+      213: -1933274087251738299
+    second: ThematicEnemySheet_65
+  - first:
+      213: -3976795106430878524
+    second: ThematicEnemySheet_66
+  - first:
+      213: 7708193619192387098
+    second: ThematicEnemySheet_67
+  - first:
+      213: 3000651836267705975
+    second: ThematicEnemySheet_68
+  - first:
+      213: 7395568984666773399
+    second: ThematicEnemySheet_69
+  - first:
+      213: -8210721107479870590
+    second: ThematicEnemySheet_70
+  - first:
+      213: -8336044061557947069
+    second: ThematicEnemySheet_71
+  - first:
+      213: -8305419908418805759
+    second: ThematicEnemySheet_72
+  - first:
+      213: -448450021195524444
+    second: ThematicEnemySheet_73
+  - first:
+      213: 1956881628301797274
+    second: ThematicEnemySheet_74
+  - first:
+      213: -4460430673350738795
+    second: ThematicEnemySheet_75
+  - first:
+      213: 4229969413069724193
+    second: ThematicEnemySheet_76
+  - first:
+      213: 2656146340919510532
+    second: ThematicEnemySheet_77
+  - first:
+      213: -6320334973750309776
+    second: ThematicEnemySheet_78
+  - first:
+      213: 4944047467976261251
+    second: ThematicEnemySheet_79
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ThematicEnemySheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 487
+        width: 1186
+        height: 817
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c65f6df6efa07010800000000000000
+      internalID: 1184640108627711680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_1
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 1133
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b22117ecbdc426c10800000000000000
+      internalID: 2045281687724692011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_2
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 1102
+        width: 13
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9dde209499e2aa50800000000000000
+      internalID: 6531039233924062621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_3
+      rect:
+        serializedVersion: 2
+        x: 1092
+        y: 1105
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f508e56fde291b80800000000000000
+      internalID: -8423650090997512719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_4
+      rect:
+        serializedVersion: 2
+        x: 1083
+        y: 1084
+        width: 18
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 575f538970e846b10800000000000000
+      internalID: 1973858699964708213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_5
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 1055
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f59ad00bc50a2f30800000000000000
+      internalID: 4551456742862132721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_6
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 1017
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad5a01b610a20d240800000000000000
+      internalID: 4814394187238647258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_7
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 1029
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f6a5d2de04e339a0800000000000000
+      internalID: -6254404705169594635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_8
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 807
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8275f013d9da1fab0800000000000000
+      internalID: -4976005222623127768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_9
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 807
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1656355195fd61120800000000000000
+      internalID: 2384338626442126689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_10
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 791
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3b6a4e8e1fa7aa10800000000000000
+      internalID: 1920696311867927355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_11
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 787
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4878e58e603be5a80800000000000000
+      internalID: -8476140606415009916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_12
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 775
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d52f3337d076bb110800000000000000
+      internalID: 1277728226754687581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_13
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 739
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c12d9667f4c0c3e0800000000000000
+      internalID: -2035410464713924156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_14
+      rect:
+        serializedVersion: 2
+        x: 1149
+        y: 735
+        width: 25
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f165c5f7cf418fd0800000000000000
+      internalID: -2341502611015507467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_15
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 705
+        width: 10
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4580155f2034b8df0800000000000000
+      internalID: -176974080366278572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_16
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 703
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f698fd4fce945b250800000000000000
+      internalID: 5959750963964119407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_17
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 707
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64001e7bb9fd109c0800000000000000
+      internalID: -3962640337211424698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_18
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 683
+        width: 46
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab7a6e681ef57cd90800000000000000
+      internalID: -7077582867153901638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_19
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 686
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b932d893b8be3eb0800000000000000
+      internalID: -4738146676444612171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_20
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 685
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8093a4ee72c351e30800000000000000
+      internalID: 4473547947061688584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_21
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 679
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdf8586ab7537c570800000000000000
+      internalID: 8486810827994009567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_22
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 676
+        width: 28
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2959d1116e215150800000000000000
+      internalID: 5859515584631888175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_23
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 677
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0770b3494fbb62e20800000000000000
+      internalID: 3325552033993000816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_24
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 666
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64a1f8096e9373160800000000000000
+      internalID: 7005131407828654662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_25
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 654
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1798df95c5781d580800000000000000
+      internalID: -8804106965816080015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_26
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 661
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4658070577ce53c20800000000000000
+      internalID: 3185712308629308772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_27
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 657
+        width: 22
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78a2fc08043e25940800000000000000
+      internalID: 5283535179037485703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_28
+      rect:
+        serializedVersion: 2
+        x: 1173
+        y: 671
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b051b1f0d5c321f0800000000000000
+      internalID: -1070794785185247054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_29
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 629
+        width: 15
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58ea96e156bd94160800000000000000
+      internalID: 7010375522327309957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_30
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 657
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aeab180fb2eea98e0800000000000000
+      internalID: -1685773238010791190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_31
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 615
+        width: 43
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeb2f5dbdb0705b30800000000000000
+      internalID: 4274040006602861550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_32
+      rect:
+        serializedVersion: 2
+        x: 1110
+        y: 644
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a505ce04f6149de10800000000000000
+      internalID: 2222879837170454618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_33
+      rect:
+        serializedVersion: 2
+        x: 1160
+        y: 651
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e03d08c89c0295310800000000000000
+      internalID: 1394181609665647374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_34
+      rect:
+        serializedVersion: 2
+        x: 1163
+        y: 647
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9367ef8df504b080800000000000000
+      internalID: -9172699954447686756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_35
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 643
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e85cb658d54a79ef0800000000000000
+      internalID: -101431745015200370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_36
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 617
+        width: 30
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e3ec8ccbdb2d5030800000000000000
+      internalID: 3484989909684249576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_37
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 645
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc732a7b41a493be0800000000000000
+      internalID: -1497083948283316273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_38
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 635
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba9caca5d8c398e70800000000000000
+      internalID: 9117885498399574443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_39
+      rect:
+        serializedVersion: 2
+        x: 978
+        y: 637
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cfc3975208dc8cd0800000000000000
+      internalID: -2554429384055074871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_40
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 631
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cebc2ddb8f9aaed10800000000000000
+      internalID: 2155722257451895788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_41
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 631
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdebd257ce9112d60800000000000000
+      internalID: 7863594927734505183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_42
+      rect:
+        serializedVersion: 2
+        x: 1108
+        y: 615
+        width: 11
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55d7098f9316cc2b0800000000000000
+      internalID: -5562964538098156203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_43
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 615
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ede704fd0576dc50800000000000000
+      internalID: 6689662999294635495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_44
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 601
+        width: 9
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b086a27a19e320c20800000000000000
+      internalID: 3171165882918004747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_45
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 611
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 260d2636eed208a80800000000000000
+      internalID: -8466716797563645854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_46
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 607
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd6741d8391112070800000000000000
+      internalID: 8079758531904173787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_47
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 621
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ba0d3a44e37d5dd0800000000000000
+      internalID: -2495711194158134599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_48
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 609
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cc826594915a2d10800000000000000
+      internalID: 2101581874725031106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_49
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 619
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1bc311109310aa60800000000000000
+      internalID: 7683162473776794396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_50
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 609
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c71aeacae2b350500800000000000000
+      internalID: 361760416724853116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_51
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 609
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7842a9d0117237c40800000000000000
+      internalID: 5508789723400381575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_52
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 583
+        width: 13
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24af77998bbd1a1e0800000000000000
+      internalID: -2188226358030108094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_53
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 597
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 071b348e8b8b31850800000000000000
+      internalID: 6346619404205404528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_54
+      rect:
+        serializedVersion: 2
+        x: 1059
+        y: 572
+        width: 58
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5332b42bb2a074990800000000000000
+      internalID: -7401936279768980683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_55
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 593
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a2555e88e63cb030800000000000000
+      internalID: 3511742181890413216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_56
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 573
+        width: 28
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8541dc83aad07a10800000000000000
+      internalID: 1905263038354769292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_57
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 560
+        width: 72
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: caa68866b78e81310800000000000000
+      internalID: 1376105302860524204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_58
+      rect:
+        serializedVersion: 2
+        x: 399
+        y: 587
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2f69eeb8b2bcf810800000000000000
+      internalID: 1800510457588051754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_59
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 591
+        width: 17
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53e380f98dd75a2d0800000000000000
+      internalID: -3268067585252901323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_60
+      rect:
+        serializedVersion: 2
+        x: 1035
+        y: 575
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5a7e6b48d6b685e0800000000000000
+      internalID: -1907636352050103718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_61
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 567
+        width: 21
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ff9eabd6b9486d60800000000000000
+      internalID: 7883632197430583288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_62
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 583
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e608173f8ebabe60800000000000000
+      internalID: 7978899212154177256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_63
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 553
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 703a70a3356f93e90800000000000000
+      internalID: -7045329304728132857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_64
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 561
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a6554368e1e85440800000000000000
+      internalID: 4924934580743788199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_65
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 560
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54184e7e571ab25e0800000000000000
+      internalID: -1933274087251738299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_66
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 567
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ccfca0bbe59fc8c0800000000000000
+      internalID: -3976795106430878524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_67
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 546
+        width: 18
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1615e3c14109fa60800000000000000
+      internalID: 7708193619192387098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_68
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 543
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7763c5b62f474a920800000000000000
+      internalID: 3000651836267705975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_69
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 543
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79795f2eec652a660800000000000000
+      internalID: 7395568984666773399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_70
+      rect:
+        serializedVersion: 2
+        x: 984
+        y: 517
+        width: 26
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2834cdea7a8ad0e80800000000000000
+      internalID: -8210721107479870590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_71
+      rect:
+        serializedVersion: 2
+        x: 1009
+        y: 549
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34585de971c605c80800000000000000
+      internalID: -8336044061557947069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_72
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1199
+        height: 528
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1006d38e8983dbc80800000000000000
+      internalID: -8305419908418805759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_73
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 519
+        width: 10
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a6df1be419c6c9f0800000000000000
+      internalID: -448450021195524444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_74
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 525
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a97aa62197d382b10800000000000000
+      internalID: 1956881628301797274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_75
+      rect:
+        serializedVersion: 2
+        x: 1118
+        y: 458
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59c3ca95fed5912c0800000000000000
+      internalID: -4460430673350738795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_76
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 443
+        width: 44
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12ad9c415ced3ba30800000000000000
+      internalID: 4229969413069724193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_77
+      rect:
+        serializedVersion: 2
+        x: 1130
+        y: 329
+        width: 54
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40606f136078cd420800000000000000
+      internalID: 2656146340919510532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_78
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 413
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07c8224f3d8a948a0800000000000000
+      internalID: -6320334973750309776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThematicEnemySheet_79
+      rect:
+        serializedVersion: 2
+        x: 1169
+        y: 165
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38ef4693af8cc9440800000000000000
+      internalID: 4944047467976261251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ThematicEnemySheet_0: 1184640108627711680
+      ThematicEnemySheet_1: 2045281687724692011
+      ThematicEnemySheet_10: 1920696311867927355
+      ThematicEnemySheet_11: -8476140606415009916
+      ThematicEnemySheet_12: 1277728226754687581
+      ThematicEnemySheet_13: -2035410464713924156
+      ThematicEnemySheet_14: -2341502611015507467
+      ThematicEnemySheet_15: -176974080366278572
+      ThematicEnemySheet_16: 5959750963964119407
+      ThematicEnemySheet_17: -3962640337211424698
+      ThematicEnemySheet_18: -7077582867153901638
+      ThematicEnemySheet_19: -4738146676444612171
+      ThematicEnemySheet_2: 6531039233924062621
+      ThematicEnemySheet_20: 4473547947061688584
+      ThematicEnemySheet_21: 8486810827994009567
+      ThematicEnemySheet_22: 5859515584631888175
+      ThematicEnemySheet_23: 3325552033993000816
+      ThematicEnemySheet_24: 7005131407828654662
+      ThematicEnemySheet_25: -8804106965816080015
+      ThematicEnemySheet_26: 3185712308629308772
+      ThematicEnemySheet_27: 5283535179037485703
+      ThematicEnemySheet_28: -1070794785185247054
+      ThematicEnemySheet_29: 7010375522327309957
+      ThematicEnemySheet_3: -8423650090997512719
+      ThematicEnemySheet_30: -1685773238010791190
+      ThematicEnemySheet_31: 4274040006602861550
+      ThematicEnemySheet_32: 2222879837170454618
+      ThematicEnemySheet_33: 1394181609665647374
+      ThematicEnemySheet_34: -9172699954447686756
+      ThematicEnemySheet_35: -101431745015200370
+      ThematicEnemySheet_36: 3484989909684249576
+      ThematicEnemySheet_37: -1497083948283316273
+      ThematicEnemySheet_38: 9117885498399574443
+      ThematicEnemySheet_39: -2554429384055074871
+      ThematicEnemySheet_4: 1973858699964708213
+      ThematicEnemySheet_40: 2155722257451895788
+      ThematicEnemySheet_41: 7863594927734505183
+      ThematicEnemySheet_42: -5562964538098156203
+      ThematicEnemySheet_43: 6689662999294635495
+      ThematicEnemySheet_44: 3171165882918004747
+      ThematicEnemySheet_45: -8466716797563645854
+      ThematicEnemySheet_46: 8079758531904173787
+      ThematicEnemySheet_47: -2495711194158134599
+      ThematicEnemySheet_48: 2101581874725031106
+      ThematicEnemySheet_49: 7683162473776794396
+      ThematicEnemySheet_5: 4551456742862132721
+      ThematicEnemySheet_50: 361760416724853116
+      ThematicEnemySheet_51: 5508789723400381575
+      ThematicEnemySheet_52: -2188226358030108094
+      ThematicEnemySheet_53: 6346619404205404528
+      ThematicEnemySheet_54: -7401936279768980683
+      ThematicEnemySheet_55: 3511742181890413216
+      ThematicEnemySheet_56: 1905263038354769292
+      ThematicEnemySheet_57: 1376105302860524204
+      ThematicEnemySheet_58: 1800510457588051754
+      ThematicEnemySheet_59: -3268067585252901323
+      ThematicEnemySheet_6: 4814394187238647258
+      ThematicEnemySheet_60: -1907636352050103718
+      ThematicEnemySheet_61: 7883632197430583288
+      ThematicEnemySheet_62: 7978899212154177256
+      ThematicEnemySheet_63: -7045329304728132857
+      ThematicEnemySheet_64: 4924934580743788199
+      ThematicEnemySheet_65: -1933274087251738299
+      ThematicEnemySheet_66: -3976795106430878524
+      ThematicEnemySheet_67: 7708193619192387098
+      ThematicEnemySheet_68: 3000651836267705975
+      ThematicEnemySheet_69: 7395568984666773399
+      ThematicEnemySheet_7: -6254404705169594635
+      ThematicEnemySheet_70: -8210721107479870590
+      ThematicEnemySheet_71: -8336044061557947069
+      ThematicEnemySheet_72: -8305419908418805759
+      ThematicEnemySheet_73: -448450021195524444
+      ThematicEnemySheet_74: 1956881628301797274
+      ThematicEnemySheet_75: -4460430673350738795
+      ThematicEnemySheet_76: 4229969413069724193
+      ThematicEnemySheet_77: 2656146340919510532
+      ThematicEnemySheet_78: -6320334973750309776
+      ThematicEnemySheet_79: 4944047467976261251
+      ThematicEnemySheet_8: -4976005222623127768
+      ThematicEnemySheet_9: 2384338626442126689
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -702,6 +702,7 @@ public partial class GameMaster : MonoBehaviour
             if(Vector3.Distance(checkpointRespawnPosition,new Vector3(-52.5f,-.26f,0))<.06f)checkpointRespawnPosition=new Vector3(-58.5f,2.74f,0);
             else if(Vector3.Distance(checkpointRespawnPosition,new Vector3(-8f,-.26f,0))<.06f)checkpointRespawnPosition=new Vector3(-15.4f,2.74f,0);
         }
+        checkpointRespawnPosition = CheckpointAnchorMigrationTable.Resolve(checkpointRespawnSceneName, checkpointRespawnPosition);
         hasCheckpointRespawnPosition = true;
         QueuePendingSceneRespawn(checkpointRespawnSceneName, checkpointRespawnPosition, restoreStatsAfterApply: false);
     }

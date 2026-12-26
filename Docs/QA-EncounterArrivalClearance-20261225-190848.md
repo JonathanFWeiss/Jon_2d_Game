@@ -1,0 +1,147 @@
+# Camera-prewarm arrival clearance audit
+
+Audited 70 campaign scenes, 206 entry markers, 254 fixed checkpoint anchors, 419 ordinary foes. 142 close pairs; 66 same-deck candidates.
+Candidates only; vertical separation and solid cover may protect arrivals. Investigate real game contact before altering authored locations.
+
+- CHECK COVER: CastleStart / rest Central crossing rest at (3.15, 10.37, 0.00) → PancakeWarrior / Pancake Warrior at (7.90, 10.50, 0.00); delta (4.75, 0.13, 0.00).
+- SAME DECK: CastleStart / rest Central crossing rest at (3.15, 10.37, 0.00) → Pancake Thrower / Pancake Thrower at (6.97, 10.26, 0.00); delta (3.82, -0.11, 0.00).
+- SAME DECK: Castle5 / entry Castle8toCastle5 at (-30.00, 54.00, 0.00) → PancakeShouter / Pancake Shouter at (-32.88, 55.34, 0.00); delta (-2.88, 1.34, 0.00).
+- CHECK COVER: Castle9 / entry GarrisonWhiteCartRoadtoCastle9 at (5.70, 2.80, 0.00) → Maintenance floor raider / Pancake Warrior at (9.00, 4.25, 0.00); delta (3.30, 1.45, 0.00).
+- CHECK COVER: Castle9 / entry Castle10toCastle9 at (18.80, 18.80, 0.00) → Cargo east lookout / Pancake Thrower at (14.20, 18.25, 0.00); delta (-4.60, -0.55, 0.00).
+- CHECK COVER: YeastProofingGalleries / entry YeastSporeHollowstoYeastProofingGalleries at (-26.00, 10.80, 0.00) → Crust crawler / Crustback at (-31.00, 8.25, 0.00); delta (-5.00, -2.55, 0.00).
+- CHECK COVER: DropfieldCrosswind / entry DropfieldAirmailYardstoDropfieldCrosswind at (-16.40, 10.80, 0.00) → Crosswind air scout / Jetpack Pancake at (-17.00, 13.50, 0.00); delta (-0.60, 2.70, 0.00).
+- CHECK COVER: HarvestReceivingHall / entry DropfieldWindspantoHarvestReceivingHall at (-79.20, 2.80, 0.00) → Receiving gate patrol / Pancake Warrior at (-74.00, 4.25, 0.00); delta (5.20, 1.45, 0.00).
+- CHECK COVER: HarvestReceivingHall / rest Receiving hall rest at (-78.00, 2.74, 0.00) → Receiving gate patrol / Pancake Warrior at (-74.00, 4.25, 0.00); delta (4.00, 1.51, 0.00).
+- CHECK COVER: HarvestStampingGallery / entry HarvestInspectionOfficetoHarvestStampingGallery at (-79.20, 2.80, 0.00) → Stamping entry patrol / Pancake Warrior at (-74.00, 4.25, 0.00); delta (5.20, 1.45, 0.00).
+- CHECK COVER: HarvestStampingGallery / rest Stamping entry rest at (-78.00, 2.74, 0.00) → Stamping entry patrol / Pancake Warrior at (-74.00, 4.25, 0.00); delta (4.00, 1.51, 0.00).
+- SAME DECK: HarvestStampingGallery / rest Feed line recovery at (-36.50, 10.74, 0.00) → First stamping inspector / Inspection Automaton at (-35.50, 10.30, 0.00); delta (1.00, -0.44, 0.00).
+- SAME DECK: HarvestStampingGallery / rest Return line recovery at (-27.00, 32.74, 0.00) → Return line inspector / Inspection Automaton at (-27.00, 32.30, 0.00); delta (0.00, -0.44, 0.00).
+- CHECK COVER: ArchiveFootnotes / entry Castle12toArchiveFootnotes at (-79.20, 2.80, 0.00) → Archive entrance guard / Pancake Warrior at (-74.00, 4.25, 0.00); delta (5.20, 1.45, 0.00).
+- CHECK COVER: ArchiveFootnotes / rest Footnotes station rest at (-78.00, 2.74, 0.00) → Archive entrance guard / Pancake Warrior at (-74.00, 4.25, 0.00); delta (4.00, 1.51, 0.00).
+- SAME DECK: ArchiveFootnotes / rest Lower stacks recovery at (18.20, 6.74, 0.00) → Lower archive crawler / Crumb Hound at (19.00, 6.25, 0.00); delta (0.80, -0.49, 0.00).
+- CHECK COVER: HarvestSortingGallery / entry HarvestFreightJunctiontoHarvestSortingGallery at (-79.20, 2.80, 0.00) → Sorting entry patrol / Pancake Warrior at (-74.00, 4.25, 0.00); delta (5.20, 1.45, 0.00).
+- SAME DECK: HarvestSortingGallery / entry HarvestPersonnelOfficetoHarvestSortingGallery at (17.80, 20.80, 0.00) → Kitchen approach sentry / Pancake Thrower at (21.00, 20.25, 0.00); delta (3.20, -0.55, 0.00).
+- CHECK COVER: HarvestSortingGallery / rest Sorting entry rest at (-78.00, 2.74, 0.00) → Sorting entry patrol / Pancake Warrior at (-74.00, 4.25, 0.00); delta (4.00, 1.51, 0.00).
+- SAME DECK: HarvestSortingGallery / rest Main sorter recovery at (-37.00, 10.74, 0.00) → Incoming inspection automaton / Inspection Automaton at (-37.00, 10.30, 0.00); delta (0.00, -0.44, 0.00).
+- SAME DECK: HarvestSortingGallery / rest Final sort recovery at (10.50, 18.74, 0.00) → Outgoing inspection automaton / Inspection Automaton at (12.00, 18.30, 0.00); delta (1.50, -0.44, 0.00).
+- CHECK COVER: ExportCatchWorks / entry HarvestMotherKitchentoExportCatchWorks at (-79.20, 2.80, 0.00) → Export entry patrol / Pancake Warrior at (-74.00, 4.25, 0.00); delta (5.20, 1.45, 0.00).
+- CHECK COVER: ExportCatchWorks / rest Export entry recovery at (-78.00, 2.74, 0.00) → Export entry patrol / Pancake Warrior at (-74.00, 4.25, 0.00); delta (4.00, 1.51, 0.00).
+- CHECK COVER: ExportReflectionGallery / entry ExportCatchWorkstoExportReflectionGallery at (-79.20, 2.80, 0.00) → Mirror entry patrol / Pancake Warrior at (-74.00, 4.25, 0.00); delta (5.20, 1.45, 0.00).
+- CHECK COVER: ExportReflectionGallery / rest Reflection entry rest at (-78.00, 2.74, 0.00) → Mirror entry patrol / Pancake Warrior at (-74.00, 4.25, 0.00); delta (4.00, 1.51, 0.00).
+- CHECK COVER: ExportHighChain / entry ExportReflectionGallerytoExportHighChain at (-79.20, 2.80, 0.00) → High chain entry patrol / Pancake Warrior at (-74.00, 4.25, 0.00); delta (5.20, 1.45, 0.00).
+- CHECK COVER: ExportHighChain / rest High chain entry rest at (-78.00, 2.74, 0.00) → High chain entry patrol / Pancake Warrior at (-74.00, 4.25, 0.00); delta (4.00, 1.51, 0.00).
+- CHECK COVER: YeastSporeHollows / entry YeastProofingGalleriestoYeastSporeHollows at (-79.20, 2.80, 0.00) → Entry Bellows Mite / Bellows Mite at (-74.00, 3.85, 0.00); delta (5.20, 1.05, 0.00).
+- CHECK COVER: YeastSporeHollows / rest Hollows entrance rest at (-78.00, 2.74, 0.00) → Entry Bellows Mite / Bellows Mite at (-74.00, 3.85, 0.00); delta (4.00, 1.11, 0.00).
+- CHECK COVER: YeastSporeHollows / rest Raft approach rest at (-44.00, 10.74, 0.00) → Raft bank Bellows Mite / Bellows Mite at (-48.00, 9.85, 0.00); delta (-4.00, -0.89, 0.00).
+- SAME DECK: YeastSporeHollows / rest High spore shelf rest at (-31.00, 29.74, 0.00) → High Bellows Mite / Bellows Mite at (-30.00, 28.85, 0.00); delta (1.00, -0.89, 0.00).
+- SAME DECK: YeastSporeHollows / rest Vent ridge rest at (18.20, 18.74, 0.00) → Vent ridge crawler / Syrup Slime at (17.00, 18.25, 0.00); delta (-1.20, -0.49, 0.00).
+- CHECK COVER: YeastStarterVault / entry YeastSporeHollowstoYeastStarterVault at (-79.20, 2.80, 0.00) → Vault entry mite / Bellows Mite at (-74.00, 3.85, 0.00); delta (5.20, 1.05, 0.00).
+- CHECK COVER: YeastStarterVault / rest Vault entry rest at (-78.00, 2.74, 0.00) → Vault entry mite / Bellows Mite at (-74.00, 3.85, 0.00); delta (4.00, 1.11, 0.00).
+- SAME DECK: YeastStarterVault / rest Cellar exit rest at (-5.80, 2.74, 0.00) → East shelf mite / Bellows Mite at (-2.00, 3.85, 0.00); delta (3.80, 1.11, 0.00).
+- CHECK COVER: GarrisonFloodedBarracks / entry CastleMillAnnextoGarrisonFloodedBarracks at (-79.20, 2.80, 0.00) → Barracks rubble beetle / Crustback at (-74.00, 4.25, 0.00); delta (5.20, 1.45, 0.00).
+- CHECK COVER: GarrisonFloodedBarracks / rest Barracks arrival rest at (-78.00, 2.74, 0.00) → Barracks rubble beetle / Crustback at (-74.00, 4.25, 0.00); delta (4.00, 1.51, 0.00).
+- CHECK COVER: GarrisonFloodedBarracks / rest Cistern east bank rest at (-15.50, 2.74, 0.00) → Lower storehouse crow / Crumb Hound at (-14.00, 4.25, 0.00); delta (1.50, 1.51, 0.00).
+- CHECK COVER: ArchiveIndexVault / entry ArchiveFootnotestoArchiveIndexVault at (-79.20, 2.80, 0.00) → Entry Blot Moth / Blot Moth at (-74.00, 4.75, 0.00); delta (5.20, 1.95, 0.00).
+- CHECK COVER: ArchiveIndexVault / entry HarvestInspectionOfficetoArchiveIndexVault at (28.00, 26.80, 0.00) → Exit Blot Moth / Blot Moth at (24.00, 25.10, 0.00); delta (-4.00, -1.70, 0.00).
+- CHECK COVER: ArchiveIndexVault / rest Index entrance rest at (-78.00, 2.74, 0.00) → Entry Blot Moth / Blot Moth at (-74.00, 4.75, 0.00); delta (4.00, 2.01, 0.00).
+- SAME DECK: ArchiveIndexVault / rest West index rest at (-56.30, 8.74, 0.00) → First shelf raider / Pancake Warrior at (-58.00, 8.25, 0.00); delta (-1.70, -0.49, 0.00).
+- SAME DECK: ArchiveIndexVault / rest Middle index rest at (-29.70, 14.74, 0.00) → Middle Blot Moth / Blot Moth at (-28.00, 14.75, 0.00); delta (1.70, 0.01, 0.00).
+- SAME DECK: ArchiveIndexVault / rest East index rest at (0.10, 20.74, 0.00) → East index raider / Pancake Warrior at (2.60, 20.25, 0.00); delta (2.50, -0.49, 0.00).
+- SAME DECK: ArchiveIndexVault / rest Index high shelf rest at (-46.10, 30.74, 0.00) → Cartographer Blot Moth / Blot Moth at (-48.00, 30.70, 0.00); delta (-1.90, -0.04, 0.00).
+- CHECK COVER: SyrupworksCounterflowReservoir / entry SyrupworksPressureLocktoSyrupworksCounterflowReservoir at (-79.20, 2.80, 0.00) → Reservoir inlet beetle / Crustback at (-74.00, 4.25, 0.00); delta (5.20, 1.45, 0.00).
+- CHECK COVER: SyrupworksCounterflowReservoir / rest Reservoir arrival rest at (-78.00, 2.74, 0.00) → Reservoir inlet beetle / Crustback at (-74.00, 4.25, 0.00); delta (4.00, 1.51, 0.00).
+- CHECK COVER: SyrupworksCounterflowReservoir / rest Wet exit rest at (-4.40, 2.74, 0.00) → Valve guard / Crumb Hound at (1.00, 4.25, 0.00); delta (5.40, 1.51, 0.00).
+- SAME DECK: DropfieldTetherSpire / entry DropfieldDispatchLandingtoDropfieldTetherSpire at (-24.60, 58.80, 0.00) → Observatory Warden / Ribbon Warden at (-23.50, 59.35, 0.00); delta (1.10, 0.55, 0.00).
+- CHECK COVER: DropfieldTetherSpire / rest Spire entry rest at (-78.00, 2.74, 0.00) → Low lookout patrol / Pancake Warrior at (-73.70, 4.25, 0.00); delta (4.30, 1.51, 0.00).
+- SAME DECK: DropfieldTetherSpire / rest East turn rest at (-20.00, 16.74, 0.00) → East landing runner / Crumb Hound at (-20.00, 16.25, 0.00); delta (0.00, -0.49, 0.00).
+- CHECK COVER: DropfieldTetherSpire / rest Wheel boarding rest at (-44.00, 26.74, 0.00) → Wheel guard Warden / Ribbon Warden at (-40.00, 26.50, 0.00); delta (4.00, -0.24, 0.00).
+- SAME DECK: DropfieldTetherSpire / rest Vane launch rest at (-54.80, 54.74, 0.00) → Vane approach lookout / Pancake Warrior at (-52.50, 54.25, 0.00); delta (2.30, -0.49, 0.00).
+- SAME DECK: DropfieldTetherSpire / rest Observatory rest at (-24.50, 58.74, 0.00) → Observatory Warden / Ribbon Warden at (-23.50, 59.35, 0.00); delta (1.00, 0.61, 0.00).
+- SAME DECK: HarvestRejectFoundry / entry HarvestFreightJunctiontoHarvestRejectFoundry at (25.90, 34.80, 0.00) → Return shelf guard / Pancake Warrior at (25.00, 34.25, 0.00); delta (-0.90, -0.55, 0.00).
+- CHECK COVER: HarvestRejectFoundry / rest Foundry entrance rest at (-78.00, 2.74, 0.00) → Low inspector guard / Pancake Warrior at (-73.50, 4.25, 0.00); delta (4.50, 1.51, 0.00).
+- CHECK COVER: HarvestRejectFoundry / rest East foundry rest at (-6.60, 2.74, 0.00) → Reject lane patrol / Pancake Warrior at (-1.50, 4.25, 0.00); delta (5.10, 1.51, 0.00).
+- SAME DECK: HarvestRejectFoundry / rest Reject return rest at (26.00, 34.74, 0.00) → Return shelf guard / Pancake Warrior at (25.00, 34.25, 0.00); delta (-1.00, -0.49, 0.00).
+- CHECK COVER: CastleBrokenAqueduct / entry Castle8toCastleBrokenAqueduct at (-79.20, 2.80, 0.00) → Aqueduct entrance scavenger / Crustback at (-74.00, 4.25, 0.00); delta (5.20, 1.45, 0.00).
+- CHECK COVER: CastleBrokenAqueduct / rest Aqueduct arrival rest at (-78.00, 2.74, 0.00) → Aqueduct entrance scavenger / Crustback at (-74.00, 4.25, 0.00); delta (4.00, 1.51, 0.00).
+- CHECK COVER: CastleBrokenAqueduct / rest Drain wheel rest at (-57.80, 8.74, 0.00) → West Sluice Shell / Sluice Shell at (-52.90, 8.05, 0.00); delta (4.90, -0.69, 0.00).
+- CHECK COVER: CastleBrokenAqueduct / rest East basin rest at (-17.50, 2.74, 0.00) → East bank crow / Crumb Hound at (-14.00, 4.25, 0.00); delta (3.50, 1.51, 0.00).
+- SAME DECK: CastleBrokenAqueduct / rest Maintenance lift rest at (23.00, 12.74, 0.00) → East channel sentry / Pancake Thrower at (23.00, 12.25, 0.00); delta (0.00, -0.49, 0.00).
+- SAME DECK: CastleBrokenAqueduct / rest Observatory rest at (-4.60, 28.74, 0.00) → Observatory shellback / Crustback at (-4.50, 28.25, 0.00); delta (0.10, -0.49, 0.00).
+- SAME DECK: ArchiveSealedBindery / entry ArchiveQuillCourttoArchiveSealedBindery at (25.90, 34.80, 0.00) → Upper reading passage guard / Pancake Warrior at (25.00, 34.25, 0.00); delta (-0.90, -0.55, 0.00).
+- SAME DECK: ArchiveSealedBindery / entry ArchivePalimpsestStackstoArchiveSealedBindery at (25.20, 34.80, 0.00) → Upper reading passage guard / Pancake Warrior at (25.00, 34.25, 0.00); delta (-0.20, -0.55, 0.00).
+- CHECK COVER: ArchiveSealedBindery / rest Bindery entrance rest at (-78.00, 2.74, 0.00) → Trough approach guard / Pancake Warrior at (-73.50, 4.25, 0.00); delta (4.50, 1.51, 0.00).
+- SAME DECK: ArchiveSealedBindery / rest Reading court return rest at (26.00, 34.74, 0.00) → Upper reading passage guard / Pancake Warrior at (25.00, 34.25, 0.00); delta (-1.00, -0.49, 0.00).
+- CHECK COVER: GarrisonRoofworks / entry GarrisonFloodedBarrackstoGarrisonRoofworks at (-79.20, 2.80, 0.00) → Low roof raider / Pancake Warrior at (-74.00, 4.25, 0.00); delta (5.20, 1.45, 0.00).
+- CHECK COVER: GarrisonRoofworks / rest Roofworks arrival rest at (-78.00, 2.74, 0.00) → Low roof raider / Pancake Warrior at (-74.00, 4.25, 0.00); delta (4.00, 1.51, 0.00).
+- SAME DECK: GarrisonRoofworks / rest Street repair rest at (-19.00, 2.74, 0.00) → Collapsed street scavengers / Crumb Hound at (-20.00, 2.25, 0.00); delta (-1.00, -0.49, 0.00).
+- CHECK COVER: GarrisonRoofworks / rest East hoist rest at (-0.40, 20.74, 0.00) → Counterweight rooftop scout / Jetpack Pancake at (-3.00, 22.60, 0.00); delta (-2.60, 1.86, 0.00).
+- SAME DECK: GarrisonRoofworks / rest Maintenance loft rest at (-73.00, 20.74, 0.00) → West Belfry Ticker / Belfry Ticker at (-73.00, 20.25, 0.00); delta (0.00, -0.49, 0.00).
+- SAME DECK: GarrisonRoofworks / rest High rooftop rest at (-37.00, 46.74, 0.00) → Roof terrace raider / Pancake Warrior at (-36.00, 46.25, 0.00); delta (1.00, -0.49, 0.00).
+- SAME DECK: GarrisonBellFoundry / entry CastleGarrisonBattlementstoGarrisonBellFoundry at (25.90, 35.80, 0.00) → Battlements return sentry / Pancake Warrior at (25.00, 35.25, 0.00); delta (-0.90, -0.55, 0.00).
+- CHECK COVER: GarrisonBellFoundry / rest Casting floor rest at (-78.00, 2.74, 0.00) → Casting floor shellback / Crustback at (-74.00, 4.25, 0.00); delta (4.00, 1.51, 0.00).
+- SAME DECK: GarrisonBellFoundry / rest Mold loft rest at (-55.00, 20.74, 0.00) → Mold loft Belfry Ticker / Belfry Ticker at (-55.00, 20.25, 0.00); delta (0.00, -0.49, 0.00).
+- CHECK COVER: GarrisonBellFoundry / rest Far foundry rest at (-5.50, 2.74, 0.00) → Furnace approach raider / Pancake Warrior at (-1.00, 4.25, 0.00); delta (4.50, 1.51, 0.00).
+- SAME DECK: GarrisonBellFoundry / rest Battlements return rest at (26.00, 35.74, 0.00) → Battlements return sentry / Pancake Warrior at (25.00, 35.25, 0.00); delta (-1.00, -0.49, 0.00).
+- SAME DECK: YeastFermentationChimneys / rest West chimney approach rest at (-66.50, 6.74, 0.00) → West shelf Bellows Mite / Bellows Mite at (-65.50, 5.85, 0.00); delta (1.00, -0.89, 0.00).
+- SAME DECK: YeastCultureNursery / rest Deep culture basin rest at (-35.00, -1.26, 0.00) → Root basin shellbacks / Crustback at (-35.00, -2.00, 0.00); delta (0.00, -0.74, 0.00).
+- SAME DECK: YeastCultureNursery / rest Root landing rest at (-19.00, 15.74, 0.00) → Far root landing mite / Bellows Mite at (-19.00, 14.85, 0.00); delta (0.00, -0.89, 0.00).
+- CHECK COVER: YeastCultureNursery / rest East root gallery rest at (25.70, 25.74, 0.00) → East nursery Sailback / Yeast Sailback at (26.00, 28.50, 0.00); delta (0.30, 2.76, 0.00).
+- SAME DECK: YeastCultureNursery / rest Lower far nursery rest at (48.00, 20.74, 0.00) → Far lower culture guard / Pancake Thrower at (48.00, 20.25, 0.00); delta (0.00, -0.49, 0.00).
+- SAME DECK: SyrupworksDecantingGallery / entry SyrupworksPumpHalltoSyrupworksDecantingGallery at (37.10, 28.80, 0.00) → Upper return sentry / Pancake Warrior at (36.00, 28.25, 0.00); delta (-1.10, -0.55, 0.00).
+- SAME DECK: SyrupworksDecantingGallery / rest West lower rest at (-75.00, 4.74, 0.00) → West floor scavengers / Crustback at (-75.00, 4.30, 0.00); delta (0.00, -0.44, 0.00).
+- CHECK COVER: SyrupworksDecantingGallery / rest Upper inspection rest at (-62.50, 16.74, 0.00) → Upper inspection sentry / Pancake Warrior at (-67.00, 16.30, 0.00); delta (-4.50, -0.44, 0.00).
+- CHECK COVER: SyrupworksDecantingGallery / rest Upper inspection rest at (-62.50, 16.74, 0.00) → West upper consignment guard / Pancake Thrower at (-58.00, 14.30, 0.00); delta (4.50, -2.44, 0.00).
+- SAME DECK: SyrupworksDecantingGallery / rest Decanter retry rest at (-52.50, 2.74, 0.00) → Late west guard / Pancake Warrior at (-56.00, 2.30, 0.00); delta (-3.50, -0.44, 0.00).
+- CHECK COVER: SyrupworksDecantingGallery / rest Decanter far rest at (-5.50, 2.74, 0.00) → Outlet valve raider / Pancake Thrower at (-1.00, 4.25, 0.00); delta (4.50, 1.51, 0.00).
+- CHECK COVER: SyrupworksDecantingGallery / rest Settling valve rest at (3.50, 4.74, 0.00) → Outlet valve raider / Pancake Thrower at (-1.00, 4.25, 0.00); delta (-4.50, -0.49, 0.00).
+- SAME DECK: SyrupworksDecantingGallery / rest Dry catwalk east rest at (38.80, 14.74, 0.00) → East dry catwalk guard / Pancake Thrower at (38.00, 14.25, 0.00); delta (-0.80, -0.49, 0.00).
+- SAME DECK: SyrupworksDecantingGallery / rest Upper transfer rest at (17.00, 20.74, 0.00) → Decant transfer squad / Jetpack Pancake at (16.00, 21.80, 0.00); delta (-1.00, 1.06, 0.00).
+- SAME DECK: SyrupworksDecantingGallery / rest Pump Hall return rest at (37.00, 28.74, 0.00) → Upper return sentry / Pancake Warrior at (36.00, 28.25, 0.00); delta (-1.00, -0.49, 0.00).
+- CHECK COVER: DropfieldAirmailYards / rest Airmail arrival rest at (-79.00, 2.74, 0.00) → Arrival mail Warden / Ribbon Warden at (-74.00, 4.25, 0.00); delta (5.00, 1.51, 0.00).
+- CHECK COVER: DropfieldAirmailYards / rest West gust rest at (-47.50, 10.74, 0.00) → West gust aerial sentries / Jetpack Pancake at (-48.00, 13.50, 0.00); delta (-0.50, 2.76, 0.00).
+- SAME DECK: DropfieldAirmailYards / rest West catch gully rest at (-37.00, 1.74, 0.00) → West catch scavengers / Crumb Hound at (-37.00, 1.25, 0.00); delta (0.00, -0.49, 0.00).
+- SAME DECK: DropfieldAirmailYards / rest West landing rest at (-27.50, 12.74, 0.00) → West landing Warden / Ribbon Warden at (-27.00, 12.25, 0.00); delta (0.50, -0.49, 0.00).
+- SAME DECK: DropfieldAirmailYards / rest East catch gully rest at (0.00, 1.74, 0.00) → East catch Warden / Ribbon Warden at (0.00, 1.25, 0.00); delta (0.00, -0.49, 0.00).
+- CHECK COVER: DropfieldAirmailYards / rest East landing rest at (14.00, 20.74, 0.00) → East sorting patrol / Jetpack Pancake at (14.00, 23.50, 0.00); delta (0.00, 2.76, 0.00).
+- SAME DECK: DropfieldAirmailYards / rest Mail cage lift rest at (43.60, 10.74, 0.00) → Mail cage guard / Pancake Thrower at (43.00, 10.25, 0.00); delta (-0.60, -0.49, 0.00).
+- SAME DECK: DropfieldAirmailYards / rest Upper ridge rest at (42.00, 26.74, 0.00) → Signal ridge Warden / Ribbon Warden at (41.00, 26.25, 0.00); delta (-1.00, -0.49, 0.00).
+- SAME DECK: DropfieldAirmailYards / rest High mail gantry rest at (-15.50, 46.74, 0.00) → Lost letters upper sentry / Pancake Warrior at (-15.50, 46.25, 0.00); delta (0.00, -0.49, 0.00).
+- CHECK COVER: ArchivePalimpsestStacks / entry ArchiveSealedBinderytoArchivePalimpsestStacks at (-79.30, 2.80, 0.00) → Arrival record moth / Blot Moth at (-75.00, 5.50, 0.00); delta (4.30, 2.70, 0.00).
+- CHECK COVER: ArchivePalimpsestStacks / rest Palimpsest arrival rest at (-79.00, 2.74, 0.00) → Arrival record moth / Blot Moth at (-75.00, 5.50, 0.00); delta (4.00, 2.76, 0.00).
+- SAME DECK: ArchivePalimpsestStacks / rest West register exit rest at (-54.70, 2.74, 0.00) → West register guard / Pancake Warrior at (-57.00, 2.25, 0.00); delta (-2.30, -0.49, 0.00).
+- SAME DECK: ArchivePalimpsestStacks / rest East register exit rest at (-8.40, 2.74, 0.00) → East register clerk / Pancake Thrower at (-12.00, 2.25, 0.00); delta (-3.60, -0.49, 0.00).
+- SAME DECK: ArchivePalimpsestStacks / rest West gallery rest at (-47.00, 22.74, 0.00) → Wide gallery lookout / Pancake Thrower at (-44.00, 22.25, 0.00); delta (3.00, -0.49, 0.00).
+- SAME DECK: ArchivePalimpsestStacks / rest Filing hoist landing rest at (-23.50, 22.74, 0.00) → Filing gallery mites / Crustback at (-23.00, 22.25, 0.00); delta (0.50, -0.49, 0.00).
+- CHECK COVER: ArchivePalimpsestStacks / rest Upper filing gallery rest at (-22.50, 34.74, 0.00) → High filing scouts / Jetpack Pancake at (-20.00, 37.00, 0.00); delta (2.50, 2.26, 0.00).
+- SAME DECK: ArchivePalimpsestStacks / rest Lost statements rest at (-73.00, 38.74, 0.00) → Lost statement sentry / Pancake Warrior at (-73.00, 38.25, 0.00); delta (0.00, -0.49, 0.00).
+- CHECK COVER: ExportLastDispatchViaduct / entry ExportHighChaintoExportLastDispatchViaduct at (-79.20, 2.80, 0.00) → Arrival lantern moth / Blot Moth at (-76.00, 5.50, 0.00); delta (3.20, 2.70, 0.00).
+- CHECK COVER: ExportLastDispatchViaduct / rest Arrival rest at (-79.00, 2.74, 0.00) → Arrival lantern moth / Blot Moth at (-76.00, 5.50, 0.00); delta (3.00, 2.76, 0.00).
+- SAME DECK: ExportLastDispatchViaduct / rest Trench cover rest at (-60.00, -1.26, 0.00) → Maintenance mites / Crustback at (-57.00, -1.75, 0.00); delta (3.00, -0.49, 0.00).
+- SAME DECK: ExportLastDispatchViaduct / rest Last baggage rest at (-35.00, 45.74, 0.00) → Abandoned baggage guard / Pancake Thrower at (-35.00, 45.25, 0.00); delta (0.00, -0.49, 0.00).
+- CHECK COVER: CastleAshenParapets / entry Castle4toCastleAshenParapets at (-79.20, 2.80, 0.00) → Arrival patrol / Pancake Warrior at (-75.00, 2.25, 0.00); delta (4.20, -0.55, 0.00).
+- CHECK COVER: CastleAshenParapets / rest Arrival rest at (-79.00, 2.74, 0.00) → Arrival patrol / Pancake Warrior at (-75.00, 2.25, 0.00); delta (4.00, -0.49, 0.00).
+- CHECK COVER: CastleAshenParapets / rest Trench rest at (-61.00, -0.26, 0.00) → Trench crawlers / Crustback at (-57.00, -0.75, 0.00); delta (4.00, -0.49, 0.00).
+- CHECK COVER: CastleAshenParapets / rest East ground rest at (24.00, 2.74, 0.00) → Eastern cage patrol / Pancake Warrior at (28.00, 2.25, 0.00); delta (4.00, -0.49, 0.00).
+- CHECK COVER: CastleAshenParapets / rest High western rest at (-65.00, 18.74, 0.00) → High western scout / Jetpack Pancake at (-64.00, 21.50, 0.00); delta (1.00, 2.76, 0.00).
+- SAME DECK: CastleAshenParapets / rest Observatory rest at (-24.00, 28.74, 0.00) → High lookout guard / Pancake Thrower at (-24.00, 28.25, 0.00); delta (0.00, -0.49, 0.00).
+- SAME DECK: HarvestRailSwitchyard / rest Shared depot rest at (-55.50, 10.74, 0.00) → Depot guard / Pancake Warrior at (-55.50, 10.25, 0.00); delta (0.00, -0.49, 0.00).
+- SAME DECK: HarvestRailSwitchyard / rest Switch house rest at (-15.10, 10.74, 0.00) → Switch house sentry / Pancake Thrower at (-12.80, 10.25, 0.00); delta (2.30, -0.49, 0.00).
+- SAME DECK: HarvestRailSwitchyard / rest Catch aisle rest at (-35.00, 2.74, 0.00) → Catch aisle patrol / Crustback at (-36.00, 2.25, 0.00); delta (-1.00, -0.49, 0.00).
+- SAME DECK: HarvestRailSwitchyard / rest High receiver rest at (-13.00, 30.74, 0.00) → High receiver guard / Pancake Warrior at (-13.00, 30.25, 0.00); delta (0.00, -0.49, 0.00).
+- SAME DECK: HarvestRailSwitchyard / rest Upper gallery rest at (-18.00, 43.74, 0.00) → High rail scavenger / Crumb Hound at (-18.00, 45.00, 0.00); delta (0.00, 1.26, 0.00).
+- CHECK COVER: YeastProofingCarousel / rest First carousel rest at (-49.00, 10.74, 0.00) → First carousel Sailback / Yeast Sailback at (-48.00, 13.50, 0.00); delta (1.00, 2.76, 0.00).
+- SAME DECK: YeastProofingCarousel / rest Central receiver rest at (-18.00, 26.74, 0.00) → Central receiver mite / Bellows Mite at (-18.00, 27.85, 0.00); delta (0.00, 1.11, 0.00).
+- CHECK COVER: YeastProofingCarousel / rest Second receiver rest at (18.00, 40.74, 0.00) → Second carousel Sailback / Yeast Sailback at (18.00, 42.50, 0.00); delta (0.00, 1.76, 0.00).
+- SAME DECK: YeastProofingCarousel / rest Catch aisle rest at (-32.00, 2.74, 0.00) → Catch aisle crawlers / Crustback at (-32.00, 2.25, 0.00); delta (0.00, -0.49, 0.00).
+- SAME DECK: YeastProofingCarousel / rest East floor rest at (27.00, 2.74, 0.00) → Carousel recovery Ticker / Belfry Ticker at (29.00, 2.25, 0.00); delta (2.00, -0.49, 0.00).
+- SAME DECK: GarrisonQuietAcre / rest Upper lift rest at (27.50, 18.74, 0.00) → Far lookout guard / Pancake Warrior at (30.00, 18.25, 0.00); delta (2.50, -0.49, 0.00).
+- CHECK COVER: GarrisonQuietAcre / rest High lookout rest at (12.00, 33.74, 0.00) → High lookout scavenger / Crumb Hound at (8.00, 31.50, 0.00); delta (-4.00, -2.24, 0.00).
+- CHECK COVER: SyrupworksEqualizationHall / entry SyrupworksDecantingGallerytoSyrupworksEqualizationHall at (-79.20, 2.80, 0.00) → West bank sentry / Pancake Warrior at (-74.40, 4.25, 0.00); delta (4.80, 1.45, 0.00).
+- CHECK COVER: SyrupworksEqualizationHall / rest Arrival rest at (-79.00, 2.74, 0.00) → West bank sentry / Pancake Warrior at (-74.40, 4.25, 0.00); delta (4.60, 1.51, 0.00).
+- CHECK COVER: SyrupworksEqualizationHall / rest West tank rest at (-49.60, -2.26, 0.00) → West equalization lantern / Silt Lantern at (-54.70, -2.20, 0.00); delta (-5.10, 0.06, 0.00).
+- CHECK COVER: SyrupworksEqualizationHall / rest West tank rest at (-49.60, -2.26, 0.00) → West settling lantern / Silt Lantern at (-48.60, 0.20, 0.00); delta (1.00, 2.46, 0.00).
+- CHECK COVER: SyrupworksEqualizationHall / rest Manifold rest at (-23.20, 17.74, 0.00) → Manifold lookout pair / Crumb Hound at (-28.00, 17.80, 0.00); delta (-4.80, 0.06, 0.00).
+- CHECK COVER: SyrupworksEqualizationHall / rest East tank rest at (8.60, -2.26, 0.00) → East equalization lantern / Silt Lantern at (6.00, -0.50, 0.00); delta (-2.60, 1.76, 0.00).
+- SAME DECK: SyrupworksEqualizationHall / rest High gallery rest at (31.00, 26.74, 0.00) → East gantry patrol / Pancake Warrior at (31.00, 26.25, 0.00); delta (0.00, -0.49, 0.00).
+- CHECK COVER: GarrisonWhiteCartRoad / rest West deck rest at (-53.50, 2.74, 0.00) → West road sentry / Pancake Warrior at (-58.00, 2.25, 0.00); delta (-4.50, -0.49, 0.00).
+- CHECK COVER: GarrisonWhiteCartRoad / rest Eastern gallery rest at (23.00, 21.74, 0.00) → East loading guard / Pancake Thrower at (28.00, 19.25, 0.00); delta (5.00, -2.49, 0.00).

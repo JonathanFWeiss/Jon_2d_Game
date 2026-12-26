@@ -32,6 +32,8 @@ public static class FreshTitleCampaignSmokeTest
     static void StartCombat()=>Begin(true);
     [MenuItem("Tools/Adventure QA/Run Isolated Fresh Opening Movement Progression")]
     static void StartMovement()=>Begin(true,true);
+    [MenuItem("Tools/Opening Chapter/Run Isolated Fresh Opening Without Double Jump")]
+    static void StartNoDouble()=>Begin(true,true);
     static void Begin(bool combat,bool movement=false)
     {
         var old=SceneManager.GetActiveScene();
@@ -90,7 +92,7 @@ public static class FreshTitleCampaignSmokeTest
         if(!string.IsNullOrEmpty(original)&&!SceneManager.GetActiveScene().isDirty)EditorSceneManager.OpenScene(original,OpenSceneMode.Single);
         string report=Path.Combine("Docs",(movement?"QA-FreshOpeningMovement-":combat?"QA-FreshOpeningCombat-":"QA-FreshTitle-")+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".md");
         Directory.CreateDirectory("Docs");
-        File.WriteAllText(report,(movement?"# Fresh enemy-on opening movement progression\n\n":combat?"# Fresh enemy-on opening combat walk\n\n":"# Fresh title to Garrison save loop\n\n")+result+"\n\nAttempted one disposable slot only; personal slots untouched. A pass certifies actual game menu, movement, coin, Garrison, checkpoint, original contract and save/reload."+(combat?" Also certifies uninterrupted actual input return across initial spike, recruit sword combat, Bestiary and first recovery beacon; no enemy/terrain fixture changes.":"")+(movement?" Includes actual physical acquisition of both original movement upgrades, real second airborne jump and actual menu save/reload.":"")+" See editor log for each explicit assertion.\n");
+        File.WriteAllText(report,(movement?"# Fresh enemy-on opening movement progression\n\n":combat?"# Fresh enemy-on opening combat walk\n\n":"# Fresh title to Garrison save loop\n\n")+result+"\n\nAttempted one disposable slot only; personal slots untouched. A pass certifies actual game menu, movement, coin, Garrison, checkpoint, original contract and save/reload."+(combat?" Also certifies uninterrupted actual input return across initial spike, recruit sword combat, Bestiary and first recovery beacon; no enemy/terrain fixture changes.":"")+(movement?" Includes actual physical acquisition of Wall Jump only, ordinary jumps onto the former Double Jump shelf, explicit absence of Double Jump in CastleStart, and actual menu save/reload preserving that restricted ability set.":"")+" See editor log for each explicit assertion.\n");
         string label=movement?"FRESH OPENING MOVEMENT PROGRESSION SMOKE TEST":combat?"FRESH OPENING COMBAT WALK SMOKE TEST":"FRESH TITLE CAMPAIGN SAVE LOOP SMOKE TEST";if(result=="PASSED")Debug.Log(label+" PASSED: "+report);else Debug.LogError(label+" "+result+" "+report);
     }
     static MainMenu FindMenu()=>UnityEngine.Object.FindAnyObjectByType<MainMenu>();
@@ -134,7 +136,7 @@ public static class FreshTitleCampaignSmokeTest
         Check(StoryJournal.IsRecorded("king-contract-letter")&&!Hero().CanDash&&!Hero().CanDoubleJump&&!Hero().CanWallJump,"Actual contract return; base kit and earlier coin retained.");
         int hp=PlayerData.HP, defeats=BestiaryProgress.Defeated(BestiaryCatalog.WarriorId);
         var recruit=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<EnemyBase>(true)).Single(e=>e.name=="Recruit pancake");
-        Check(!recruit.gameObject.activeInHierarchy&&recruit.hp==1,"First one-HP recruit dormant at safe return.");
+        Check(recruit.hp==1&&Vector2.Distance(recruit.transform.position,Hero().transform.position)>3f&&PlayerData.HP==hp,"First one-HP recruit is physically away from the safe return, even if prewarmed.");
         foreach(var w in Walk(-74.7f))yield return w;
         foreach(var w in CombatLegJump(-69.2f,2.74f))yield return w;
         Check(PlayerData.HP==hp,"Actual base jump over first spike with all hazards enabled, without losing a heart.");
@@ -194,40 +196,30 @@ public static class FreshTitleCampaignSmokeTest
         Check(Hero().isGrounded&&Mathf.Abs(Hero().transform.position.x+46)<.9f&&StoryJournal.IsRecorded("king-contract-letter"),"Actual uninterrupted movement trial begins at earned first recovery.");
         foreach(var w in Walk(-44.8f))yield return w;
         Check(Hero().CanWallJump&&PlayerData.GetInventoryItemCount(PlayerData.WallJumpPickupItemName)==1&&!Hero().CanDoubleJump,
-            "Actual walk collects the original visible Wall Jump exactly once before Double Jump.");
+            "Actual walk collects the original visible Wall Jump exactly once; Double Jump is still unearned.");
         foreach(var w in CombatLegJump(-39.25f,9.74f))yield return w;
         foreach(var w in Walk(-38.35f))yield return w;
         foreach(var w in CombatLegJump(-32.5f,9.74f))yield return w;
-        if(!Hero().CanDoubleJump)foreach(var w in Walk(-32f))yield return w;
-        Check(Hero().CanWallJump&&Hero().CanDoubleJump&&PlayerData.GetInventoryItemCount(PlayerData.DoubleJumpPickupItemName)==1,
-            "Actual visible shelf-to-shelf platforming earns the original Double Jump once.");
-        var rb=Hero().GetComponent<Rigidbody2D>();var start=Hero().transform.position;int beforeReserve=PlayerData.Coins;
-        Keys(Key.D,Key.Space);yield return .24;Keys(Key.D);yield return .10;
-        float velBefore=rb.linearVelocity.y;Check(!Hero().isGrounded,"Actual first jump is airborne before second jump.");
-        Keys(Key.D,Key.Space);yield return .075;
-        Check(rb.linearVelocity.y>Mathf.Max(3,velBefore+1.5f),"Actual second airborne jump applies new upward velocity: "+velBefore+" to "+rb.linearVelocity.y);
-        double end=EditorApplication.timeSinceStartup+5;
-        while(Mathf.Abs(Hero().transform.position.x+27.3f)>.25f)
-        {if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Double jump landing approach timeout at "+Hero().transform.position);Keys(Hero().transform.position.x<-27.3f?Key.D:Key.A,Key.Space);yield return .035;}
-        Keys();end=EditorApplication.timeSinceStartup+4;while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .045;
-        var landed=Hero().transform.position;Check(Hero().isGrounded&&!Hero().isDead&&Mathf.Abs(landed.x+27.3f)<.9f&&Mathf.Abs(landed.y-12.74f)<.9f,
-            "Actual Double Jump reaches the higher look-out shelf from "+start+" to "+landed);
-        yield return .3;Check(PlayerData.HasCollectedCoinPickup("castlestart-former-dash-cache-01")&&PlayerData.Coins==beforeReserve+8,"Actual higher lookout pays the original eight-coin reserve once.");
-        // Actual player menu save and reload, not a PlayerData fixture grant.
+        foreach(var w in Walk(-32f))yield return w;
+        Check(Hero().CanWallJump&&!Hero().CanDoubleJump&&!PlayerData.HasInventoryItem(PlayerData.DoubleJumpPickupItemName)&&
+            UnityEngine.Object.FindAnyObjectByType<DoubleJumpPickup>()==null,
+            "Former opening Double Jump shelf is reachable by ordinary jumps but no longer awards the later ability.");
+        int earnedCoins=PlayerData.Coins;
+        // Actual player menu save and reload, not an inventory fixture.
         Keys(Key.P);yield return .3;Keys();yield return .15;
         var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
-        Check(Time.timeScale==0&&button!=null,"Actual pause control available after both earned upgrades.");
+        Check(Time.timeScale==0&&button!=null,"Actual pause control available after earned Wall Jump.");
         using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
         foreach(var w in NextScene("MainMenu"))yield return w;
         foreach(var w in Choose(n=>n=="PlayButton","Play after movement save"))yield return w;
         foreach(var w in Choose(n=>n.StartsWith("Load Game",StringComparison.Ordinal),"Load Game after movement save"))yield return w;
         foreach(var w in Choose(n=>n.StartsWith("Slot 1"+Environment.NewLine,StringComparison.Ordinal)||n.StartsWith("Slot 1\n",StringComparison.Ordinal),"earned movement slot"))yield return w;
         foreach(var w in NextScene("CastleStart"))yield return w;
-        Check(PlayerSaveSystem.ActiveSlotNumber==1&&Hero().CanWallJump&&Hero().CanDoubleJump&&
-            PlayerData.GetInventoryItemCount(PlayerData.WallJumpPickupItemName)==1&&PlayerData.GetInventoryItemCount(PlayerData.DoubleJumpPickupItemName)==1&&
-            StoryJournal.IsRecorded("king-contract-letter")&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)>=1&&PlayerData.HasCollectedCoinPickup("castlestart-former-dash-cache-01")&&PlayerData.Coins==beforeReserve+8&&Mathf.Abs(Hero().transform.position.x+46)<1.3f,
-            "Actual menu reload retains both earned movement upgrades, contract, Bestiary kill and first recovery.");
-        Check(UnityEngine.Object.FindAnyObjectByType<WallJumpPickup>()==null&&UnityEngine.Object.FindAnyObjectByType<DoubleJumpPickup>()==null,"Owned unique movement pickups are not recreated.");
+        Check(PlayerSaveSystem.ActiveSlotNumber==1&&Hero().CanWallJump&&!Hero().CanDoubleJump&&
+            PlayerData.GetInventoryItemCount(PlayerData.WallJumpPickupItemName)==1&&!PlayerData.HasInventoryItem(PlayerData.DoubleJumpPickupItemName)&&
+            StoryJournal.IsRecorded("king-contract-letter")&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)>=1&&PlayerData.Coins==earnedCoins&&Mathf.Abs(Hero().transform.position.x+46)<1.3f,
+            "Actual menu reload retains Wall Jump, no premature Double Jump, contract, Bestiary kill and first recovery.");
+        Check(UnityEngine.Object.FindAnyObjectByType<WallJumpPickup>()==null&&UnityEngine.Object.FindAnyObjectByType<DoubleJumpPickup>()==null,"Owned wall reward not recreated; no opening Double Jump exists.");
     }
 
     static IEnumerable<double> Trial()

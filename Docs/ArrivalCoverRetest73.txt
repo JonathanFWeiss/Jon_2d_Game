@@ -1,0 +1,73 @@
+ArchiveFootnotes|entry|Castle12toArchiveFootnotes
+ArchiveFootnotes|rest|Footnotes station rest
+ArchiveIndexVault|entry|ArchiveFootnotestoArchiveIndexVault
+ArchiveIndexVault|entry|HarvestInspectionOfficetoArchiveIndexVault
+ArchiveIndexVault|rest|Index entrance rest
+ArchivePalimpsestStacks|entry|ArchiveSealedBinderytoArchivePalimpsestStacks
+ArchivePalimpsestStacks|rest|Palimpsest arrival rest
+ArchivePalimpsestStacks|rest|Upper filing gallery rest
+ArchiveSealedBindery|rest|Bindery entrance rest
+Castle9|entry|Castle10toCastle9
+Castle9|entry|GarrisonWhiteCartRoadtoCastle9
+CastleAshenParapets|entry|Castle4toCastleAshenParapets
+CastleAshenParapets|rest|Arrival rest
+CastleAshenParapets|rest|East ground rest
+CastleAshenParapets|rest|High western rest
+CastleAshenParapets|rest|Trench rest
+CastleBrokenAqueduct|entry|Castle8toCastleBrokenAqueduct
+CastleBrokenAqueduct|rest|Aqueduct arrival rest
+CastleBrokenAqueduct|rest|Drain wheel rest
+CastleBrokenAqueduct|rest|East basin rest
+DropfieldAirmailYards|rest|Airmail arrival rest
+DropfieldAirmailYards|rest|East landing rest
+DropfieldAirmailYards|rest|West gust rest
+DropfieldCrosswind|entry|DropfieldAirmailYardstoDropfieldCrosswind
+DropfieldTetherSpire|rest|Spire entry rest
+DropfieldTetherSpire|rest|Wheel boarding rest
+ExportCatchWorks|entry|HarvestMotherKitchentoExportCatchWorks
+ExportCatchWorks|rest|Export entry recovery
+ExportHighChain|entry|ExportReflectionGallerytoExportHighChain
+ExportHighChain|rest|High chain entry rest
+ExportLastDispatchViaduct|entry|ExportHighChaintoExportLastDispatchViaduct
+ExportLastDispatchViaduct|rest|Arrival rest
+ExportReflectionGallery|entry|ExportCatchWorkstoExportReflectionGallery
+ExportReflectionGallery|rest|Reflection entry rest
+GarrisonBellFoundry|rest|Casting floor rest
+GarrisonBellFoundry|rest|Far foundry rest
+GarrisonFloodedBarracks|entry|CastleMillAnnextoGarrisonFloodedBarracks
+GarrisonFloodedBarracks|rest|Barracks arrival rest
+GarrisonFloodedBarracks|rest|Cistern east bank rest
+GarrisonQuietAcre|rest|High lookout rest
+GarrisonRoofworks|entry|GarrisonFloodedBarrackstoGarrisonRoofworks
+GarrisonRoofworks|rest|East hoist rest
+GarrisonRoofworks|rest|Roofworks arrival rest
+GarrisonWhiteCartRoad|rest|Eastern gallery rest
+GarrisonWhiteCartRoad|rest|West deck rest
+HarvestReceivingHall|entry|DropfieldWindspantoHarvestReceivingHall
+HarvestReceivingHall|rest|Receiving hall rest
+HarvestRejectFoundry|rest|East foundry rest
+HarvestRejectFoundry|rest|Foundry entrance rest
+HarvestSortingGallery|entry|HarvestFreightJunctiontoHarvestSortingGallery
+HarvestSortingGallery|rest|Sorting entry rest
+HarvestStampingGallery|entry|HarvestInspectionOfficetoHarvestStampingGallery
+HarvestStampingGallery|rest|Stamping entry rest
+SyrupworksCounterflowReservoir|entry|SyrupworksPressureLocktoSyrupworksCounterflowReservoir
+SyrupworksCounterflowReservoir|rest|Reservoir arrival rest
+SyrupworksCounterflowReservoir|rest|Wet exit rest
+SyrupworksDecantingGallery|rest|Decanter far rest
+SyrupworksDecantingGallery|rest|Settling valve rest
+SyrupworksDecantingGallery|rest|Upper inspection rest
+SyrupworksEqualizationHall|entry|SyrupworksDecantingGallerytoSyrupworksEqualizationHall
+SyrupworksEqualizationHall|rest|Arrival rest
+SyrupworksEqualizationHall|rest|East tank rest
+SyrupworksEqualizationHall|rest|Manifold rest
+SyrupworksEqualizationHall|rest|West tank rest
+YeastCultureNursery|rest|East root gallery rest
+YeastProofingCarousel|rest|First carousel rest
+YeastProofingCarousel|rest|Second receiver rest
+YeastProofingGalleries|entry|YeastSporeHollowstoYeastProofingGalleries
+YeastSporeHollows|entry|YeastProofingGalleriestoYeastSporeHollows
+YeastSporeHollows|rest|Hollows entrance rest
+YeastSporeHollows|rest|Raft approach rest
+YeastStarterVault|entry|YeastSporeHollowstoYeastStarterVault
+YeastStarterVault|rest|Vault entry rest

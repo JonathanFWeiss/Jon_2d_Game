@@ -1,0 +1,2 @@
+Tools/Scene Map/Smoke Test Spore Hollows Main
+Tools/Adventure QA/Smoke Test Nursery Root Chain

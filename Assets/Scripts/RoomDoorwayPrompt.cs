@@ -50,7 +50,7 @@ public sealed class RoomDoorwayPrompt
         destinationLabel.text = SceneMapOverlay.GetDisplaySceneName(nearest.sceneToLoad);
         instructionLabel.text = locked
             ? "Locked: " + GetRequirementName(required) + " required"
-            : nearest.RequiresInteraction ? "E / controller north: enter" : "Walk through to enter";
+            : nearest.RequiresInteraction ? "E / Y (north): enter" : "Walk through to enter";
         instructionLabel.style.color = locked ? new Color(1f, 0.68f, 0.33f) : new Color(0.73f, 0.89f, 0.79f);
         panel.style.display = DisplayStyle.Flex;
     }

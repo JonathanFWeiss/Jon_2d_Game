@@ -1,0 +1,19 @@
+ArchivePalimpsestStacks|rest|East register exit rest
+ArchivePalimpsestStacks|rest|Filing hoist landing rest
+ArchivePalimpsestStacks|rest|Lost statements rest
+ArchivePalimpsestStacks|rest|West gallery rest
+ArchivePalimpsestStacks|rest|West register exit rest
+DropfieldAirmailYards|rest|East catch gully rest
+DropfieldAirmailYards|rest|High mail gantry rest
+DropfieldAirmailYards|rest|Mail cage lift rest
+DropfieldAirmailYards|rest|Upper ridge rest
+DropfieldAirmailYards|rest|West catch gully rest
+DropfieldAirmailYards|rest|West landing rest
+ExportLastDispatchViaduct|rest|Last baggage rest
+ExportLastDispatchViaduct|rest|Trench cover rest
+GarrisonQuietAcre|rest|Upper lift rest
+SyrupworksEqualizationHall|rest|High gallery rest
+YeastCultureNursery|rest|Deep culture basin rest
+YeastCultureNursery|rest|Lower far nursery rest
+YeastCultureNursery|rest|Root landing rest
+YeastFermentationChimneys|rest|West chimney approach rest

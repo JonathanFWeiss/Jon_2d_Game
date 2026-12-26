@@ -49,8 +49,8 @@ public static class BestiaryCatalog
     public const string ArchiveStackerId="archive-stacker";
     public static readonly IReadOnlyList<BestiarySpecies> Species=new[]
     {
-        new BestiarySpecies(BeetleId,"Shellback Beetle","Wildlife","The shellback picks through the crumbs that collect beneath the old fortifications. Neither army pays it much attention until its thick shell turns aside a careless sword."),
-        new BestiarySpecies(CrowId,"Ground Crow","Wildlife","Crows learned to follow the marching columns. Those too stubborn to take wing race along the ground, fighting for whatever the retreating soldiers leave behind."),
+        new BestiarySpecies(BeetleId,"Crustback","Battlefield wildlife","Old bread crusts sometimes acquire a life of their own beneath the abandoned mess halls. A crustback trundles between ledges, wearing its baked shell like armor. Both armies mistake its stubbornness for loyalty."),
+        new BestiarySpecies(CrowId,"Crumb Hound","Battlefield wildlife","These feral scraps of toasted dough follow the abandoned ration carts. They stuff their cracked mane with crumbs, crouch before bounding over rubble, and chase anyone who disturbs their next meal."),
         new BestiarySpecies(WarriorId,"Pancake Warrior","Pancake infantry","A rank-and-file soldier with the standard iron skillet shield and a determination to hold the next ledge. Their marching orders are never quite clear about why the last one was lost."),
         new BestiarySpecies(ThrowerId,"Pancake Thrower","Pancake artillery","The throwers do not advance with the infantry. They find a dry shelf, stack their ammunition neatly and pelt anyone who crosses the line marked on their dispatch sheet."),
         new BestiarySpecies(ShouterId,"Pancake Shouter","Pancake signals","A voice trained to carry across the noisiest freight yard. The signal corps once used its calls to guide workers; the war has taught it a rather less helpful vocabulary."),

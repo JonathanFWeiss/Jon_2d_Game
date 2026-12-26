@@ -46,6 +46,9 @@ public static class YeastStarterVaultSmokeTest
         Check(All<EncounterActivationZone>().Length==9&&boss!=null&&boss.Stage==Stage.Awaiting,"Nine ordinary encounter zones plus dormant major guardian");
         Isolate();BestiaryProgress.Reset();
         Place(29.5f,12.74f);yield return .4;foreach(var w in Press())yield return w;yield return .4;Check(SceneManager.GetActiveScene().name==Room&&!PlayerData.HasInventoryItem(SourdoughKeeper.PassageItem),"Actual cellar door denies entry before victory");
+        var doubleReward=All<DoubleJumpPickup>().Single();Check(!Hero().CanDoubleJump&&doubleReward.RequiredInventoryItem==SourdoughKeeper.PassageItem,"Later Double Jump chest exists behind a real Keeper prerequisite.");
+        Place(-6.5f,2.74f);yield return .7;
+        Check(!Hero().CanDoubleJump&&!PlayerData.HasInventoryItem(PlayerData.DoubleJumpPickupItemName),"Actual early contact with the locked reward cannot grant Double Jump.");
         Place(-79.2f,2.74f);yield return .4;
         foreach(var t in new[]{(-78f,2.74f,false),(-74.4f,4.74f,true),(-72.2f,4.74f,false),(-67.5f,6.74f,true),(-63.2f,6.74f,false),(-58.5f,8.74f,true),(-55.3f,8.74f,false),(-51f,10.74f,true),(-47.3f,10.74f,false),(-45.4f,2.74f,false)})foreach(var w in Move(t.Item1,t.Item2,t.Item3))yield return w;
         Check(PlayerData.HasCollectedCoinPickup("yeast-vault-crock-cache")&&boss.Stage==Stage.Awaiting,"Upper approach treasure and safe pre-arena rest");
@@ -94,13 +97,14 @@ public static class YeastStarterVaultSmokeTest
         Check(Time.timeScale>0,"Actual pause closes after field guide");PlayerData.RestoreFullHP();Place(-30,2.74f);yield return .3;
         foreach(var t in new[]{(-6.5f,2.74f,false),(-2.7f,4.74f,true),(.6f,4.74f,false),(5.7f,6.74f,true),(8.7f,6.74f,false),(14f,8.74f,true),(16.6f,8.74f,false),(23f,10.74f,true),(24.7f,10.74f,false),(28.5f,12.74f,true)})foreach(var w in Move(t.Item1,t.Item2,t.Item3))yield return w;
         Check(PlayerData.HasCollectedCoinPickup("yeast-vault-passage-cache"),"Actual east platform route collects cellar treasure");
+        Check(Hero().CanDoubleJump&&PlayerData.GetInventoryItemCount(PlayerData.DoubleJumpPickupItemName)==1,"Actual walk after Keeper victory collects the original permanent Double Jump exactly once.");
         foreach(var w in Move(29.5f,12.74f,false))yield return w;foreach(var w in Press())yield return w;yield return 2.4;
         Check(SceneManager.GetActiveScene().name==Garrison&&Hero().isGrounded,"Actual earned cellar shortcut reaches Ruined Battlements");Isolate();Place(4.4f,14.74f);yield return .4;foreach(var w in Press())yield return w;yield return 2.4;
         Check(SceneManager.GetActiveScene().name==Room&&Hero().isGrounded&&Boss()!=null&&Boss().Stage==Stage.Defeated&&!Boss().gameObject.activeInHierarchy,"Actual reciprocal passage returns; keeper stays defeated");
         Isolate();Place(-83.84f,2.74f);yield return .4;foreach(var w in Press())yield return w;yield return 2.4;
         Check(SceneManager.GetActiveScene().name==Hollows&&Hero().isGrounded&&Hero().transform.position.y>24,"Actual reciprocal original entry returns safely to high Hollows");
         var save=JsonUtility.FromJson<PlayerSaveData>(JsonUtility.ToJson(PlayerData.CreateSaveData()));PlayerData.ApplySaveData(save);
-        Check(PlayerData.HasInventoryItem(SourdoughKeeper.PassageItem)&&PlayerData.HasCompletedGauntlet(new[]{SourdoughKeeper.CompletionKey})&&BestiaryProgress.Defeated(BestiaryCatalog.SourdoughKeeperId)==1,"Boss victory, unique tally and shortcut survive JSON");
+        Check(PlayerData.HasInventoryItem(SourdoughKeeper.PassageItem)&&PlayerData.GetInventoryItemCount(PlayerData.DoubleJumpPickupItemName)==1&&PlayerData.HasCompletedGauntlet(new[]{SourdoughKeeper.CompletionKey})&&BestiaryProgress.Defeated(BestiaryCatalog.SourdoughKeeperId)==1,"Boss victory, unique Double Jump, tally and shortcut survive JSON");
     }
     static IEnumerable<double> High()
     {

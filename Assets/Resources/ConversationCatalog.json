@@ -2487,5 +2487,781 @@
     ]
   }
 
-]
+,
+    {
+  "id": "tess-station-clerk",
+  "displayName": "Tess",
+  "beats": [
+    {
+      "id": "waiting-room",
+      "lines": [
+        {
+          "id": "01",
+          "text": "You can sit up here. Downstairs is for people who are in a hurry to wait.",
+          "speaker": "Tess"
+        },
+        {
+          "id": "02",
+          "text": "Does that happen often?",
+          "speaker": "Robin"
+        },
+        {
+          "id": "03",
+          "text": "Constantly. I have two timetables, a broken clock and a perfectly reliable queue.",
+          "speaker": "Tess"
+        },
+        {
+          "id": "04",
+          "text": "What are they waiting for?",
+          "speaker": "Robin"
+        },
+        {
+          "id": "05",
+          "text": "A train, officially. Some of them would settle for a letter.",
+          "speaker": "Tess"
+        },
+        {
+          "id": "06",
+          "text": "Stay as long as you like. I don't stamp tickets for the waiting room.",
+          "speaker": "Tess"
+        }
+      ]
+    },
+    {
+      "lines": [
+        {
+          "id": "01",
+          "text": "I've fixed the clock. It now tells me the wrong time with much greater confidence.",
+          "speaker": "Tess"
+        },
+        {
+          "id": "02",
+          "text": "Progress, then.",
+          "speaker": "Robin"
+        },
+        {
+          "id": "03",
+          "text": "Precisely. I have put in a requisition for the correct time.",
+          "speaker": "Tess"
+        }
+      ],
+      "id": "clock-requisition",
+      "allowSameVisit": false
+    }
+  ]
+}
+  ,
+{
+  "beats": [
+    {
+      "allowSameVisit": false,
+      "lines": [
+        {
+          "text": "Hold still a moment. Your left shoulder is coming apart.",
+          "speaker": "Darna",
+          "id": "01"
+        },
+        {
+          "text": "It's always been like that.",
+          "speaker": "Robin",
+          "id": "02"
+        },
+        {
+          "text": "And how long have you been wrong about it?",
+          "speaker": "Darna",
+          "id": "03"
+        },
+        {
+          "text": "Since I bought it, probably.",
+          "speaker": "Robin",
+          "id": "04"
+        },
+        {
+          "text": "There's thread in the blue tin. Don't take the red. That's for the boots that haven't come back yet.",
+          "speaker": "Darna",
+          "id": "05"
+        }
+      ],
+      "id": "the-blue-tin"
+    },
+    {
+      "allowSameVisit": false,
+      "lines": [
+        {
+          "text": "Found another sole. Wrong size for both feet.",
+          "speaker": "Darna",
+          "id": "01"
+        },
+        {
+          "text": "What will you do with it?",
+          "speaker": "Robin",
+          "id": "02"
+        },
+        {
+          "text": "Keep it. Someone will be exactly that unfortunate.",
+          "speaker": "Darna",
+          "id": "03"
+        }
+      ],
+      "id": "wrong-sized-sole"
+    }
+  ],
+  "displayName": "Darna",
+  "id": "darna-uniform-mender"
+},
+{
+  "beats": [
+    {
+      "allowSameVisit": false,
+      "lines": [
+        {
+          "text": "The bearing is only half a millimetre out. I'm trying not to take it personally.",
+          "speaker": "Fenn",
+          "id": "01"
+        },
+        {
+          "text": "Does it matter?",
+          "speaker": "Robin",
+          "id": "02"
+        },
+        {
+          "text": "No! Yes. Well, not until it matters a great deal.",
+          "speaker": "Fenn",
+          "id": "03"
+        },
+        {
+          "text": "I asked to apprentice here because everything has a reason. Even the rattling.",
+          "speaker": "Fenn",
+          "id": "04"
+        },
+        {
+          "text": "What's the rattling?",
+          "speaker": "Robin",
+          "id": "05"
+        },
+        {
+          "text": "Me, mostly.",
+          "speaker": "Fenn",
+          "id": "06"
+        }
+      ],
+      "id": "the-bearing"
+    },
+    {
+      "allowSameVisit": false,
+      "lines": [
+        {
+          "text": "I made a straightedge. The miller checked it against his straightedge.",
+          "speaker": "Fenn",
+          "id": "01"
+        },
+        {
+          "text": "And?",
+          "speaker": "Robin",
+          "id": "02"
+        },
+        {
+          "text": "He asked if he could keep mine. I haven't been normal since.",
+          "speaker": "Fenn",
+          "id": "03"
+        }
+      ],
+      "id": "straightedge"
+    }
+  ],
+  "displayName": "Fenn",
+  "id": "fenn-millwright"
+},
+{
+  "beats": [
+    {
+      "allowSameVisit": false,
+      "lines": [
+        {
+          "text": "That's valve fourteen. Sixteen is behind the wall, though the wall denies it.",
+          "speaker": "Rill",
+          "id": "01"
+        },
+        {
+          "text": "What happened to fifteen?",
+          "speaker": "Robin",
+          "id": "02"
+        },
+        {
+          "text": "Fifteen was a mistake. It is on Tuesdays.",
+          "speaker": "Rill",
+          "id": "03"
+        },
+        {
+          "text": "On Tuesdays?",
+          "speaker": "Robin",
+          "id": "04"
+        },
+        {
+          "text": "Every Tuesday I file a request to remove it from the diagram. The diagram is winning.",
+          "speaker": "Rill",
+          "id": "05"
+        }
+      ],
+      "id": "valve-fifteen"
+    },
+    {
+      "allowSameVisit": false,
+      "lines": [
+        {
+          "text": "Fourteen behaved itself today. Sixteen did not.",
+          "speaker": "Rill",
+          "id": "01"
+        },
+        {
+          "text": "What about fifteen?",
+          "speaker": "Robin",
+          "id": "02"
+        },
+        {
+          "text": "You've made it worse by asking.",
+          "speaker": "Rill",
+          "id": "03"
+        }
+      ],
+      "id": "tuesday-diagram"
+    }
+  ],
+  "displayName": "Rill",
+  "id": "rill-valve-attendant"
+},
+{
+  "beats": [
+    {
+      "allowSameVisit": false,
+      "lines": [
+        {
+          "text": "Sit. Your knees are talking louder than you are.",
+          "speaker": "Oma",
+          "id": "01"
+        },
+        {
+          "text": "I can't stay long.",
+          "speaker": "Robin",
+          "id": "02"
+        },
+        {
+          "text": "No one can. Sit briefly, then.",
+          "speaker": "Oma",
+          "id": "03"
+        },
+        {
+          "text": "Is this your oven?",
+          "speaker": "Robin",
+          "id": "04"
+        },
+        {
+          "text": "It's everyone's. That's why I have to be so particular about it.",
+          "speaker": "Oma",
+          "id": "05"
+        },
+        {
+          "text": "If you find yourself in the cold again, remember there's a warm place here.",
+          "speaker": "Oma",
+          "id": "06"
+        }
+      ],
+      "id": "sit-briefly"
+    },
+    {
+      "allowSameVisit": false,
+      "lines": [
+        {
+          "text": "Someone left a scarf. Not yours, I suppose?",
+          "speaker": "Oma",
+          "id": "01"
+        },
+        {
+          "text": "No.",
+          "speaker": "Robin",
+          "id": "02"
+        },
+        {
+          "text": "Good. I've been saving it for the next someone who says no.",
+          "speaker": "Oma",
+          "id": "03"
+        }
+      ],
+      "id": "lost-scarf"
+    }
+  ],
+  "displayName": "Oma",
+  "id": "oma-oven-keeper"
+}
+  ,
+{
+  "displayName": "Sedge",
+  "id": "sedge-airmail-stitcher",
+  "beats": [
+    {
+      "lines": [
+        {
+          "speaker": "Sedge",
+          "text": "If you've seen a blue mailbag, please don't tell me it fell.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "I haven't seen one.",
+          "id": "02"
+        },
+        {
+          "speaker": "Sedge",
+          "text": "Excellent. It is therefore almost certainly in the very place it ought to be.",
+          "id": "03"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Almost?",
+          "id": "04"
+        },
+        {
+          "speaker": "Sedge",
+          "text": "Don't rob me of the almost. It's all I've got until the next dispatch.",
+          "id": "05"
+        }
+      ],
+      "id": "the-blue-bag",
+      "allowSameVisit": false
+    },
+    {
+      "lines": [
+        {
+          "speaker": "Sedge",
+          "text": "It came back! Empty, but it came back.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Is that good?",
+          "id": "02"
+        },
+        {
+          "speaker": "Sedge",
+          "text": "For the bag, yes. I'm taking this victory one object at a time.",
+          "id": "03"
+        }
+      ],
+      "id": "one-object",
+      "allowSameVisit": false
+    }
+  ]
+},
+{
+  "displayName": "Hollis",
+  "id": "hollis-lookout",
+  "beats": [
+    {
+      "lines": [
+        {
+          "speaker": "Hollis",
+          "text": "Wind's coming from the north. Or the east. Either way it's making an unreasonable request of my scarf.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Are you still on watch?",
+          "id": "02"
+        },
+        {
+          "speaker": "Hollis",
+          "text": "Retired. I watch the birds now. They never make me write a report.",
+          "id": "03"
+        },
+        {
+          "speaker": "Hollis",
+          "text": "That little brown one? A wonderful flier. Couldn't land to save his life when he was young.",
+          "id": "04"
+        },
+        {
+          "speaker": "Robin",
+          "text": "You remember that?",
+          "id": "05"
+        },
+        {
+          "speaker": "Hollis",
+          "text": "What else am I to remember out here?",
+          "id": "06"
+        }
+      ],
+      "id": "the-scarf",
+      "allowSameVisit": false
+    },
+    {
+      "lines": [
+        {
+          "speaker": "Hollis",
+          "text": "My bird brought a friend.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "That's good news.",
+          "id": "02"
+        },
+        {
+          "speaker": "Hollis",
+          "text": "I thought so. For the first time in years I had no idea who to inform.",
+          "id": "03"
+        }
+      ],
+      "id": "a-friend",
+      "allowSameVisit": false
+    }
+  ]
+},
+{
+  "displayName": "Nib",
+  "id": "nib-inspection-clerk",
+  "beats": [
+    {
+      "lines": [
+        {
+          "speaker": "Nib",
+          "text": "You passed the door without filling out the form.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Was I supposed to?",
+          "id": "02"
+        },
+        {
+          "speaker": "Nib",
+          "text": "Oh, no. I meant it as a compliment. You seem to have an extraordinary understanding of doors.",
+          "id": "03"
+        },
+        {
+          "speaker": "Nib",
+          "text": "I wrote a request for a chair that doesn't wobble. They sent an acknowledgment that wobbles.",
+          "id": "04"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Try folding it under the leg.",
+          "id": "05"
+        },
+        {
+          "speaker": "Nib",
+          "text": "That would be an improper use of an official document. It would also work.",
+          "id": "06"
+        }
+      ],
+      "id": "wobbly-chair",
+      "allowSameVisit": false
+    },
+    {
+      "lines": [
+        {
+          "speaker": "Nib",
+          "text": "The chair is stable. I have submitted a report noting no irregularity.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Good.",
+          "id": "02"
+        },
+        {
+          "speaker": "Nib",
+          "text": "I shall be destroying the report after the tea break.",
+          "id": "03"
+        }
+      ],
+      "id": "no-irregularity",
+      "allowSameVisit": false
+    }
+  ]
+},
+{
+  "displayName": "Rollin",
+  "id": "rollin-maintenance-porter",
+  "beats": [
+    {
+      "lines": [
+        {
+          "speaker": "Rollin",
+          "text": "Mind the clean line. I've just wiped it down.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Does that help?",
+          "id": "02"
+        },
+        {
+          "speaker": "Rollin",
+          "text": "Helps me know where the leak is. Dirt's very good at hiding problems.",
+          "id": "03"
+        },
+        {
+          "speaker": "Robin",
+          "text": "You must have quite a few leaks here.",
+          "id": "04"
+        },
+        {
+          "speaker": "Rollin",
+          "text": "Three. Four if you count the roof, but the roof's been saving up since before I was born.",
+          "id": "05"
+        }
+      ],
+      "id": "the-clean-line",
+      "allowSameVisit": false
+    },
+    {
+      "lines": [
+        {
+          "speaker": "Rollin",
+          "text": "The roof's stopped leaking.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "You fixed it?",
+          "id": "02"
+        },
+        {
+          "speaker": "Rollin",
+          "text": "No. Stopped raining. I take my victories wherever they'll stand still.",
+          "id": "03"
+        }
+      ],
+      "id": "stopped-raining",
+      "allowSameVisit": false
+    }
+  ]
+},
+{
+  "displayName": "Tally",
+  "id": "tally-cargo-clerk",
+  "beats": [
+    {
+      "lines": [
+        {
+          "speaker": "Tally",
+          "text": "I've counted each crate twice. The total is exactly what the ledger said it should be.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "You sound pleased.",
+          "id": "02"
+        },
+        {
+          "speaker": "Tally",
+          "text": "I used to be. These days, I am interested in what a correct number doesn't tell me.",
+          "id": "03"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Such as?",
+          "id": "04"
+        },
+        {
+          "speaker": "Tally",
+          "text": "How tired the people who carried them are. Nobody pays me to count that.",
+          "id": "05"
+        }
+      ],
+      "id": "correct-number",
+      "allowSameVisit": false
+    },
+    {
+      "lines": [
+        {
+          "speaker": "Tally",
+          "text": "I have a new column. It is called 'needs a moment.'",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Is that official?",
+          "id": "02"
+        },
+        {
+          "speaker": "Tally",
+          "text": "Not remotely. Everyone gets one mark for it, though.",
+          "id": "03"
+        }
+      ],
+      "id": "new-column",
+      "allowSameVisit": false
+    }
+  ]
+},
+{
+  "displayName": "Mneme",
+  "id": "mneme-forgotten-shelves",
+  "beats": [
+    {
+      "lines": [
+        {
+          "speaker": "Mneme",
+          "text": "Careful. Dust is the only index some of these books have left.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "How does that work?",
+          "id": "02"
+        },
+        {
+          "speaker": "Mneme",
+          "text": "A clean spot is where something was. A gap beside it is where someone remembers it being.",
+          "id": "03"
+        },
+        {
+          "speaker": "Robin",
+          "text": "What about the empty shelf?",
+          "id": "04"
+        },
+        {
+          "speaker": "Mneme",
+          "text": "That is a very good question. Most new readers walk right past it.",
+          "id": "05"
+        }
+      ],
+      "id": "dust-index",
+      "allowSameVisit": false
+    },
+    {
+      "lines": [
+        {
+          "speaker": "Mneme",
+          "text": "I found a name in a margin today. It didn't match any catalogue.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Are you going to add it?",
+          "id": "02"
+        },
+        {
+          "speaker": "Mneme",
+          "text": "First I intend to say it aloud. The catalogue can wait.",
+          "id": "03"
+        }
+      ],
+      "id": "a-name",
+      "allowSameVisit": false
+    }
+  ]
+},
+{
+  "displayName": "Parch",
+  "id": "parch-student-reader",
+  "beats": [
+    {
+      "lines": [
+        {
+          "speaker": "Parch",
+          "text": "I have prepared a provisional summary of the preface. Please don't ask me about chapter one.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Is it difficult?",
+          "id": "02"
+        },
+        {
+          "speaker": "Parch",
+          "text": "No. It's beautifully clear. I suspect I have made the preface unnecessarily difficult.",
+          "id": "03"
+        },
+        {
+          "speaker": "Robin",
+          "text": "You could just read the book.",
+          "id": "04"
+        },
+        {
+          "speaker": "Parch",
+          "text": "Oh. That's a rather elegant solution. I ought to write it down.",
+          "id": "05"
+        }
+      ],
+      "id": "the-preface",
+      "allowSameVisit": false
+    },
+    {
+      "lines": [
+        {
+          "speaker": "Parch",
+          "text": "I finished the book.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "And the summary?",
+          "id": "02"
+        },
+        {
+          "speaker": "Parch",
+          "text": "I threw it away. It was getting between me and the good parts.",
+          "id": "03"
+        }
+      ],
+      "id": "good-parts",
+      "allowSameVisit": false
+    }
+  ]
+},
+{
+  "displayName": "Vera",
+  "id": "vera-relief-volunteer",
+  "beats": [
+    {
+      "lines": [
+        {
+          "speaker": "Vera",
+          "text": "I keep blankets here. If someone asks for one, they get one. It isn't very complicated.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Do you need help?",
+          "id": "02"
+        },
+        {
+          "speaker": "Vera",
+          "text": "Always. But you look like you're doing something else, and that is allowed too.",
+          "id": "03"
+        },
+        {
+          "speaker": "Vera",
+          "text": "Take a breath if you can. There's no prize for carrying the whole world without putting it down occasionally.",
+          "id": "04"
+        }
+      ],
+      "id": "blankets",
+      "allowSameVisit": false
+    },
+    {
+      "lines": [
+        {
+          "speaker": "Vera",
+          "text": "I've mended the corner of this blanket three times.",
+          "id": "01"
+        },
+        {
+          "speaker": "Robin",
+          "text": "Surely there are new ones.",
+          "id": "02"
+        },
+        {
+          "speaker": "Vera",
+          "text": "Perhaps. But this one has kept quite a few people warm. I like to give good work a chance to continue.",
+          "id": "03"
+        }
+      ],
+      "id": "good-work",
+      "allowSameVisit": false
+    }
+  ]
+}
+  ]
 }

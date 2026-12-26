@@ -33,7 +33,10 @@ public static class ArchiveIndexVaultSmokeTest
         Devices();Isolate();Place(15,27.74f);yield return .4;foreach(var w in Press())yield return w;yield return .4;Check(SceneManager.GetActiveScene().name==Foot,"Actual high Footnotes entrance refuses entry without Lens");
         PlayerData.TryGrantUniqueInventoryItem(MarginLensPickup.ItemName);yield return .2;foreach(var w in Press())yield return w;yield return 2.4;
         Check(SceneManager.GetActiveScene().name==Room&&Hero().isGrounded,"Actual Lens-gated branch arrives safely");Check(All<EncounterActivationZone>().Length==10&&All<ArchiveBlotMoth>().Length==4,"Ten local encounter zones including four original moths");
-        var moth=All<ArchiveBlotMoth>().Single(x=>x.name=="Entry Blot Moth");Check(!moth.gameObject.activeInHierarchy,"Distant moth remains dormant");
+        var moth=All<ArchiveBlotMoth>().Single(x=>x.name=="Entry Blot Moth");Check(moth.gameObject.activeInHierarchy&&moth.hp>0&&PlayerData.HP==PlayerData.MaxHP,"Entry moth prewarms before physical approach without damaging arrival");
+        // Observe the actual arrival with all other foes enabled before local combat isolation.
+        var arrived=Hero().transform.position;Keys();
+        for(int i=0;i<14;i++){yield return .25;Check(PlayerData.HP==PlayerData.MaxHP&&Hero().isGrounded&&Vector3.Distance(arrived,Hero().transform.position)<2.5f,"Enemy-on index arrival stays unharmed and grounded, hp="+PlayerData.HP+"/"+PlayerData.MaxHP+" phase="+moth.Phase+" drift="+Vector3.Distance(arrived,Hero().transform.position));}
         foreach(var zone in All<EncounterActivationZone>())if(!zone.name.Contains("Entry Blot Moth"))zone.gameObject.SetActive(false);
         foreach(var enemy in All<EnemyBase>())if(enemy!=moth)enemy.gameObject.SetActive(false);
         BestiaryProgress.Reset();Place(-72.1f,4.74f);yield return .25;foreach(var w in Until(()=>moth.Phase==Phase.Mark,4,"Moth marks a visible locked vertical column"))yield return w;
@@ -49,6 +52,9 @@ public static class ArchiveIndexVaultSmokeTest
         Check(moth==null&&BestiaryProgress.Defeated(BestiaryCatalog.BlotMothId)==1,"Actual second sword strike increments moth tally");
         Check(BestiaryPortraits.Get(BestiaryCatalog.BlotMothId)!=null,"Original Blot Moth portrait exists");
         Keys(Key.P);yield return .3;Keys();yield return .12;Keys(Key.B);yield return .35;Keys();var ui=UnityEngine.Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+        Check(Time.timeScale==0&&ui.Q("BestiaryOverlay")!=null&&ui.Q("bestiarystep-"+BestiaryCatalog.BlotMothId)!=null,"Paused guide contains the discovered target row; initial selection="+ui.Q<Label>("BestiarySelectedName")?.text);
+        // Other visible species can be legitimately discovered during prewarmed arrival or retry. Browse the actual menu rather than requiring the target to be its initial row.
+        for(int i=0;i<BestiaryCatalog.Species.Count&&ui.Q<Label>("BestiarySelectedName")?.text!="Blot Moth";i++){Keys(Key.DownArrow);yield return .22;Keys();yield return .15;}
         Check(Time.timeScale==0&&ui.Q<Label>("BestiarySelectedName")?.text=="Blot Moth"&&ui.Q<Label>("BestiaryDefeatedCount")?.text=="DEFEATED  1"&&!string.IsNullOrEmpty(ui.Q<Label>("BestiaryLore")?.text),"Actual paused Bestiary displays moth lore and count");
         yield return .12;Keys(Key.Escape);yield return .3;Keys();yield return .12;Keys(Key.P);yield return .3;Keys();Check(Time.timeScale>0,"Pause closes after field guide");
         Isolate();var first=Mark(ArchiveIndexMarker.FirstItem);var middle=Mark(ArchiveIndexMarker.SecondItem);var last=Mark(ArchiveIndexMarker.ThirdItem);

@@ -30,6 +30,8 @@ public static class AdventureLead
             return "Follow the rails from Neutral Station to Pressure Lock and raise the decks. The Archive is another route worth investigating.";
         if(!item(PressureRegulator.OverrideItemName))
             return "Ride the valve-powered platform in Pressure Lock to reach and clear Pump Hall.";
+        if(!item(PlayerData.DoubleJumpPickupItemName)&&!item(PlayerData.SecondWindItemName))
+            return item(SourdoughKeeper.PassageItem) ? "Recover Double Jump from the eastern exit of the Starter Vault." : "From Service Tunnel, explore Yeast Warrens and defeat the Keeper in the Starter Vault to earn Double Jump.";
         if(!item(PlayerData.SecondWindItemName))
             return "From Service Tunnel, cross Yeast Warrens and the Dropfields. Follow the freight lifts to Royal Dispatch.";
         if(!item(WindspanReturnControl.PermitItemName))

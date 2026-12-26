@@ -13,6 +13,10 @@ public class DoubleJumpPickup : MonoBehaviour
     [Tooltip("Time in seconds before the pickup can be collected after spawning.")]
     public float pickupDelay = 0f;
 
+    [Tooltip("Optional prerequisite for this unique movement reward.")]
+    [SerializeField] private string requiredInventoryItem;
+    public string RequiredInventoryItem=>string.IsNullOrWhiteSpace(requiredInventoryItem)?string.Empty:requiredInventoryItem.Trim();
+
     [Header("UI")]
     [Tooltip("If left empty, the first UIDocument in the scene is used.")]
     [SerializeField] private UIDocument uiDocument;
@@ -51,11 +55,22 @@ public class DoubleJumpPickup : MonoBehaviour
         TryCollect(other);
     }
 
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if(!string.IsNullOrEmpty(RequiredInventoryItem))TryCollect(collision.collider);
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        if(!string.IsNullOrEmpty(RequiredInventoryItem))TryCollect(other);
+    }
+
     private void TryCollect(Collider2D other)
     {
         if (collected || currentPickupDelay > 0f || other == null)
             return;
 
+        if (!string.IsNullOrEmpty(RequiredInventoryItem) && !PlayerData.HasInventoryItem(RequiredInventoryItem)) return;
         JonCharacterController playerController = GetPlayerController(other);
         if (playerController == null || !IsPlayerLayerMatch(other, playerController))
             return;

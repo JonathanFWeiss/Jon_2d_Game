@@ -94,24 +94,28 @@ public static class SkyArchiveSmokeTest
                     Assert(PlayerData.MaxHP == PlayerData.DefaultHP + 1 &&
                         PlayerData.HasCollectedHealthPickup("castle8-sky-archive-heart-01"), "Archive grants one permanent heart");
                     MovePlayer(-83.84f, 2.75f);
-                    Advance(2.4);
+                    Advance(.3);
                     break;
                 case 8:
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.E));Advance(.25);break;
+                case 9:
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState());Advance(2.1);break;
+                case 10:
                     Assert(SceneManager.GetActiveScene().name == "Castle5", "Archive returns to Jellyworks");
                     Assert(Mathf.Abs(Player().transform.position.x - (-30f)) < 2f &&
                         Player().transform.position.y > 50f, "Return is beside the summit doorway");
                     MovePlayer(-25.3f, 54f);
                     Advance(0.3);
                     break;
-                case 9:
+                case 11:
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
                     Advance(0.3);
                     break;
-                case 10:
+                case 12:
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                     Advance(2.3);
                     break;
-                case 11:
+                case 13:
                     Assert(SceneManager.GetActiveScene().name == "Castle8", "Summit can be revisited");
                     Assert(PlayerData.MaxHP == PlayerData.DefaultHP + 1 &&
                         UnityEngine.Object.FindAnyObjectByType<MaxHealthPickup>() == null,

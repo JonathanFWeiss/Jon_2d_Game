@@ -99,7 +99,14 @@ public static class SyrupEqualizationSmokeTest
         // Restore prerequisite already tested at the Decanting Gallery, not a new reward.
         PlayerData.TryGrantUniqueInventoryItem(Entry);yield return .2;foreach(var w in Press(false))yield return w;yield return 2.3;
         Check(SceneManager.GetActiveScene().name==Room&&Hero().isGrounded&&Hero().transform.position.x<-77,"Actual unlocked Decanting entry is safe.");
-        Check(All<EncounterActivationZone>().Length==11&&All<EnemyBase>().All(e=>!e.gameObject.activeInHierarchy),"Eleven encounter bands with safe arrival.");
+        Check(All<EncounterActivationZone>().Length==11,"Eleven encounter bands retained.");
+        // Offscreen prewarming intentionally activates nearby opponents; safety
+        // means the real arriving player remains unharmed, not an empty room.
+        Check(PlayerData.HP==PlayerData.MaxHP,"Actual entrance has lost no health.");
+        var arrivalAnchor=Hero().transform.position;Keys();
+        for(int i=0;i<14;i++){yield return .25;Check(PlayerData.HP==PlayerData.MaxHP&&Hero().isGrounded&&Vector3.Distance(Hero().transform.position,arrivalAnchor)<2.5f,"Enemy-on arrival remains unharmed and grounded.");}
+        Check(All<EnemyBase>().Any(e=>!e.gameObject.activeInHierarchy),"Distant encounter population remains dormant.");
+        Debug.Log("Equalization QA: active enemies after safe arrival="+All<EnemyBase>().Count(e=>e.gameObject.activeInHierarchy));
         var c=Chamber();yield return .2;VerifyVolumes(c);Check(c.WestSurface==14&&c.EastSurface==2&&!c.Transferred&&!PlayerData.HasInventoryItem(Permit),"Initial unequal state, neither switch nor return silently granted.");
         Isolate();
         // The valve is a separate localized fixture after actual entry.
@@ -175,7 +182,7 @@ public static class SyrupEqualizationSmokeTest
     {
         Devices();var guard=All<EnemyBase>().Single(x=>x.name=="West bank sentry");
         foreach(var z in All<EncounterActivationZone>())if(!z.name.Contains("West bank sentry"))z.gameObject.SetActive(false);foreach(var e in All<EnemyBase>())if(e!=guard)e.gameObject.SetActive(false);
-        BestiaryProgress.Reset();yield return .85;Check(!guard.gameObject.activeInHierarchy,"West sentry dormant until approached.");
+        BestiaryProgress.Reset();yield return .85;Check(guard.gameObject.activeInHierarchy&&guard.hp>0&&PlayerData.HP==PlayerData.MaxHP&&Hero().isGrounded,"West sentry prewarms before physical approach without damaging the arrival.");
         Place(-77.8f,4.74f);yield return .45;Check(guard.gameObject.activeInHierarchy,"Local sentry activates after actual encounter proximity.");
         Place(guard.transform.position.x-3.5f,guard.transform.position.y);Keys(Key.D);yield return .08;Keys();foreach(var w in Attack())yield return w;
         Check((guard==null||guard.hp<=0)&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)==1,"Actual sword kill updates exact Bestiary count.");

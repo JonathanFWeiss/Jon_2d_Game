@@ -1,0 +1,21 @@
+ArchivePalimpsestStacks|rest|West register exit rest
+ArchivePalimpsestStacks|rest|East register exit rest
+ArchivePalimpsestStacks|rest|West gallery rest
+ArchivePalimpsestStacks|rest|Filing hoist landing rest
+ArchivePalimpsestStacks|rest|Lost statements rest
+HarvestRailSwitchyard|rest|Shared depot rest
+HarvestRailSwitchyard|rest|Switch house rest
+HarvestRailSwitchyard|rest|Catch aisle rest
+HarvestRailSwitchyard|rest|High receiver rest
+HarvestRailSwitchyard|rest|Upper gallery rest
+GarrisonQuietAcre|rest|Upper lift rest
+SyrupworksEqualizationHall|rest|High gallery rest
+YeastCultureNursery|rest|Deep culture basin rest
+YeastCultureNursery|rest|Root landing rest
+YeastCultureNursery|rest|Lower far nursery rest
+YeastSporeHollows|rest|High spore shelf rest
+YeastSporeHollows|rest|Vent ridge rest
+Castle5|entry|Castle8toCastle5
+GarrisonRoofworks|rest|Street repair rest
+GarrisonRoofworks|rest|Maintenance loft rest
+GarrisonRoofworks|rest|High rooftop rest

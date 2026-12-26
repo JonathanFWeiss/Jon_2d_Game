@@ -1,0 +1,65 @@
+ArchivePalimpsestStacks|entry|ArchiveSealedBinderytoArchivePalimpsestStacks
+ArchivePalimpsestStacks|rest|East register exit rest
+ArchivePalimpsestStacks|rest|Filing hoist landing rest
+ArchivePalimpsestStacks|rest|Lost statements rest
+ArchivePalimpsestStacks|rest|Palimpsest arrival rest
+ArchivePalimpsestStacks|rest|Upper filing gallery rest
+ArchivePalimpsestStacks|rest|West gallery rest
+ArchivePalimpsestStacks|rest|West register exit rest
+CastleAshenParapets|entry|Castle4toCastleAshenParapets
+CastleAshenParapets|rest|Arrival rest
+CastleAshenParapets|rest|East ground rest
+CastleAshenParapets|rest|High western rest
+CastleAshenParapets|rest|Observatory rest
+CastleAshenParapets|rest|Trench rest
+CastleBrokenAqueduct|entry|Castle8toCastleBrokenAqueduct
+CastleBrokenAqueduct|rest|Aqueduct arrival rest
+CastleBrokenAqueduct|rest|Drain wheel rest
+CastleBrokenAqueduct|rest|East basin rest
+CastleBrokenAqueduct|rest|Maintenance lift rest
+CastleBrokenAqueduct|rest|Observatory rest
+DropfieldAirmailYards|rest|Airmail arrival rest
+DropfieldAirmailYards|rest|East catch gully rest
+DropfieldAirmailYards|rest|East landing rest
+DropfieldAirmailYards|rest|High mail gantry rest
+DropfieldAirmailYards|rest|Mail cage lift rest
+DropfieldAirmailYards|rest|Upper ridge rest
+DropfieldAirmailYards|rest|West catch gully rest
+DropfieldAirmailYards|rest|West gust rest
+DropfieldAirmailYards|rest|West landing rest
+DropfieldTetherSpire|entry|DropfieldDispatchLandingtoDropfieldTetherSpire
+DropfieldTetherSpire|rest|East turn rest
+DropfieldTetherSpire|rest|Observatory rest
+DropfieldTetherSpire|rest|Spire entry rest
+DropfieldTetherSpire|rest|Vane launch rest
+DropfieldTetherSpire|rest|Wheel boarding rest
+ExportLastDispatchViaduct|entry|ExportHighChaintoExportLastDispatchViaduct
+ExportLastDispatchViaduct|rest|Arrival rest
+ExportLastDispatchViaduct|rest|Last baggage rest
+ExportLastDispatchViaduct|rest|Trench cover rest
+GarrisonWhiteCartRoad|rest|Eastern gallery rest
+GarrisonWhiteCartRoad|rest|West deck rest
+SyrupworksDecantingGallery|entry|SyrupworksPumpHalltoSyrupworksDecantingGallery
+SyrupworksDecantingGallery|rest|Decanter far rest
+SyrupworksDecantingGallery|rest|Decanter retry rest
+SyrupworksDecantingGallery|rest|Dry catwalk east rest
+SyrupworksDecantingGallery|rest|Pump Hall return rest
+SyrupworksDecantingGallery|rest|Settling valve rest
+SyrupworksDecantingGallery|rest|Upper inspection rest
+SyrupworksDecantingGallery|rest|Upper transfer rest
+SyrupworksDecantingGallery|rest|West lower rest
+SyrupworksEqualizationHall|entry|SyrupworksDecantingGallerytoSyrupworksEqualizationHall
+SyrupworksEqualizationHall|rest|Arrival rest
+SyrupworksEqualizationHall|rest|East tank rest
+SyrupworksEqualizationHall|rest|High gallery rest
+SyrupworksEqualizationHall|rest|Manifold rest
+SyrupworksEqualizationHall|rest|West tank rest
+YeastCultureNursery|rest|Deep culture basin rest
+YeastCultureNursery|rest|East root gallery rest
+YeastCultureNursery|rest|Lower far nursery rest
+YeastCultureNursery|rest|Root landing rest
+YeastProofingCarousel|rest|Catch aisle rest
+YeastProofingCarousel|rest|Central receiver rest
+YeastProofingCarousel|rest|East floor rest
+YeastProofingCarousel|rest|First carousel rest
+YeastProofingCarousel|rest|Second receiver rest

@@ -1,0 +1,8 @@
+# Live enemy-on arrival candidate audit: ArchiveSealedBindery
+
+This is a direct fixture, not a human progression run. Unsafe observations are findings, not a failed test harness. No foes were disabled; all markers were resolved from the current live scene.
+- REVIEW entry ArchiveQuillCourttoArchiveSealedBindery: authored (25.90, 34.80, 0.00); actual start (25.90, 34.80, 0.00); HP low 1/3; death False; max displacement 4.27; actual wait up to 3.5s; first-hit location hero (27.68, 34.80, 0.00); closest active cataloged foe Upper reading passage guard at (25.62, 34.16, 0.00) (closest foe is evidence, not an attribution).
+- REVIEW entry ArchivePalimpsestStackstoArchiveSealedBindery: authored (25.20, 34.80, 0.00); actual start (25.20, 34.69, 0.00); HP low 1/3; death False; max displacement 3.99; actual wait up to 3.5s; first-hit location hero (26.52, 34.74, 0.00); closest active cataloged foe Upper reading passage guard at (26.12, 35.86, 0.00) (closest foe is evidence, not an attribution).
+- REVIEW rest Reading court return rest: authored (26.00, 34.74, 0.00); actual start (26.08, 34.74, 0.00); HP low 1/3; death False; max displacement 4.23; actual wait up to 3.5s; first-hit location hero (27.65, 34.74, 0.00); closest active cataloged foe Upper reading passage guard at (25.65, 34.16, 0.00) (closest foe is evidence, not an attribution).
+
+A REVIEW finding needs actual contact/cover diagnosis with the legitimate regional gate state before changing checkpoint or enemy positions. Base-kit direct fixtures can lack conditional platforms or unlocked doors; these are not certified late-campaign states. A CLEAR fixture means no harm during this observation interval, not immunity forever.

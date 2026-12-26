@@ -37,7 +37,10 @@ public static class YeastProofingSmokeTest
                     Check(WorldRegionCatalog.RegionFor(Gallery)=="Yeast Warrens","Region namespace resolves");
                     Check(All<MovingPlatform2D>().Count(p=>p.gameObject.activeInHierarchy)==2,"Two live moving floats");
                     string[] enemies={"Crumb burrower","Low spore drifter","Gallery patrol","Crust crawler","Shelf drifter","Upper gall scout","Lower vent skirmisher"};
-                    Check(enemies.All(n=>Find(n)!=null&&!Find(n).activeInHierarchy),"Seven localized enemies dormant at safe arrival");
+                    var opponents=enemies.Select(Find).ToArray();
+                    Check(opponents.All(e=>e!=null),"Seven localized enemies remain present");
+                    Check(opponents.Where(e=>EncounterActivationZone.IsWithinCameraLead(Camera.main,e.transform.position)).All(e=>e.activeInHierarchy),"Every camera-lead opponent prewarmed before becoming visible");
+                    Check(!Find("Upper gall scout").activeInHierarchy&&PlayerData.HP==3&&!Player().isDead,"Distant scout remains dormant and arrival is healthy despite early prewarm");
                     Place(-70f,4.74f);Advance(.45);break;
                 case 4:
                     guard=Find("Crumb burrower").GetComponent<EnemyBase>();

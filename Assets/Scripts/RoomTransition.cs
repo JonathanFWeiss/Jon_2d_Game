@@ -22,6 +22,8 @@ public class RoomTransition : MonoBehaviour
     public bool RequiresInteraction => requireInteraction;
     public bool IsTransitioning => isTransitioning;
     private bool isTransitioning;
+    private static RoomTransition activeTransition;
+    public static bool IsRoomTransitionInProgress => activeTransition != null && activeTransition.isTransitioning;
     private readonly HashSet<Collider2D> playersInDoorway = new HashSet<Collider2D>();
     private InputAction interactAction;
 
@@ -57,6 +59,7 @@ public class RoomTransition : MonoBehaviour
         if (!CanLoadTargetScene())
         {
             isTransitioning = false;
+            if(activeTransition==this)activeTransition=null;
             return;
         }
 
@@ -91,6 +94,7 @@ public class RoomTransition : MonoBehaviour
     private void OnDisable()
     {
         playersInDoorway.Clear();
+        if(activeTransition==this)activeTransition=null;
     }
 
     private bool IsPlayerCollider(Collider2D other)
@@ -104,7 +108,7 @@ public class RoomTransition : MonoBehaviour
 
     private void TryBeginTransition()
     {
-        if (isTransitioning || !CanLoadTargetScene())
+        if (isTransitioning || IsRoomTransitionInProgress || !CanLoadTargetScene())
             return;
         Debug.Log("Entering new room");
         StartCoroutine(TransitionCoroutine());
@@ -138,6 +142,7 @@ public class RoomTransition : MonoBehaviour
     IEnumerator TransitionCoroutine()
     {
         isTransitioning = true;
+        activeTransition=this;
 
         if (transitionAnim != null)
         {

@@ -1,0 +1,6 @@
+Tools/Scene Map/Smoke Test Index Vault Combat and Shelves
+Tools/Scene Map/Smoke Test Spore Hollows Main
+Tools/Adventure QA/Smoke Test Nursery Root Chain
+Tools/Adventure QA/Smoke Test Carousel Local Combat
+Tools/Scene Map/Smoke Test Index Vault High and Low
+Tools/Adventure QA/Smoke Test Nursery Alternative Routes

@@ -66,21 +66,7 @@ public class SpikeHazard : FixedPositionEnemy
         nextAllowedDamageTimes[playerController] =
             Time.time + Mathf.Max(contactDamageCooldown, teleportDelay);
 
-        PlayerData.RemoveHP(contactDamage);
-        StartCoroutine(TeleportAfterDelay(playerController));
-    }
-
-    private IEnumerator TeleportAfterDelay(JonCharacterController playerController)
-    {
-        if (teleportDelay > 0f)
-        {
-            yield return new WaitForSeconds(teleportDelay);
-        }
-
-        if (playerController != null)
-        {
-            playerController.TeleportToLastGroundedPosition(respawnOffset);
-        }
+        playerController.RecoverFromEnvironmentalHazard(this,contactDamage,respawnOffset);
     }
 
     protected static JonCharacterController GetPlayerController(Collision2D collision)

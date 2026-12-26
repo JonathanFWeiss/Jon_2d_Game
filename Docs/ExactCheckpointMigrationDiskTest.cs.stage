@@ -1,0 +1,29 @@
+            // Exact older checkpoint relocation: use the real disk save/load path
+            // inside the existing unique disposable save-root scope. Do not touch
+            // actual slots or broadly snap positions near any moved beacon.
+            var relocatedAnchorsAsset=Resources.Load<TextAsset>("CheckpointAnchorMigrations");
+            if(relocatedAnchorsAsset!=null){
+                var relocatedAnchors=JsonUtility.FromJson<CheckpointAnchorMigrationTable.Data>(relocatedAnchorsAsset.text);
+                ExpectSaveTest(relocatedAnchors?.entries!=null,"Exact checkpoint migration table readable.");
+                int relocatedChecks=0;
+                foreach(var row in relocatedAnchors.entries){
+                    const int migrationSlot=3;
+                    var older=PlayerData.CreateSaveData();older.version=CurrentSaveVersion;older.slotNumber=migrationSlot;older.coins=173;
+                    older.hasCheckpointRespawnPosition=true;older.checkpointRespawnSceneName=row.scene;older.checkpointRespawnPosition=row.from;
+                    File.WriteAllText(GetSlotPath(migrationSlot),JsonUtility.ToJson(older,true));
+                    ExpectSaveTest(TryLoadFromSlot(migrationSlot,"CastleStart",out var migratedScene)&&migratedScene==row.scene&&PlayerData.Coins==173,"An actual prior-save file selects original room and retains coins.");
+                    var migrated=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(migrated);
+                    ExpectSaveTest(migrated.hasCheckpointRespawnPosition&&migrated.checkpointRespawnSceneName==row.scene&&Vector3.Distance(migrated.checkpointRespawnPosition,row.to)<.01f,"Exact old anchor resolves to authored new location: "+row.scene+" / "+row.marker);
+                    ExpectSaveTest(TrySaveActiveSlot()&&TryLoadFromSlot(migrationSlot),"Migrated checkpoint saves and reloads without another move.");
+                    var current=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(current);
+                    ExpectSaveTest(Vector3.Distance(current.checkpointRespawnPosition,row.to)<.01f&&PlayerData.Coins==173,"Migrated save round-trip stays at new beacon with unchanged balance.");
+                    older.checkpointRespawnPosition=row.from+Vector3.right*.25f;File.WriteAllText(GetSlotPath(migrationSlot),JsonUtility.ToJson(older,true));
+                    ExpectSaveTest(TryLoadFromSlot(migrationSlot),"Nearby unrelated exact save loads.");var nearby=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(nearby);
+                    ExpectSaveTest(Vector3.Distance(nearby.checkpointRespawnPosition,older.checkpointRespawnPosition)<.01f,"A nearby unrelated coordinate is NOT relocated.");
+                    older.checkpointRespawnSceneName="CastleStart";older.checkpointRespawnPosition=row.from;File.WriteAllText(GetSlotPath(migrationSlot),JsonUtility.ToJson(older,true));
+                    ExpectSaveTest(TryLoadFromSlot(migrationSlot),"Same coordinate in an unrelated scene loads.");var unrelated=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(unrelated);
+                    ExpectSaveTest(unrelated.checkpointRespawnSceneName=="CastleStart"&&Vector3.Distance(unrelated.checkpointRespawnPosition,row.from)<.01f,"Same coordinate in another scene is NOT relocated.");
+                    relocatedChecks++;
+                }
+                Debug.Log("EXACT CHECKPOINT MIGRATION DISK TEST PASSED: "+relocatedChecks+" previous-save anchors, stable round-trips and unrelated positions preserved; no production saves used.");
+            }

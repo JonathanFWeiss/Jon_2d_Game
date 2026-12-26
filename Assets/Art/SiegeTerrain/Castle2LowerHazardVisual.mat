@@ -39,15 +39,18 @@ Material:
     m_Floats:
     - _EnableExternalAlpha: 0
     - _Height: 3.12
-    - _Mode: 0
+    - _LocalHalfWidth: 0.5
+    - _LocalHeight: 1
+    - _LocalMinY: -0.5
+    - _Mode: 3
     - _TopY: -5.64
     - _WallCenterX: 0
     - _ZWrite: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _Deep: {r: 0.14, g: 0.018, b: 0.027, a: 0.95}
+    - _Deep: {r: 0.12, g: 0.015, b: 0.025, a: 0.97}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
-    - _Rim: {r: 0.89, g: 0.38, b: 0.15, a: 0.94}
-    - _Shallow: {r: 0.37, g: 0.078, b: 0.045, a: 0.9}
+    - _Rim: {r: 1, g: 0.83, b: 0.35, a: 1}
+    - _Shallow: {r: 0.96, g: 0.25, b: 0.05, a: 0.97}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

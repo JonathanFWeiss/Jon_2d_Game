@@ -1,0 +1,174 @@
+{
+  "moves": [
+    {
+      "to": {
+        "x": 28,
+        "y": 2.25,
+        "z": 0
+      },
+      "name": "Eastern cage patrol",
+      "scene": "CastleAshenParapets",
+      "from": {
+        "x": 28,
+        "y": 2.25,
+        "z": 0
+      },
+      "kind": "enemy",
+      "why": "Limit this existing patrol to its cage approach, keeping its combat and rest distinct.",
+      "leash": 0.7
+    },
+    {
+      "to": {
+        "x": "-58",
+        "y": 2.25,
+        "z": 0
+      },
+      "name": "West road sentry",
+      "scene": "GarrisonWhiteCartRoad",
+      "from": {
+        "x": "-58",
+        "y": 2.25,
+        "z": 0
+      },
+      "kind": "enemy",
+      "why": "Anchor pursuit to the road sentry station 4.5 units from the recovery rest.",
+      "leash": 0.7
+    },
+    {
+      "to": {
+        "x": "-82.4",
+        "y": 2.74,
+        "z": 0
+      },
+      "name": "Airmail arrival rest",
+      "scene": "DropfieldAirmailYards",
+      "from": {
+        "x": "-79",
+        "y": 2.74,
+        "z": 0
+      },
+      "kind": "rest",
+      "why": "Place rest in measured western arrival pocket outside the mail Warden range and migrate exact saves.",
+      "leash": "-1"
+    },
+    {
+      "to": {
+        "x": "-69",
+        "y": 16.3,
+        "z": 0
+      },
+      "name": "Upper inspection sentry",
+      "scene": "SyrupworksDecantingGallery",
+      "from": {
+        "x": "-67",
+        "y": 16.3,
+        "z": 0
+      },
+      "kind": "enemy",
+      "why": "Keep sentry at west end of the same supported inspection ledge, away from corrected recovery anchor.",
+      "leash": 0.65
+    },
+    {
+      "to": {
+        "x": "-64.7",
+        "y": 16.74,
+        "z": 0
+      },
+      "name": "Upper inspection rest",
+      "scene": "SyrupworksDecantingGallery",
+      "from": {
+        "x": "-62.5",
+        "y": 16.74,
+        "z": 0
+      },
+      "kind": "rest",
+      "why": "Original x=-62.5 was off the actual -70 to -63 ledge. Restore real floor under checkpoint and migrate exact saves.",
+      "leash": "-1"
+    },
+    {
+      "to": {
+        "x": "-41.05",
+        "y": "-2.26",
+        "z": 0
+      },
+      "name": "West tank rest",
+      "scene": "SyrupworksEqualizationHall",
+      "from": {
+        "x": "-49.6",
+        "y": "-2.26",
+        "z": 0
+      },
+      "kind": "rest",
+      "why": "Keep the recovery in the same west tank on verified floor outside both Silt Lantern radii.",
+      "leash": "-1"
+    },
+    {
+      "to": {
+        "x": 15.5,
+        "y": "-2.26",
+        "z": 0
+      },
+      "name": "East tank rest",
+      "scene": "SyrupworksEqualizationHall",
+      "from": {
+        "x": 8.6,
+        "y": "-2.26",
+        "z": 0
+      },
+      "kind": "rest",
+      "why": "Move to measured same tank bottom beyond the Silt Lantern radius without skipping the swim.",
+      "leash": "-1"
+    },
+    {
+      "to": {
+        "x": 17.6,
+        "y": 23.74,
+        "z": 0
+      },
+      "name": "East root gallery rest",
+      "scene": "YeastCultureNursery",
+      "from": {
+        "x": 25.7,
+        "y": 25.74,
+        "z": 0
+      },
+      "kind": "rest",
+      "why": "Use measured prior root gallery landing beyond the Sailback alert range; preserve the dive encounter.",
+      "leash": "-1"
+    },
+    {
+      "to": {
+        "x": "-50.15",
+        "y": 10.74,
+        "z": 0
+      },
+      "name": "First carousel rest",
+      "scene": "YeastProofingCarousel",
+      "from": {
+        "x": "-49",
+        "y": 10.74,
+        "z": 0
+      },
+      "kind": "rest",
+      "why": "Move a small distance on the exact cradle platform to separate rest and locally scoped dive.",
+      "leash": "-1"
+    },
+    {
+      "to": {
+        "x": 20.8,
+        "y": 40.74,
+        "z": 0
+      },
+      "name": "Second receiver rest",
+      "scene": "YeastProofingCarousel",
+      "from": {
+        "x": 18,
+        "y": 40.74,
+        "z": 0
+      },
+      "kind": "rest",
+      "why": "Keep the checkpoint on the same receiver with its passenger route and separate local dive.",
+      "leash": "-1"
+    }
+  ]
+}

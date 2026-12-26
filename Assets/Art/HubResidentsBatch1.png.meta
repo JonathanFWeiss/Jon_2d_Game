@@ -1,0 +1,295 @@
+fileFormatVersion: 2
+guid: 7a67869b6a54b35419c50fecb4d3f249
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1567801535898869051
+    second: HubResidentsBatch1_0
+  - first:
+      213: -5148012488928394290
+    second: HubResidentsBatch1_1
+  - first:
+      213: -3032920742128996399
+    second: HubResidentsBatch1_2
+  - first:
+      213: -3082951132752916967
+    second: HubResidentsBatch1_3
+  - first:
+      213: -7255475188533933550
+    second: HubResidentsBatch1_4
+  - first:
+      213: 5884502310221318816
+    second: HubResidentsBatch1_5
+  - first:
+      213: 6246687928854894504
+    second: HubResidentsBatch1_6
+  - first:
+      213: -2566286804169913459
+    second: HubResidentsBatch1_7
+  - first:
+      213: 3754695449147813118
+    second: HubResidentsBatch1_8
+  - first:
+      213: 3473928217871860655
+    second: HubResidentsBatch1_9
+  - first:
+      213: 9062120855176746537
+    second: HubResidentsBatch1_10
+  - first:
+      213: -3239178303812633467
+    second: HubResidentsBatch1_11
+  - first:
+      213: -7693116489401272538
+    second: HubResidentsBatch1_12
+  - first:
+      213: -2386793934740455857
+    second: HubResidentsBatch1_13
+  - first:
+      213: 6554324168579349998
+    second: HubResidentsBatch1_14
+  - first:
+      213: 4309740577378614333
+    second: HubResidentsBatch1_15
+  - first:
+      213: -7882279344995764928
+    second: HubResidentsBatch1_16
+  - first:
+      213: -9107105272924957028
+    second: HubResidentsBatch1_17
+  - first:
+      213: 8113506089795409435
+    second: HubResidentsBatch1_18
+  - first:
+      213: 5554029270123786569
+    second: HubResidentsBatch1_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: DarnaMender
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 623
+        width: 631
+        height: 623
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1a8fd550e19c6e45a928c2237faece6
+      internalID: 987098003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FennMillwright
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 623
+        width: 632
+        height: 623
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ea9e9e1112ac574fae1d00680b19875
+      internalID: -2121787231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RillValveAttendant
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 631
+        height: 623
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8532243000a2ee442a3d81a925d58729
+      internalID: 1498600736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OmaOvenKeeper
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 0
+        width: 632
+        height: 623
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b75cd02608f70304c9dd3e1c0a538c0b
+      internalID: 1811259715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 215f8fbfadc2ceb43a42f31b175a16a1
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      DarnaMender: 987098003
+      FennMillwright: -2121787231
+      OmaOvenKeeper: 1811259715
+      RillValveAttendant: 1498600736
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

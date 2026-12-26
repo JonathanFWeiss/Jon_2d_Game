@@ -1,0 +1,74 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+
+public static class PeacefulHubBatch1SmokeTest
+{
+    const string Result="PEACEFUL HUB BATCH ONE SMOKE TEST";
+    sealed class Route
+    {
+        public string track,actor;public float west,east;public int decks;public (float x,float y,bool jump)[] up,down,reverse,westDown;
+        public Route(string track,string actor,float west,float east,int decks,(float,float,bool)[] up,(float,float,bool)[] down,(float,float,bool)[] reverse,(float,float,bool)[] westDown){this.track=track;this.actor=actor;this.west=west;this.east=east;this.decks=decks;this.up=up;this.down=down;this.reverse=reverse;this.westDown=westDown;}
+    }
+    static readonly Dictionary<string,Route> Routes=new Dictionary<string,Route>{
+        ["Castle6"]=new Route("darna-uniform-mender","Darna, uniform mender",-31f,-14.55f,5,new[]{(-28.2f,4.74f,true),(-25.45f,6.54f,true),(-21.7f,8.54f,true)},new[]{(-17.4f,6.34f,false),(-16.2f,4.34f,false),(-14.55f,2.74f,false)},new[]{(-16.2f,4.34f,true),(-17.4f,6.34f,true),(-21.7f,8.54f,true)},new[]{(-25.45f,6.54f,false),(-28.2f,4.74f,false),(-31f,2.74f,false)}),
+        ["CastleMillAnnex"]=new Route("fenn-millwright","Fenn, apprentice millwright",-67.5f,-45.45f,3,new[]{(-64.2f,4.84f,true),(-60.45f,6.74f,true),(-56.5f,6.74f,false)},new[]{(-49.5f,6.74f,false),(-47.35f,4.74f,false),(-45.45f,2.74f,false)},new[]{(-47.35f,4.74f,true),(-50.5f,6.74f,true),(-56.5f,6.74f,false)},new[]{(-60.45f,6.74f,false),(-64.2f,4.84f,false),(-67.5f,2.74f,false)}),
+        ["SyrupworksServiceTunnel"]=new Route("rill-valve-attendant","Rill, valve attendant",-65.4f,-50.0f,5,new[]{(-63.15f,4.74f,true),(-61.3f,6.64f,true),(-58.8f,8.64f,true)},new[]{(-53.9f,6.54f,false),(-51.9f,4.54f,false),(-50f,2.74f,false)},new[]{(-51.9f,4.54f,true),(-53.9f,6.54f,true),(-58.8f,8.64f,true)},new[]{(-61.3f,6.64f,false),(-63.15f,4.74f,false),(-65.4f,2.74f,false)}),
+        ["YeastRestOven"]=new Route("oma-oven-keeper","Oma, oven keeper",-48f,-36.5f,3,new[]{(-45.4f,4.74f,true),(-41.6f,7.24f,true)},new[]{(-38.3f,4.74f,false),(-36.5f,2.74f,false)},new[]{(-38.3f,4.74f,true),(-41.6f,7.24f,true)},new[]{(-45.4f,4.74f,false),(-48f,2.74f,false)})
+    };
+    static Keyboard kb;static IEnumerator<double> steps;static double next,deadline;static string scene;static Route route;
+    static JonCharacterController Hero()=>UnityEngine.Object.FindAnyObjectByType<JonCharacterController>();
+    static PersistentConversation Actor()=>GameObject.Find(route.actor)?.GetComponent<PersistentConversation>();
+    static void Keys(params Key[] keys){InputSystem.QueueStateEvent(kb,new KeyboardState(keys));InputSystem.Update();}
+    static void Check(bool b,string s){if(!b)throw new InvalidOperationException(s);Debug.Log(Result+": "+scene+" "+s);}
+    [MenuItem("Tools/Opening Chapter/Smoke Test Four Peaceful Hubs")]
+    static void Begin(){scene=SceneManager.GetActiveScene().name;if(!EditorApplication.isPlaying||PlayerSaveSystem.HasActiveSlot||steps!=null||!Routes.TryGetValue(scene,out route)||string.IsNullOrEmpty(SessionState.GetString("BreakfastWar.QA.SaveRoot","")))return;steps=Run().GetEnumerator();next=EditorApplication.timeSinceStartup+1.4;deadline=next+160;EditorApplication.update+=Tick;EditorApplication.playModeStateChanged+=OnPlay;}
+    static void Tick(){if(EditorApplication.timeSinceStartup<next)return;try{if(EditorApplication.timeSinceStartup>deadline||PlayerSaveSystem.HasActiveSlot)throw new InvalidOperationException("Timeout or isolation lost");if(steps.MoveNext()){next=EditorApplication.timeSinceStartup+steps.Current;return;}Debug.Log(Result+" PASSED: "+scene);Stop();EditorApplication.ExitPlaymode();}catch(Exception e){Debug.LogError(Result+" FAILED: "+scene+" "+e);Stop();EditorApplication.ExitPlaymode();}}
+    static void OnPlay(PlayModeStateChange s){if(s==PlayModeStateChange.ExitingPlayMode)Stop();}
+    static void Stop(){EditorApplication.update-=Tick;EditorApplication.playModeStateChanged-=OnPlay;steps?.Dispose();steps=null;if(kb!=null&&kb.added)InputSystem.RemoveDevice(kb);kb=null;}
+    static IEnumerable<double> Jump(float x,float y)
+    {
+        var origin=Hero().transform.position;Check(Hero().isGrounded,"Real jump from "+origin);double end=EditorApplication.timeSinceStartup+4;bool started=false;float peak=origin.y;
+        while(EditorApplication.timeSinceStartup<end){var p=Hero().transform.position;peak=Mathf.Max(peak,p.y);if(started&&Hero().isGrounded&&Mathf.Abs(p.x-x)<.65f&&Mathf.Abs(p.y-y)<.85f)break;var dir=p.x<x?Key.D:Key.A;if(Mathf.Abs(p.x-x)>.2f)Keys(dir,Key.Space);else Keys(Key.Space);started=true;yield return .035;if(peak>=y+.1f&&Mathf.Abs(Hero().transform.position.x-x)<.22f){Keys();yield return .20;break;}}
+        Keys();end=EditorApplication.timeSinceStartup+3;double stable=-1;
+        while(EditorApplication.timeSinceStartup<end){var h=Hero();bool grounded=h.isGrounded&&Mathf.Abs(h.GetComponent<Rigidbody2D>().linearVelocity.y)<.15f;if(grounded){if(stable<0)stable=EditorApplication.timeSinceStartup;if(EditorApplication.timeSinceStartup-stable>.13)break;}else stable=-1;yield return .035;}var landed=Hero().transform.position;
+        Check(stable>=0&&EditorApplication.timeSinceStartup-stable>.12&&Hero().isGrounded&&!Hero().isDead&&Mathf.Abs(landed.x-x)<.9f&&Mathf.Abs(landed.y-y)<.85f,"Actual single jump lands and settles at "+landed+" expected "+x+","+y+" peak="+peak);yield return .16;
+    }
+    static IEnumerable<double> Walk(float x,float y,bool stayOnFloor=false)
+    {
+        var start=Hero().transform.position;float maxY=start.y;double end=EditorApplication.timeSinceStartup+18;
+        while(Mathf.Abs(Hero().transform.position.x-x)>.23f&&EditorApplication.timeSinceStartup<end){Keys(Hero().transform.position.x<x?Key.D:Key.A);yield return .035;maxY=Mathf.Max(maxY,Hero().transform.position.y);}
+        Keys();yield return .5;var q=Hero().transform.position;Check(Hero().isGrounded&&!Hero().isDead&&Mathf.Abs(q.x-x)<.9f&&Mathf.Abs(q.y-y)<.9f&&(!stayOnFloor||maxY<3.4f),"Actual walk/drop from "+start+" to "+q+(stayOnFloor?" without climbing (highest y "+maxY+")":""));
+    }
+    static IEnumerable<double> RouteSteps((float x,float y,bool jump)[] data){foreach(var step in data)foreach(var d in step.jump?Jump(step.x,step.y):Walk(step.x,step.y))yield return d;}
+    static IEnumerable<double> E(){InputSystem.QueueStateEvent(kb,new KeyboardState(Key.E));yield return .18;InputSystem.QueueStateEvent(kb,new KeyboardState());yield return .22;}
+    static IEnumerable<double> Run()
+    {
+        var track=ConversationCatalog.Get(route.track);Check(track!=null&&track.beats.Length==2&&Actor()!=null&&Actor().GetComponent<SpriteRenderer>().sprite!=null,"Two revisitable authored beats and original resident art");
+        var root=GameObject.Find("Peaceful resident area");var boxes=root.GetComponentsInChildren<BoxCollider2D>();Check(boxes.Length==route.decks&&boxes.All(c=>!c.isTrigger&&c.GetComponent<PlatformEffector2D>()!=null),"Actual optional one-way shelves, no new ground-level solid obstacle");
+        Check(UnityEngine.Object.FindObjectsByType<EnemyBase>(FindObjectsSortMode.None).Length==0,"No active foes");kb=InputSystem.AddDevice<Keyboard>("Peaceful hub actual input");var h=Hero();var rb=h.GetComponent<Rigidbody2D>();h.transform.position=new Vector3(route.west,2.74f,0);rb.position=h.transform.position;rb.linearVelocity=Vector2.zero;Physics2D.SyncTransforms();yield return 1;
+        Check(h.isGrounded&&!h.CanDash&&!h.CanDoubleJump&&PlayerData.HP==3,"Base toolkit and healthy local concourse fixture");
+        foreach(var d in Walk(route.east,2.74f,true))yield return d;foreach(var d in Walk(route.west,2.74f,true))yield return d;
+        Check(Actor().ActiveBeatId==null,"Both original horizontal concourse directions remain direct and dialogue does not auto-start");
+        foreach(var d in RouteSteps(route.up))yield return d;
+        Check(Actor().ActiveBeatId==null,"Actual upper route reaches resident without forced interaction");string folder=Path.Combine("Docs","HubCaptures");Directory.CreateDirectory(folder);ScreenCapture.CaptureScreenshot(Path.Combine(folder,scene+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".png"));yield return .25;
+        foreach(var d in E())yield return d;Check(Actor().ActiveBeatId==track.beats[0].id&&Actor().ActiveLineId=="01","Actual E opens first optional line");
+        for(int i=0;i<track.beats[0].lines.Length;i++){foreach(var d in E())yield return d;}Check(ConversationProgress.IsComplete(track,track.beats[0])&&Actor().CompletedThisVisit,"First optional sequence completes through real input");
+        foreach(var d in RouteSteps(route.down))yield return d;foreach(var d in RouteSteps(route.reverse))yield return d;foreach(var d in RouteSteps(route.westDown))yield return d;
+        Check(PlayerData.HP==3&&Hero().isGrounded,"Both real optional climbing directions and drops, no damage");
+        SceneManager.LoadScene(scene);yield return 1.5;Check(!Actor().CompletedThisVisit&&ConversationProgress.IsComplete(track,track.beats[0]),"Actual scene revisit retains first beat");
+        // The second conversation is tested after another actual local climb. Starting
+        // at the real lower-bank fixture avoids unrelated existing NPC cutscenes.
+        h=Hero();rb=h.GetComponent<Rigidbody2D>();h.transform.position=new Vector3(route.west,2.74f,0);rb.position=h.transform.position;rb.linearVelocity=Vector2.zero;Physics2D.SyncTransforms();yield return .6;
+        foreach(var d in RouteSteps(route.up))yield return d;foreach(var d in E())yield return d;Check(Actor().ActiveBeatId==track.beats[1].id,"Later visit opens distinct second beat");for(int i=0;i<track.beats[1].lines.Length;i++){foreach(var d in E())yield return d;}
+        Check(ConversationProgress.IsComplete(track,track.beats[1])&&ConversationProgress.NextAvailable(track)==null,"Both conversations uniquely complete");PlayerData.ApplySaveData(JsonUtility.FromJson<PlayerSaveData>(JsonUtility.ToJson(PlayerData.CreateSaveData())));Check(ConversationProgress.IsComplete(track,track.beats[0])&&ConversationProgress.IsComplete(track,track.beats[1]),"Real save JSON preserves both optional beats");
+    }
+}
+#endif

@@ -25,15 +25,15 @@ public static class OpeningPlayabilityGuard
             Inspect("CastleStart",scene=>
             {
                 var conf=All<CinemachineConfiner2D>(scene).Single().BoundingShape2D;Physics2D.SyncTransforms();
-                var wall=All<WallJumpPickup>(scene).Single();var dbl=All<DoubleJumpPickup>(scene).Single();var cache=All<CoinPickup>(scene).Single(c=>c.PersistentPickupId=="castlestart-former-dash-cache-01");
-                foreach(var pickup in new[]{(Component)wall,dbl,cache})if(!conf.OverlapPoint(pickup.transform.position+Vector3.up))throw new InvalidOperationException("Original movement reward is outside actual camera polygon: "+pickup.name+" at "+pickup.transform.position);
+                var wall=All<WallJumpPickup>(scene).Single();if(All<DoubleJumpPickup>(scene).Length!=0)throw new InvalidOperationException("Double Jump must no longer be granted in CastleStart.");var cache=All<CoinPickup>(scene).Single(c=>c.PersistentPickupId=="castlestart-former-dash-cache-01");
+                foreach(var pickup in new[]{(Component)wall,cache})if(!conf.OverlapPoint(pickup.transform.position+Vector3.up))throw new InvalidOperationException("Original movement reward is outside actual camera polygon: "+pickup.name+" at "+pickup.transform.position);
                 if(cache.coinValue!=8)throw new InvalidOperationException("Original converted reserve value changed.");
                 var mid=All<Checkpoint>(scene).Single(c=>c.name=="Central crossing rest");var east=All<Checkpoint>(scene).Single(c=>c.name=="Eastern crossing recovery");
                 var transfer=All<Checkpoint>(scene).Single(c=>c.name=="Ferry transfer recovery");
                 foreach(var point in new[]{mid,east,transfer})
                 {
                     if(point.FixedRespawnAnchor==null||!conf.OverlapPoint(point.FixedRespawnAnchor.position)||!point.gameObject.activeSelf||point.GetComponent<SpriteRenderer>()==null||!point.GetComponent<SpriteRenderer>().enabled||point.transform.Find(CheckpointBeaconVisual.BeaconChildName)==null)throw new InvalidOperationException("Crossing checkpoint lacks grounded visible anchor: "+point.name);
-                    var p=point.FixedRespawnAnchor.position;var floor=Physics2D.Raycast((Vector2)p,Vector2.down,2.2f,LayerMask.GetMask("Ground"));
+                    var p=point.FixedRespawnAnchor.position;var floor=Physics2D.RaycastAll((Vector2)p,Vector2.down,2.2f,LayerMask.GetMask("Ground")).FirstOrDefault(hit=>hit.collider!=null&&hit.collider.gameObject.scene==scene);
                     if(floor.collider==null||Mathf.Abs(p.y-floor.point.y-1.74f)>.15f)throw new InvalidOperationException("Crossing checkpoint no longer stands on actual original floor: "+point.name);
                 }
                 var landing=scene.GetRootGameObjects().Single(g=>g.name=="Central ferry transfer landing").GetComponent<BoxCollider2D>();
@@ -43,18 +43,24 @@ public static class OpeningPlayabilityGuard
                 if(oldSpikes.Length!=2||oldSpikes.Any(g=>g.transform.position.y>=landing.bounds.min.y-1f))throw new InvalidOperationException("Original underside hazards missing or overlapping recovery.");
                 var eastPatrol=All<EnemyBase>(scene).Single(e=>e.name=="PancakeWarrior (1)");var eastZone=All<EncounterActivationZone>(scene).Single(z=>z.name=="Eastern post-arena patrol approach");
                 var eastTargets=new SerializedObject(eastZone).FindProperty("encounterTargets");
-                if(eastPatrol.hp!=3||eastPatrol.gameObject.activeSelf||eastPatrol.transform.position.x<75f||eastTargets.arraySize!=1||eastTargets.GetArrayElementAtIndex(0).objectReferenceValue!=eastPatrol.gameObject)throw new InvalidOperationException("Eastern landing patrol pacing drifted.");
+                if(eastPatrol.hp!=3||eastPatrol.gameObject.activeSelf||eastPatrol.transform.position.x<73.4f||!(eastPatrol is GroundPersuerEnemy eastLeashed)||Mathf.Abs(eastLeashed.pursuitLeash-1.6f)>.05f||All<RoomEntryPoint>(scene).Single(e=>e.entryId=="Castle2ToCastleStart").transform.position.x-eastPatrol.transform.position.x<5.5f||eastTargets.arraySize!=1||eastTargets.GetArrayElementAtIndex(0).objectReferenceValue!=eastPatrol.gameObject)throw new InvalidOperationException("Eastern landing patrol pacing drifted.");
+                var recruit=All<GroundPersuerEnemy>(scene).Single(e=>e.name=="Recruit pancake");
+                var tutorialFlyer=All<RocketPack>(scene).Single(e=>e.name.Trim()=="Jetpack Pancake");
+                if(Mathf.Abs(tutorialFlyer.patrolRadius-10f)>.05f||Mathf.Abs(tutorialFlyer.transform.position.x+54f)>.1f)throw new InvalidOperationException("Original tutorial flyer must retain its local encounter airspace.");
+                if(recruit.hp!=1||Mathf.Abs(recruit.pursuitLeash-1.25f)>.05f)throw new InvalidOperationException("Original visible tutorial recruit no longer protects the spike landing.");
                 var patrol=All<EnemyBase>(scene).Single(e=>e.name=="PancakeWarrior");
                 var patrolZone=All<EncounterActivationZone>(scene).Single(z=>z.name=="Central parapet patrol approach");
                 var targets=new SerializedObject(patrolZone).FindProperty("encounterTargets");
-                if(!mid.RestoresHealth||!east.RestoresHealth||patrol.hp!=3||patrol.gameObject.activeSelf||patrol.transform.position.x<7f||patrol.transform.position.x>9f||targets.arraySize!=1||targets.GetArrayElementAtIndex(0).objectReferenceValue!=patrol.gameObject)throw new InvalidOperationException("Central patrol or crossing rest pacing has drifted.");
+                if(!mid.RestoresHealth||!east.RestoresHealth||patrol.hp!=3||patrol.gameObject.activeSelf||patrol.transform.position.x<7f||patrol.transform.position.x>9f||!(patrol is GroundPersuerEnemy centralLeashed)||Mathf.Abs(centralLeashed.pursuitLeash-1.3f)>.05f||targets.arraySize!=1||targets.GetArrayElementAtIndex(0).objectReferenceValue!=patrol.gameObject)throw new InvalidOperationException("Central patrol or crossing rest pacing has drifted.");
             });
             Inspect("Castle2",scene=>
             {
+                var westFlyer=All<RocketPack>(scene).Single(e=>e.name.Trim()=="Jetpack Pancake");
+                if(Mathf.Abs(westFlyer.patrolRadius-7f)>.05f)throw new InvalidOperationException("Crossroads flyer no longer respects the recovery apron.");
                 Physics2D.SyncTransforms();
                 var cp=All<Checkpoint>(scene).Single(c=>c.name=="Junction shelf beacon");
                 var hazard=All<WaterHazard>(scene).Single(h=>h.name.Trim()=="LavaHazard");var bounds=hazard.GetComponent<Collider2D>().bounds;
-                var p=cp.FixedRespawnAnchor.position;var floor=Physics2D.Raycast((Vector2)p,Vector2.down,2.3f,LayerMask.GetMask("Ground"));
+                var p=cp.FixedRespawnAnchor.position;var floor=Physics2D.RaycastAll((Vector2)p,Vector2.down,2.3f,LayerMask.GetMask("Ground")).FirstOrDefault(hit=>hit.collider!=null&&hit.collider.gameObject.scene==scene);
                 if(cp.RestoresHealth||Vector2.Distance(p,new Vector2(-49.1f,10.74f))>.1f||floor.collider==null||Mathf.Abs(p.y-floor.point.y-1.74f)>.15f||
                    bounds.min.x-p.x<.65f||Vector2.Distance(hazard.transform.position,new Vector2(-45.4406f,7.8444f))>.05f)
                     throw new InvalidOperationException("Crossroads original lava or safe western junction anchor drifted.");
@@ -74,6 +80,15 @@ public static class OpeningPlayabilityGuard
                 var doors=so.FindProperty("doors");if(doors.arraySize!=2)throw new InvalidOperationException("Original gauntlet doors missing.");
                 for(int i=0;i<2;i++){var gate=(GameObject)doors.GetArrayElementAtIndex(i).objectReferenceValue;var renderer=gate.GetComponent<SpriteRenderer>();var mat=renderer.sharedMaterial;
                     if(gate.GetComponent<Collider2D>()==null||mat==null||mat.shader.name!="BreakfastWar/First Stack Arena Gate"||!mat.shader.isSupported||ShaderUtil.ShaderHasError(mat.shader))throw new InvalidOperationException("Original closed arena gate visual is missing.");}
+            });
+            Inspect("YeastStarterVault",scene=>
+            {
+                var reward=All<DoubleJumpPickup>(scene).Single();var keeper=All<SourdoughKeeper>(scene).Single();
+                var conf=All<CinemachineConfiner2D>(scene).Single().BoundingShape2D;
+                Physics2D.SyncTransforms();
+                if(reward.RequiredInventoryItem!=SourdoughKeeper.PassageItem||reward.transform.position.x<=keeper.rightLimit||
+                    Vector2.Distance(reward.transform.position,LaterDoubleJumpAuthoring.RewardPosition)>.12f||
+                    !conf.OverlapPoint(reward.transform.position+Vector3.up))throw new InvalidOperationException("Unique later Double Jump is not physically placed and gated after the Keeper.");
             });
             Debug.Log("OPENING PLAYABILITY GUARD PASSED: unique visible movement pickups, persistent reserve, distinct captain variant, pre-duel rest, unique Dash, original solid gate visuals, anchored crossing beacons and local original patrol.");return true;
         }

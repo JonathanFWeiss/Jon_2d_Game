@@ -1,0 +1,208 @@
+{
+  "moves": [
+    {
+      "why": "Keep the lower register approach encounter, bound the patrol before the recovery beacon.",
+      "from": {
+        "y": 2.25,
+        "x": "-57",
+        "z": 0
+      },
+      "kind": "enemy",
+      "scene": "ArchivePalimpsestStacks",
+      "to": {
+        "y": 2.25,
+        "x": "-61",
+        "z": 0
+      },
+      "name": "West register guard",
+      "leash": 1
+    },
+    {
+      "why": "Keep the filing crawler on the adjacent real upper shelf, clearing the passenger landing.",
+      "from": {
+        "y": 22.25,
+        "x": "-23",
+        "z": 0
+      },
+      "kind": "enemy",
+      "scene": "ArchivePalimpsestStacks",
+      "to": {
+        "y": 24.25,
+        "x": "-11.5",
+        "z": 0
+      },
+      "name": "Filing gallery mites",
+      "leash": "-1"
+    },
+    {
+      "why": "Keep the lookout on the same large platform with a locally bounded patrol on the opposing end.",
+      "from": {
+        "y": 38.25,
+        "x": "-73",
+        "z": 0
+      },
+      "kind": "enemy",
+      "scene": "ArchivePalimpsestStacks",
+      "to": {
+        "y": 38.25,
+        "x": "-68",
+        "z": 0
+      },
+      "name": "Lost statement sentry",
+      "leash": 0.85
+    },
+    {
+      "why": "Patrol the earlier depot stair, not the small shared passenger platform.",
+      "from": {
+        "y": 10.25,
+        "x": "-55.5",
+        "z": 0
+      },
+      "kind": "enemy",
+      "scene": "HarvestRailSwitchyard",
+      "to": {
+        "y": 8.25,
+        "x": "-59.5",
+        "z": 0
+      },
+      "name": "Depot guard",
+      "leash": 0.5
+    },
+    {
+      "why": "Keep the high-track encounter on the next actual receiving shelf away from the lift arrival.",
+      "from": {
+        "y": 30.25,
+        "x": "-13",
+        "z": 0
+      },
+      "kind": "enemy",
+      "scene": "HarvestRailSwitchyard",
+      "to": {
+        "y": 32.25,
+        "x": "-5.5",
+        "z": 0
+      },
+      "name": "High receiver guard",
+      "leash": 0.7
+    },
+    {
+      "why": "Move the hound to the preceding upper rail scaffold; isolate it from the rest.",
+      "from": {
+        "y": 45,
+        "x": "-18",
+        "z": 0
+      },
+      "kind": "enemy",
+      "scene": "HarvestRailSwitchyard",
+      "to": {
+        "y": 41.25,
+        "x": "-28.5",
+        "z": 0
+      },
+      "name": "High rail scavenger",
+      "leash": "-1"
+    },
+    {
+      "why": "Keep the far lookout in combat near the lift while protecting the upper passenger arrival.",
+      "from": {
+        "y": 18.25,
+        "x": 30,
+        "z": 0
+      },
+      "kind": "enemy",
+      "scene": "GarrisonQuietAcre",
+      "to": {
+        "y": 16.25,
+        "x": 35,
+        "z": 0
+      },
+      "name": "Far lookout guard",
+      "leash": 0.7
+    },
+    {
+      "why": "Place the patrol on the preceding physically supported gantry step rather than the high gallery rest.",
+      "from": {
+        "y": 26.25,
+        "x": 31,
+        "z": 0
+      },
+      "kind": "enemy",
+      "scene": "SyrupworksEqualizationHall",
+      "to": {
+        "y": 24.25,
+        "x": 22.5,
+        "z": 0
+      },
+      "name": "East gantry patrol",
+      "leash": 0.55
+    },
+    {
+      "why": "Place the crawler on the separately supported basin lip, protecting the deep recovery without skipping the swim.",
+      "from": {
+        "y": "-2",
+        "x": "-35",
+        "z": 0
+      },
+      "kind": "enemy",
+      "scene": "YeastCultureNursery",
+      "to": {
+        "y": 0.25,
+        "x": "-41.5",
+        "z": 0
+      },
+      "name": "Root basin shellbacks",
+      "leash": "-1"
+    },
+    {
+      "why": "Use the measured supported adjacent ridge landing separated from the wall-climbing slime and exit.",
+      "from": {
+        "y": 18.74,
+        "x": 18.2,
+        "z": 0
+      },
+      "kind": "rest",
+      "scene": "YeastSporeHollows",
+      "to": {
+        "y": 14.74,
+        "x": 28.05,
+        "z": 0
+      },
+      "name": "Vent ridge rest",
+      "leash": "-1"
+    },
+    {
+      "why": "Preserve the shouter on the summit passage while separating the doorway by more than its physical shout radius; remedy the observed involuntary displacement.",
+      "from": {
+        "y": 55.34,
+        "x": "-32.88",
+        "z": 0
+      },
+      "kind": "enemy",
+      "scene": "Castle5",
+      "to": {
+        "y": 54.8,
+        "x": "-40",
+        "z": 0
+      },
+      "name": "PancakeShouter",
+      "leash": "-1"
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 2.74,
+        "x": -19
+      },
+      "name": "Street repair rest",
+      "scene": "GarrisonRoofworks",
+      "why": "The previously clear street rest lost health in the third-wave retest, with the hound beside it. Move to the measured independent street stair outside the immediate encounter and migrate the exact prior anchor.",
+      "leash": -1,
+      "to": {
+        "z": 0,
+        "y": 4.74,
+        "x": -8.4
+      },
+      "kind": "rest"
+    }
+  ]
+}

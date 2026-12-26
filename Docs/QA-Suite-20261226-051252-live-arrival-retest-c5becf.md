@@ -1,0 +1,35 @@
+# Adventure regression suite - 20261226-051252-live-arrival-retest-c5becf
+
+PASS: 29 of 29 explicit live tests passed.
+
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (ArchiveFootnotes)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (ArchivePalimpsestStacks)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (ArchiveSealedBindery)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (Castle9)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (CastleAshenParapets)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (CastleBrokenAqueduct)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (DropfieldAirmailYards)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (DropfieldCrosswind)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (DropfieldTetherSpire)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (ExportCatchWorks)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (ExportHighChain)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (ExportLastDispatchViaduct)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (ExportReflectionGallery)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (GarrisonBellFoundry)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (GarrisonFloodedBarracks)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (GarrisonQuietAcre)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (GarrisonRoofworks)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (GarrisonWhiteCartRoad)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (HarvestReceivingHall)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (HarvestRejectFoundry)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (HarvestSortingGallery)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (HarvestStampingGallery)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (SyrupworksCounterflowReservoir)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (SyrupworksDecantingGallery)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (SyrupworksEqualizationHall)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (YeastCultureNursery)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (YeastProofingCarousel)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (YeastProofingGalleries)
+- PASS: LIVE ARRIVAL CANDIDATE AUDIT EXECUTION (YeastStarterVault)
+
+Every test starts in its own Play Mode with no active slot; the save root is redirected for the duration. These are documented isolated fixtures. A mode explicitly named enemy-on exercises actual combat and natural retries; arrival visual modes capture direct-scene fixtures. None certifies a full human campaign playthrough.

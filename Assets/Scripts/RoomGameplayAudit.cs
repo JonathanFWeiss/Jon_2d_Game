@@ -94,6 +94,7 @@ public static class RoomGameplayAudit
             }
             if(m.area<=0&&!float.IsInfinity(min.x)){m.width=max.x-min.x;m.height=max.y-min.y;m.area=m.width*m.height;}
         }
+        m.runs+=All<BoxCollider2D>().Count(c=>c.gameObject.activeInHierarchy&&!c.isTrigger&&c.name.StartsWith("Hub deck | ",StringComparison.Ordinal));
         float height=camera!=null?camera.orthographicSize*2:11; // 16:9 target viewport
         if(height>0)m.screens=m.area/(height*height*(16f/9f));
         var activeEnemies=All<EnemyBase>().Where(e=>e.gameObject.activeInHierarchy).ToArray();

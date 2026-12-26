@@ -1,0 +1,9 @@
+Tools/Scene Map/Smoke Test Signal Tower Dash
+Tools/Scene Map/Smoke Test Expanded Signal Tower
+Tools/Adventure QA/Smoke Test Ashen Parapets Local Combat
+Tools/Opening Chapter/Smoke Test Pause Menu
+Tools/Scene Map/Smoke Test World Map
+Tools/Scene Map/Smoke Test Room Footprint Chart
+Tools/Bestiary/Smoke Test Windspan Bestiary
+Tools/Adventure QA/Smoke Test Field Dispatches
+Tools/Travel/Smoke Test All Freight Arrivals

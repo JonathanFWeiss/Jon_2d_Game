@@ -1,0 +1,157 @@
+{
+  "moves": [
+    {
+      "name": "Incoming inspection automaton",
+      "kind": "enemy",
+      "why": "The pulse scanner coincided with the rest; relocate to earlier conveyor shelf, preserving the actual encounter and original rest.",
+      "leash": -1,
+      "scene": "HarvestSortingGallery",
+      "from": {
+        "x": -37,
+        "y": 10.3,
+        "z": 0
+      },
+      "to": {
+        "x": -45,
+        "y": 8.3,
+        "z": 0
+      }
+    },
+    {
+      "name": "Outgoing inspection automaton",
+      "kind": "enemy",
+      "why": "Retain inspector on the final sort platform but clear the rest (3.6 units) and adjacent entry (3.7 units).",
+      "leash": -1,
+      "scene": "HarvestSortingGallery",
+      "from": {
+        "x": 12,
+        "y": 18.3,
+        "z": 0
+      },
+      "to": {
+        "x": 14.1,
+        "y": 18.3,
+        "z": 0
+      }
+    },
+    {
+      "name": "First stamping inspector",
+      "kind": "enemy",
+      "why": "Separate the stationary pulse radius from the feed recovery beacon on the same platform.",
+      "leash": -1,
+      "scene": "HarvestStampingGallery",
+      "from": {
+        "x": -35.5,
+        "y": 10.3,
+        "z": 0
+      },
+      "to": {
+        "x": -33.0,
+        "y": 10.3,
+        "z": 0
+      }
+    },
+    {
+      "name": "Return line inspector",
+      "kind": "enemy",
+      "why": "Keep the return scanner in the nearby upper encounter route instead of immediately on the return checkpoint.",
+      "leash": -1,
+      "scene": "HarvestStampingGallery",
+      "from": {
+        "x": -27,
+        "y": 32.3,
+        "z": 0
+      },
+      "to": {
+        "x": -34.8,
+        "y": 34.3,
+        "z": 0
+      }
+    },
+    {
+      "name": "East index raider",
+      "kind": "enemy",
+      "why": "Bound the warrior on the far side of the physical shelf so it cannot knock the idle player off the eastern rest.",
+      "leash": 0.5,
+      "scene": "ArchiveIndexVault",
+      "from": {
+        "x": 2.6,
+        "y": 20.25,
+        "z": 0
+      },
+      "to": {
+        "x": 4.6,
+        "y": 20.25,
+        "z": 0
+      }
+    },
+    {
+      "name": "First shelf raider",
+      "kind": "enemy",
+      "why": "Restrict immediate pursuit to the approach edge and preserve the rest and actual index traversal.",
+      "leash": 0.45,
+      "scene": "ArchiveIndexVault",
+      "from": {
+        "x": -58,
+        "y": 8.25,
+        "z": 0
+      },
+      "to": {
+        "x": -60.1,
+        "y": 8.25,
+        "z": 0
+      }
+    },
+    {
+      "name": "Index high shelf rest",
+      "kind": "rest",
+      "why": "Move the high recovery beacon to a measured nearby real shelf outside the moth alert range; map the exact old saved coordinate without changing gates.",
+      "leash": -1,
+      "scene": "ArchiveIndexVault",
+      "from": {
+        "x": -46.1,
+        "y": 30.74,
+        "z": 0
+      },
+      "to": {
+        "x": -38.3,
+        "y": 28.74,
+        "z": 0
+      }
+    },
+    {
+      "name": "Lower stacks recovery",
+      "kind": "rest",
+      "why": "Use the nearby measured supported mid-route shelf, away from the crawler and existing exits, keeping the original checkpoint and exact legacy mapping.",
+      "leash": -1,
+      "scene": "ArchiveFootnotes",
+      "from": {
+        "x": 18.2,
+        "y": 6.74,
+        "z": 0
+      },
+      "to": {
+        "x": 11.05,
+        "y": 4.74,
+        "z": 0
+      }
+    },
+    {
+      "name": "Mold loft rest",
+      "kind": "rest",
+      "scene": "GarrisonBellFoundry",
+      "to": {
+        "z": 0,
+        "x": -47.05,
+        "y": 18.74
+      },
+      "from": {
+        "z": 0,
+        "x": -55,
+        "y": 20.74
+      },
+      "leash": -1,
+      "why": "Place recovery at the nearby measured lower landing outside the original Ticker attack range; exact old save anchor migration preserved."
+    }
+  ]
+}

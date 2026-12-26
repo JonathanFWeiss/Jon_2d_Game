@@ -50,7 +50,7 @@ function AddConversation($scene, $trackId, $beatId, [string[]]$extra = @(), [str
 # Conversations below read their actual catalog prerequisites and authored actor IDs.
 RequireComponent 'Castle3' 'DashPickup'
 RequireComponent 'CastleStart' 'WallJumpPickup'
-RequireComponent 'CastleStart' 'DoubleJumpPickup'
+RequireComponent 'YeastStarterVault' 'DoubleJumpPickup'
 RequireMarker 'CastleStart' 'Opening movement instruction signs'
 RequireMarker 'Castle3' 'First Stack rest before duel'
 RequireComponent 'Castle9' 'FreightPermitTerminal'
@@ -176,7 +176,7 @@ if ([regex]::Matches((SceneText 'ExportReflectionGallery'),'(?m)^  isRealExit: 1
 [void]$authoredChecks.Add('Exactly one actual real reflection among six')
 RequireMarker 'Castle3' 'castle3-first-stack'
 AddRule 'CastleStart' 'WallJumpPickup' @() 'Reach the first earned recovery shelf and collect original Wall Jump'
-AddRule 'CastleStart' 'DoubleJumpPickup' @() 'Traverse the visible upper ledges and collect original Double Jump'
+AddRule 'YeastStarterVault' 'DoubleJumpPickup' @('YeastVaultPassage') 'Defeat the Keeper and collect the original Double Jump reward beyond the east shutter'
 AddRule 'Castle3' 'gauntlet:castle3-first-stack' @() 'Defeat First Stack'
 AddRule 'Castle3' 'DashPickup' @('gauntlet:castle3-first-stack') 'Collect actual Dash reward'
 AddConversation 'Castle3' 'miller-equipment' 'miller-millhand'

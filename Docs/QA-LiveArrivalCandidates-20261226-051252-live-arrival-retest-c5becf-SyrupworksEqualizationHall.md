@@ -1,0 +1,10 @@
+# Live enemy-on arrival candidate audit: SyrupworksEqualizationHall
+
+This is a direct fixture, not a human progression run. Unsafe observations are findings, not a failed test harness. No foes were disabled; all markers were resolved from the current live scene.
+- CLEAR entry SyrupworksDecantingGallerytoSyrupworksEqualizationHall: authored (-79.20, 2.80, 0.00); actual start (-79.20, 2.79, 0.00); HP low 3/3; death False; max displacement 0.07; actual wait up to 3.5s; first-hit location none observed (closest foe is evidence, not an attribution).
+- CLEAR rest Arrival rest: authored (-79.00, 2.74, 0.00); actual start (-79.00, 2.74, 0.00); HP low 3/3; death False; max displacement 0.00; actual wait up to 3.5s; first-hit location none observed (closest foe is evidence, not an attribution).
+- REVIEW rest West tank rest: authored (-49.60, -2.26, 0.00); actual start (-49.60, -2.26, 0.00); HP low 2/3; death False; max displacement 0.00; actual wait up to 3.5s; first-hit location hero (-49.60, -2.26, 0.00); closest active cataloged foe West settling lantern at (-48.60, 0.20, 0.00) (closest foe is evidence, not an attribution).
+- CLEAR rest Manifold rest: authored (-23.20, 17.74, 0.00); actual start (-23.20, 17.74, 0.00); HP low 3/3; death False; max displacement 0.00; actual wait up to 3.5s; first-hit location none observed (closest foe is evidence, not an attribution).
+- REVIEW rest East tank rest: authored (8.60, -2.26, 0.00); actual start (8.60, -2.26, 0.00); HP low 2/3; death False; max displacement 0.00; actual wait up to 3.5s; first-hit location hero (8.60, -2.26, 0.00); closest active cataloged foe East equalization lantern at (6.00, -0.50, 0.00) (closest foe is evidence, not an attribution).
+
+A REVIEW finding needs actual contact/cover diagnosis with the legitimate regional gate state before changing checkpoint or enemy positions. Base-kit direct fixtures can lack conditional platforms or unlocked doors; these are not certified late-campaign states. A CLEAR fixture means no harm during this observation interval, not immunity forever.

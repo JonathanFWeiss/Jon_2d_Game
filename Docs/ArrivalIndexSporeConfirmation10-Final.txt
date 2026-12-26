@@ -1,0 +1,10 @@
+ArchiveIndexVault|entry|ArchiveFootnotestoArchiveIndexVault
+ArchiveIndexVault|entry|HarvestInspectionOfficetoArchiveIndexVault
+ArchiveIndexVault|rest|Index entrance rest
+YeastSporeHollows|entry|YeastProofingGalleriestoYeastSporeHollows
+YeastSporeHollows|rest|Hollows entrance rest
+YeastSporeHollows|rest|Raft approach rest
+ArchiveIndexVault|rest|West index rest
+ArchiveIndexVault|rest|Middle index rest
+ArchiveIndexVault|rest|East index rest
+ArchiveIndexVault|rest|Index high shelf rest

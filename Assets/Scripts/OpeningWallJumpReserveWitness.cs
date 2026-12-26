@@ -26,7 +26,7 @@ public static class OpeningWallJumpReserveWitness
     static void Tick()
     {
         if(EditorApplication.timeSinceStartup<next)return;
-        try{if(PlayerSaveSystem.HasActiveSlot||EditorApplication.timeSinceStartup>deadline||run==null)throw new InvalidOperationException("Fixture guard/deadline.");if(run.MoveNext()){next=EditorApplication.timeSinceStartup+run.Current;return;}Debug.Log(Result+" PASSED: actual original pickup, physical wall jump impulse, visible optional reserve and persistent cache identity.");Stop();EditorApplication.ExitPlaymode();}
+        try{if(PlayerSaveSystem.HasActiveSlot||EditorApplication.timeSinceStartup>deadline||run==null)throw new InvalidOperationException("Fixture guard/deadline.");if(run.MoveNext()){next=EditorApplication.timeSinceStartup+run.Current;return;}Debug.Log(Result+" PASSED: actual original Wall Jump pickup and impulse, former shelf without early Double Jump, and unique Wall Jump persistence.");Stop();EditorApplication.ExitPlaymode();}
         catch(Exception e){Debug.LogError(Result+" FAILED: "+e);Stop();EditorApplication.ExitPlaymode();}
     }
     static JonCharacterController Hero()=>UnityEngine.Object.FindAnyObjectByType<JonCharacterController>();
@@ -50,21 +50,14 @@ public static class OpeningWallJumpReserveWitness
         Check(!h.isGrounded&&!h.CanDoubleJump,"Actual airborne wall-contact window before new jump input.");
         Keys(Key.D,Key.Space);yield return .065;Vector2 v=rb.linearVelocity;Debug.Log(Result+": post-jump p="+h.transform.position+", velocity="+v);
         Check(!h.isGrounded&&v.x<-3&&v.y>4,"Actual wall-jump impulse reverses horizontal direction and rises: "+v);Keys();yield return .8;
-        // Separate local approach to the now-proven visible Double Jump shelf. Earn the real pickup by contact, then jump to the mastery reserve.
-        Place(new Vector2(-32.8f,9.74f));yield return .6;end=EditorApplication.timeSinceStartup+6;
-        while(!Hero().CanDoubleJump){if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual original Double Jump contact timeout");Keys(Key.D);yield return .03;}
-        Keys();yield return .15;Check(Hero().isGrounded&&PlayerData.GetInventoryItemCount(PlayerData.DoubleJumpPickupItemName)==1,"Actual local shelf contact earns original Double Jump; no fixture grant.");
-        ScreenCapture.CaptureScreenshot(Path.Combine(folder,"UpperReserveApproach.png"));yield return .25;int coins=PlayerData.Coins;
-        Keys(Key.D,Key.Space);yield return .24;Keys(Key.D);yield return .10;Keys(Key.D,Key.Space);yield return .075;
-        end=EditorApplication.timeSinceStartup+5;
-        while(Mathf.Abs(Hero().transform.position.x+27.25f)>.25f){if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual reserve double-jump approach timeout at "+Hero().transform.position);Keys(Hero().transform.position.x<-27.25f?Key.D:Key.A,Key.Space);yield return .035;}
-        Keys();end=EditorApplication.timeSinceStartup+4;while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .045;
-        yield return .35;var view=Camera.main.WorldToViewportPoint(Hero().transform.position);
-        Check(Hero().isGrounded&&view.x>.08f&&view.x<.92f&&view.y>.08f&&view.y<.92f,"Real Double Jump reserve landing is inside actual camera "+view);
-        ScreenCapture.CaptureScreenshot(Path.Combine(folder,"UpperReserve.png"));yield return .25;Debug.Log(Result+": actual movement images at "+folder);
-        Check(PlayerData.HasCollectedCoinPickup("castlestart-former-dash-cache-01")&&PlayerData.Coins==coins+8,"Actual original converted reserve pays exactly eight once on the tested Double Jump landing.");
+        // A fresh save must be able to visit the former shelf without
+        // acquiring the ability that now belongs in the Yeast Warrens.
+        Place(new Vector2(-32.8f,9.74f));yield return .6;
+        Keys(Key.D);yield return .12;Keys();yield return .25;
+        Check(Hero().isGrounded&&!Hero().CanDoubleJump&&!PlayerData.HasInventoryItem(PlayerData.DoubleJumpPickupItemName)&&
+            UnityEngine.Object.FindAnyObjectByType<DoubleJumpPickup>()==null,"Former Double Jump shelf no longer grants the midgame upgrade.");
         var data=JsonUtility.FromJson<PlayerSaveData>(JsonUtility.ToJson(PlayerData.CreateSaveData()));PlayerData.ApplySaveData(data);
-        Check(PlayerData.HasCollectedCoinPickup("castlestart-former-dash-cache-01")&&PlayerData.GetInventoryItemCount(PlayerData.WallJumpPickupItemName)==1,"Original cache ID and unique ability survive saved-data roundtrip.");
+        Check(PlayerData.GetInventoryItemCount(PlayerData.WallJumpPickupItemName)==1&&!PlayerData.HasInventoryItem(PlayerData.DoubleJumpPickupItemName),"Only genuinely earned Wall Jump survives saved-data roundtrip.");
     }
     static void OnPlay(PlayModeStateChange s){if(s==PlayModeStateChange.ExitingPlayMode)Stop();}
     static void Stop(){EditorApplication.update-=Tick;EditorApplication.playModeStateChanged-=OnPlay;if(kb!=null&&kb.added)InputSystem.RemoveDevice(kb);kb=null;run=null;}

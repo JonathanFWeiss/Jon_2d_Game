@@ -61,6 +61,10 @@ public class RocketPack : FlyingEnemy
 
     [Tooltip("Fallback time before leaving charge if no player or ground collision happens. Set to 0 to charge indefinitely.")]
     public float maxChargeDuration = 5f;
+    [Tooltip("Optional horizontal patrol radius around the authored spawn. Zero preserves unrestricted flight.")]
+    [Min(0f)] public float patrolRadius = 0f;
+    private Vector2 patrolHome;
+    private bool returningToPatrol;
 
     [Tooltip("Fraction of the ceiling ray distance to travel upward after charging.")]
     [Range(0f, 1f)]
@@ -138,6 +142,7 @@ public class RocketPack : FlyingEnemy
         base.Awake();
 
         bodyCollider = GetComponent<Collider2D>();
+        patrolHome = rb2d.position;
         SetupRocketTrailParticles();
         InitializeMasks();
         EnterIdle();
@@ -157,6 +162,28 @@ public class RocketPack : FlyingEnemy
 
     protected override void Move()
     {
+        if (patrolRadius > 0f && currentState != RocketPackState.HitStun)
+        {
+            ResolvePlayerTransform();
+            bool playerOutside = playerTransform == null || Mathf.Abs(playerTransform.position.x - patrolHome.x) > patrolRadius;
+            float offsetX = rb2d.position.x - patrolHome.x;
+            float vx = rb2d.linearVelocity.x;
+            float stopDistance = offsetX * vx > 0f ? vx * vx / (2f * Mathf.Max(1f, Mathf.Max(moveAcceleration, chargeAcceleration))) : 0f;
+            if (playerOutside || Mathf.Abs(offsetX) + stopDistance > patrolRadius)
+                returningToPatrol = true;
+            if (returningToPatrol)
+            {
+                Vector2 delta = patrolHome - rb2d.position;
+                if (delta.sqrMagnitude > .6f * .6f)
+                {
+                    ApplyVelocitySteering(Vector2.ClampMagnitude(delta * 2f, 3f), Mathf.Max(moveAcceleration, chargeAcceleration));
+                    return;
+                }
+                if (playerOutside) { ApplyBrakingForce(); return; }
+                returningToPatrol = false;
+                EnterIdle();
+            }
+        }
         switch (currentState)
         {
             case RocketPackState.Idle:

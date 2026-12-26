@@ -245,7 +245,7 @@ public class MovingSawBlade : EnemyBase
 
     private void TrackPassenger(Collision2D collision)
     {
-        if (collision.rigidbody == null || collision.rigidbody == rb2d)
+        if (collision.rigidbody == null || collision.rigidbody == rb2d||GetPlayerController(collision)!=null)
             return;
 
         passengerRigidbodies.Add(collision.rigidbody);
@@ -266,21 +266,7 @@ public class MovingSawBlade : EnemyBase
         nextAllowedDamageTimes[playerController] =
             Time.time + Mathf.Max(contactDamageCooldown, teleportDelay);
 
-        PlayerData.RemoveHP(contactDamage);
-        StartCoroutine(TeleportAfterDelay(playerController));
-    }
-
-    private IEnumerator TeleportAfterDelay(JonCharacterController playerController)
-    {
-        if (teleportDelay > 0f)
-        {
-            yield return new WaitForSeconds(teleportDelay);
-        }
-
-        if (playerController != null)
-        {
-            playerController.TeleportToLastGroundedPosition(respawnOffset);
-        }
+        playerController.RecoverFromEnvironmentalHazard(this,contactDamage,respawnOffset);
     }
 
     private static JonCharacterController GetPlayerController(Collision2D collision)

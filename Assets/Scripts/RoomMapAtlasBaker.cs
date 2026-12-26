@@ -122,6 +122,16 @@ public static class RoomMapAtlasBaker
                 result.landmarks.Add(new RoomMapLandmark{kind="bridge",label=ferryLanding.name=="Junction lava stepping stone"?"Lava stepping stone":"Ferry transfer landing",position=new Vector2((start+end)*.5f,a.y),requiredItem=""});
             }
         }
+        foreach(var deck in All<BoxCollider2D>().Where(x=>x.gameObject.activeInHierarchy&&!x.isTrigger&&x.name.StartsWith("Hub deck | ",StringComparison.Ordinal)))
+        {
+            Vector2 a=deck.transform.TransformPoint(deck.offset+new Vector2(-deck.size.x*.5f,deck.size.y*.5f));
+            Vector2 c=deck.transform.TransformPoint(deck.offset+new Vector2(deck.size.x*.5f,deck.size.y*.5f));
+            float start=Mathf.Max(min.x+.05f,Mathf.Min(a.x,c.x)),end=Mathf.Min(max.x-.05f,Mathf.Max(a.x,c.x));
+            if(end<=start||a.y<min.y||a.y>max.y-1.1f)continue;
+            result.ledges.Add(new RoomMapLedge{x1=start,x2=end,y=a.y});
+            for(float x=start+.05f;x<=end;x+=2)Mark(new Vector2(x,a.y+1.6f));
+            Mark(new Vector2(end-.05f,a.y+1.6f));
+        }
         foreach(var p in All<RoomEntryPoint>().Where(x=>x.gameObject.activeInHierarchy))Mark(p.transform.position);
         foreach(var moving in All<MovingPlatform2D>().Where(x=>x.gameObject.activeInHierarchy))
         {

@@ -43,7 +43,7 @@ public static class StampingGallerySmokeTest
                 case 2:Keys();Advance(2.5);break;
                 case 3:
                     Check(SceneManager.GetActiveScene().name==Gallery&&Mathf.Abs(Hero().transform.position.x+79.2f)<2&&Hero().isGrounded,"Actual Inspection Office entrance and safe gallery arrival");
-                    Check(All<EncounterActivationZone>().Length==11&&!All<EnemyBase>().Any(e=>e.gameObject.activeInHierarchy),"Eleven local enemies dormant at arrival");
+                    Check(All<EncounterActivationZone>().Length==11,"Eleven original local encounters remain");Check(All<EnemyBase>().Where(e=>BestiaryCatalog.Resolve(e)!=null&&EncounterActivationZone.IsWithinCameraLead(Camera.main,e.transform.position)).All(e=>e.gameObject.activeInHierarchy)&&!All<EnemyBase>().Single(e=>e.name=="Return line inspector").gameObject.activeInHierarchy&&PlayerData.HP==3&&!Hero().isDead,"Camera-lead opponents prewarmed, distant inspector dormant and actual arrival healthy");
                     Check(!Control().IsAuthorized&&Control().barrier.activeInHierarchy&&Control().presses.Length==4&&Control().belts.Length==2&&Control().presses.All(p=>!p.IsParked)&&Control().belts.All(b=>Mathf.Abs(b.SurfaceSpeed)>2)&&Door(Outlet).GetComponent<RoomDoorVisual>().RenderedLocked,"Powered machinery and gated service door initially active");
                     Door(Outlet).ChangeSceneNow();Check(SceneManager.GetActiveScene().name==Gallery,"Early service door refused");
                     Place(-74,4.74f);Advance(.45);break;

@@ -28,6 +28,8 @@ public static class EarnedOpeningContinuationQA
     static bool Has(PlayerSaveData d,string s)=>d.inventoryItems!=null&&d.inventoryItems.Exists(i=>i!=null&&i.itemName==s&&i.count==1);
     [MenuItem("Tools/Adventure QA/Run Isolated Earned Opening Continuation")]
     static void Start()=>StartRoute(false);
+    [MenuItem("Tools/Opening Chapter/Run Isolated No-Double Opening Continuation")]
+    static void StartNoDouble()=>StartRoute(false);
     [MenuItem("Tools/Adventure QA/Run Isolated Earned Eastern Rest Reload")]
     static void StartEast()=>StartRoute(true);
     [MenuItem("Tools/Adventure QA/Run Isolated Earned Eastern Gauntlet")]
@@ -44,7 +46,27 @@ public static class EarnedOpeningContinuationQA
     static void StartFirstStack()=>StartRoute(true,false,false,false,true,true,true);
     [MenuItem("Tools/Adventure QA/Run Isolated Earned First Stack Duel")]
     static void StartCaptain()=>StartRoute(true,false,false,false,true,false,false,true);
-    static void StartRoute(bool eastOnly,bool battle=false,bool crossroads=false,bool west=false,bool junction=false,bool lava=false,bool firststack=false,bool captain=false)
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Signal Base")]
+    static void StartSignalBase()=>StartRoute(true,signalBase:true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Signal Ascent")]
+    static void StartSignalAscent()=>StartRoute(true,signalAscent:true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Signal Summit")]
+    static void StartSignalSummit()=>StartRoute(true,signalSummit:true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Depot Permit")]
+    static void StartDepotPermit()=>StartRoute(true,depotPermit:true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Depot Hoist")]
+    static void StartDepotHoist()=>StartRoute(true,depotHoist:true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Cargo Lift")]
+    static void StartCargoLift()=>StartRoute(true,cargoLift:true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Customs") ]
+    static void StartCustoms()=>StartRoute(true,customs:true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned North Railhead")]
+    static void StartRailhead()=>StartRoute(true,railhead:true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Pressure Valve")]
+    static void StartPressureValve()=>StartRoute(true,pressureValve:true);
+    [MenuItem("Tools/Adventure QA/Run Isolated Earned Pressure Gallery")]
+    static void StartPressureGallery()=>StartRoute(true,pressureGallery:true);
+    static void StartRoute(bool eastOnly,bool battle=false,bool crossroads=false,bool west=false,bool junction=false,bool lava=false,bool firststack=false,bool captain=false,bool signalBase=false,bool signalAscent=false,bool signalSummit=false,bool depotPermit=false,bool depotHoist=false,bool cargoLift=false,bool customs=false,bool railhead=false,bool pressureValve=false,bool pressureGallery=false)
     {
         var old=SceneManager.GetActiveScene();
         if(Active||EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling||old.isDirty||SceneManager.sceneCount!=1||EditorSceneManager.playModeStartScene!=null||!string.IsNullOrEmpty(SessionState.GetString(RootKey,""))){Debug.LogWarning("Start in clean Edit Mode without another isolated coordinator.");return;}
@@ -56,13 +78,13 @@ public static class EarnedOpeningContinuationQA
             string root=Path.GetFullPath(dir);if(!string.Equals(Path.GetDirectoryName(root),temp.TrimEnd(Path.DirectorySeparatorChar),StringComparison.OrdinalIgnoreCase))continue;
             if((File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0)continue;
             string f=Path.Combine(root,"player-slot-1.json");if(!File.Exists(f)||(File.GetAttributes(f)&FileAttributes.ReparsePoint)!=0||Directory.GetFiles(root).Length!=1)continue;
-            try{var d=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(f));if(d!=null&&d.slotNumber==1&&d.hasCheckpointRespawnPosition&&d.checkpointRespawnSceneName==(captain?"Castle3":junction?"Castle2":"CastleStart")&&
-                Vector2.Distance(d.checkpointRespawnPosition,(captain?new Vector2(-57.4f,2.74f):lava?new Vector2(-49.1f,10.74f):junction?new Vector2(-75f,2.74f):eastOnly?new Vector2(54.2f,5.74f):new Vector2(-46f,6.74f)))<.1f&&Has(d,PlayerData.WallJumpPickupItemName)&&Has(d,PlayerData.DoubleJumpPickupItemName)&&!Has(d,PlayerData.DashPickupItemName)&&
-                d.collectedCoinPickupIds.Contains("castlestart-former-dash-cache-01")&&d.bestiaryEntries.Any(x=>x.speciesId==BestiaryCatalog.WarriorId&&x.defeated>=(eastOnly?2:1))&&d.visitedSceneNames.Contains("Castle6")&&(!junction||d.visitedSceneNames.Contains("Castle2")&&d.visitedSceneNames.Contains("Castle3")==captain&&d.completedGauntletKeys.Any(k=>k.StartsWith("CastleStart/Gauntlet Room@center(64.48",StringComparison.Ordinal)))&&(!battle||!d.completedGauntletKeys.Any(k=>k!=null&&k.StartsWith("CastleStart/",StringComparison.Ordinal)))&&(!crossroads||d.completedGauntletKeys.Any(k=>k!=null&&k.StartsWith("CastleStart/Gauntlet Room@center(64.48",StringComparison.Ordinal))&&d.visitedSceneNames.Contains("Castle2")==west)){earned=f;break;}}catch(Exception){/* Not the earned witness; no writes. */}
+            try{var d=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(f));if(d!=null&&d.slotNumber==1&&d.hasCheckpointRespawnPosition&&d.checkpointRespawnSceneName==((pressureValve||pressureGallery)?"SyrupworksPressureLock":railhead?"Castle12":customs?"Castle10":(depotPermit||depotHoist||cargoLift)?"Castle9":(signalAscent||signalSummit)?"Castle4":captain||signalBase?"Castle3":junction?"Castle2":"CastleStart")&&
+                ((pressureValve||pressureGallery)?Mathf.Abs(d.checkpointRespawnPosition.x+74f)<2.4f&&Mathf.Abs(d.checkpointRespawnPosition.y-2.74f)<.3f:railhead?Mathf.Abs(d.checkpointRespawnPosition.x+73f)<2.4f&&Mathf.Abs(d.checkpointRespawnPosition.y-2.74f)<.3f:customs?Mathf.Abs(d.checkpointRespawnPosition.x+61.8f)<2.4f&&Mathf.Abs(d.checkpointRespawnPosition.y-18.74f)<.3f:cargoLift?Mathf.Abs(d.checkpointRespawnPosition.x-18.6f)<2.4f&&Mathf.Abs(d.checkpointRespawnPosition.y-18.74f)<.3f:(depotPermit||depotHoist)?Mathf.Abs(d.checkpointRespawnPosition.x+74)<2.4f&&Mathf.Abs(d.checkpointRespawnPosition.y-2.74f)<.3f:signalSummit?Mathf.Abs(d.checkpointRespawnPosition.x+21.3f)<2.4f&&Mathf.Abs(d.checkpointRespawnPosition.y-16.74f)<.3f:signalAscent?Mathf.Abs(d.checkpointRespawnPosition.x+74)<2.25f&&Mathf.Abs(d.checkpointRespawnPosition.y-2.74f)<.2f:Vector2.Distance(d.checkpointRespawnPosition,(captain||signalBase?new Vector2(-57.4f,2.74f):lava?new Vector2(-49.1f,10.74f):junction?new Vector2(-75f,2.74f):eastOnly?new Vector2(54.2f,5.74f):new Vector2(-46f,6.74f)))<.1f)&&Has(d,PlayerData.WallJumpPickupItemName)&&!Has(d,PlayerData.DoubleJumpPickupItemName)&&((pressureValve||pressureGallery)?Has(d,PlayerData.DashPickupItemName)&&d.completedGauntletKeys.Contains("castle11-transit-customs")&&d.visitedSceneNames.Contains("SyrupworksPressureLock")&&!d.visitedSceneNames.Contains("SyrupworksPumpHall")&&Has(d,TransitSealPickup.ItemName)&&Has(d,FreightTransitStation.RegistrationItem("Castle12"))&&Has(d,SyrupworksSluiceControl.SluiceItemName)==pressureGallery&&d.collectedCoinPickupIds.Contains("syrupworks-pressure-cache")==pressureGallery:railhead?Has(d,PlayerData.DashPickupItemName)&&d.completedGauntletKeys.Contains("castle11-transit-customs")&&d.visitedSceneNames.Contains("Castle12")&&!d.visitedSceneNames.Contains("SyrupworksRailhead")&&Has(d,FreightPermitTerminal.PermitItemName)&&Has(d,TransitSealPickup.ItemName):customs?Has(d,PlayerData.DashPickupItemName)&&d.completedGauntletKeys.Contains("castle3-first-stack")&&d.visitedSceneNames.Contains("Castle10")&&!d.visitedSceneNames.Contains("Castle11")&&Has(d,FreightPermitTerminal.PermitItemName)&&!Has(d,TransitSealPickup.ItemName)&&d.collectedCoinPickupIds.Contains("castle10-lift-cache-01"):(depotPermit||depotHoist||cargoLift)?Has(d,PlayerData.DashPickupItemName)&&d.completedGauntletKeys.Contains("castle3-first-stack")&&d.visitedSceneNames.Contains("Castle9")&&!d.visitedSceneNames.Contains("Castle10")&&Has(d,FreightPermitTerminal.PermitItemName)==(depotHoist||cargoLift)&&d.collectedCoinPickupIds.Contains("castle4-signal-cache-01"):(signalAscent||signalSummit)?Has(d,PlayerData.DashPickupItemName)&&d.completedGauntletKeys.Contains("castle3-first-stack")&&d.visitedSceneNames.Contains("Castle4")&&!d.visitedSceneNames.Contains("Castle9")&&d.collectedCoinPickupIds.Contains("castle4-signal-cache-01"):signalBase?Has(d,PlayerData.DashPickupItemName)&&d.completedGauntletKeys.Contains("castle3-first-stack")&&!d.visitedSceneNames.Contains("Castle4"):!Has(d,PlayerData.DashPickupItemName))&&
+                d.bestiaryEntries.Any(x=>x.speciesId==BestiaryCatalog.WarriorId&&x.defeated>=(eastOnly?2:1))&&d.visitedSceneNames.Contains("Castle6")&&(!junction||d.visitedSceneNames.Contains("Castle2")&&d.visitedSceneNames.Contains("Castle3")==captain&&d.completedGauntletKeys.Any(k=>k.StartsWith("CastleStart/Gauntlet Room@center(64.48",StringComparison.Ordinal)))&&(!battle||!d.completedGauntletKeys.Any(k=>k!=null&&k.StartsWith("CastleStart/",StringComparison.Ordinal)))&&(!crossroads||d.completedGauntletKeys.Any(k=>k!=null&&k.StartsWith("CastleStart/Gauntlet Room@center(64.48",StringComparison.Ordinal))&&d.visitedSceneNames.Contains("Castle2")==west)){earned=f;break;}}catch(Exception){/* Not the earned witness; no writes. */}
         }
-        if(earned==null){Debug.LogError(Result+" requires a successful genuine movement-progression slot including the original eight-coin reserve.");return;}
+        if(earned==null){Debug.LogError(Result+" requires a successful genuine Wall-Jump-only opening progression slot, not one with an early Double Jump.");return;}
         string rootCopy=Path.Combine(temp,"BreakfastWar-EarnedRouteQA-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(rootCopy);File.Copy(earned,Path.Combine(rootCopy,"player-slot-1.json"),false);
-        Set("Root",rootCopy);Set("Mode",captain?"captain":firststack?"firststack":lava?"lava":junction?"junction":west?"west":crossroads?"crossroads":battle?"gauntlet":eastOnly?"east":"route");Set("Original",old.path);string shots=Path.Combine("Docs","EarnedOpeningRouteQA-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"));Directory.CreateDirectory(shots);Set("Shots",shots);Set("Source",earned);Set("Result","");Set("Stage","enter");Set("EntryDeadline",(EditorApplication.timeSinceStartup+90).ToString("R",System.Globalization.CultureInfo.InvariantCulture));SessionState.SetString(RootKey,rootCopy);
+        Set("Root",rootCopy);Set("Mode",pressureGallery?"pressure-gallery":pressureValve?"pressure-valve":railhead?"railhead":customs?"customs":cargoLift?"cargo-lift":depotHoist?"depot-hoist":depotPermit?"depot-permit":signalSummit?"signal-summit":signalAscent?"signal-ascent":signalBase?"signal-base":captain?"captain":firststack?"firststack":lava?"lava":junction?"junction":west?"west":crossroads?"crossroads":battle?"gauntlet":eastOnly?"east":"route");Set("Original",old.path);string shots=Path.Combine("Docs","EarnedOpeningRouteQA-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"));Directory.CreateDirectory(shots);Set("Shots",shots);Set("Source",earned);Set("Result","");Set("Stage","enter");Set("EntryDeadline",(EditorApplication.timeSinceStartup+90).ToString("R",System.Globalization.CultureInfo.InvariantCulture));SessionState.SetString(RootKey,rootCopy);
         try{EditorSceneManager.OpenScene("Assets/MainMenu.unity",OpenSceneMode.Single);EditorApplication.EnterPlaymode();}catch(Exception e){Set("Result","FAILED: "+e);Finish();}
     }
     static void Guard(){string r=Get("Root");if(string.IsNullOrEmpty(r)||!r.StartsWith(Path.GetFullPath(Path.GetTempPath()),StringComparison.OrdinalIgnoreCase)||!Path.GetFileName(r).StartsWith("BreakfastWar-EarnedRouteQA-",StringComparison.Ordinal)||r!=SessionState.GetString(RootKey,"")||r!=PlayerSaveSystem.SaveDirectoryPath||PlayerSaveSystem.ActiveSlotNumber>1)throw new InvalidOperationException("Isolated continuation save guard failed");}
@@ -82,7 +104,7 @@ public static class EarnedOpeningContinuationQA
     }
     static void Exit(){if(kb!=null&&kb.added)InputSystem.RemoveDevice(kb);if(pad!=null&&pad.added)InputSystem.RemoveDevice(pad);kb=null;pad=null;run=null;Set("Stage","exit");if(EditorApplication.isPlayingOrWillChangePlaymode)EditorApplication.ExitPlaymode();}
     static void OnPlay(PlayModeStateChange s){if(!Active)return;if(s==PlayModeStateChange.ExitingPlayMode&&Get("Stage")!="exit"){Set("Result","FAILED: Unexpected exit");Set("Stage","exit");}if(s==PlayModeStateChange.EnteredEditMode&&Get("Stage")=="exit")Finish();}
-    static void Finish(){string root=Get("Root"),prior=Get("Original"),result=Get("Result");if(SessionState.GetString(RootKey,"")==root)SessionState.SetString(RootKey,"");Set("Stage","");Set("Root","");if(!string.IsNullOrEmpty(prior)&&!SceneManager.GetActiveScene().isDirty)EditorSceneManager.OpenScene(prior,OpenSceneMode.Single);string report=Path.Combine("Docs","QA-EarnedOpeningContinuation-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".md");File.WriteAllText(report,"# Actual earned opening continuation ("+Get("Mode")+")\n\n"+result+"\n\nLoaded copied actual menu-created movement-progression fixture. Only ordinary menu/movement/combat inputs, all live enemy AI and existing hazards enabled; no personal slots touched. Report does not certify a full human playthrough. See editor log for checkpoints.\n");if(result=="PASSED")Debug.Log(Result+" PASSED: "+report);else Debug.LogError(Result+" "+result+" "+report);}
+    static void Finish(){string root=Get("Root"),prior=Get("Original"),result=Get("Result");if(SessionState.GetString(RootKey,"")==root)SessionState.SetString(RootKey,"");Set("Stage","");Set("Root","");if(!string.IsNullOrEmpty(prior)&&!SceneManager.GetActiveScene().isDirty){try{EditorSceneManager.OpenScene(prior,OpenSceneMode.Single);}catch(InvalidOperationException){EditorApplication.delayCall+=()=>{if(!EditorApplication.isPlayingOrWillChangePlaymode&&!EditorApplication.isPlaying&&!SceneManager.GetActiveScene().isDirty&&SceneManager.GetActiveScene().name=="MainMenu")EditorSceneManager.OpenScene(prior,OpenSceneMode.Single);};}}string report=Path.Combine("Docs","QA-EarnedOpeningContinuation-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".md");File.WriteAllText(report,"# Actual earned opening continuation ("+Get("Mode")+")\n\n"+result+"\n\nLoaded copied actual menu-created movement-progression fixture. Only ordinary menu/movement/combat inputs, all live enemy AI and existing hazards enabled; no personal slots touched. Report does not certify a full human playthrough. See editor log for checkpoints.\n");if(result=="PASSED")Debug.Log(Result+" PASSED: "+report);else Debug.LogError(Result+" "+result+" "+report);}
     static JonCharacterController Hero()=>UnityEngine.Object.FindAnyObjectByType<JonCharacterController>();
     static string Selected()=>EventSystem.current?.currentSelectedGameObject?.name??"";
     static void Check(bool yes,string label){if(!yes)throw new InvalidOperationException(label);Debug.Log(Result+": "+label);}
@@ -90,15 +112,15 @@ public static class EarnedOpeningContinuationQA
     static IEnumerable<double> Pad(GamepadButton b){InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(b));yield return .2;InputSystem.QueueStateEvent(pad,new GamepadState());yield return .24;}
     static IEnumerable<double> Choose(Func<string,bool> expect,string label){int attempts=0;while(!expect(Selected())){if(attempts++>7)throw new InvalidOperationException("Actual menu cannot select "+label+" current="+Selected());foreach(var w in Pad(GamepadButton.DpadDown))yield return w;}foreach(var w in Pad(GamepadButton.South))yield return w;yield return .45;}
     static IEnumerable<double> Arrival(string scene){double end=EditorApplication.timeSinceStartup+18;while(SceneManager.GetActiveScene().name!=scene||Hero()==null||!Hero().isGrounded){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual arrival timeout "+scene);yield return .05;}yield return .35;}
-    static IEnumerable<double> Walk(float x,float y){double end=EditorApplication.timeSinceStartup+9;while(Mathf.Abs(Hero().transform.position.x-x)>.24f){if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual walk timeout target="+x+", actual="+Hero().transform.position+", hp="+PlayerData.HP);Keys(Hero().transform.position.x<x?Key.D:Key.A);yield return .035;}Keys();yield return .12;var p=Hero().transform.position;Check(!Hero().isDead&&Hero().isGrounded&&Mathf.Abs(p.x-x)<.8f&&Mathf.Abs(p.y-y)<.9f,"Actual walking reached "+p+", hp="+PlayerData.HP);}
-    static IEnumerable<double> Arc(float x,float y,bool twice)
+    static IEnumerable<double> Walk(float x,float y,bool settleLanding=false){double end=EditorApplication.timeSinceStartup+9;while(Mathf.Abs(Hero().transform.position.x-x)>.24f){if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual walk timeout target="+x+", actual="+Hero().transform.position+", hp="+PlayerData.HP);Keys(Hero().transform.position.x<x?Key.D:Key.A);yield return .035;}Keys();yield return .12;if(settleLanding){double landEnd=EditorApplication.timeSinceStartup+1.5;while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<landEnd)yield return .035;}var p=Hero().transform.position;Check(!Hero().isDead&&Hero().isGrounded&&Mathf.Abs(p.x-x)<.8f&&Mathf.Abs(p.y-y)<.9f,"Actual walking reached "+p+", hp="+PlayerData.HP);}
+    static IEnumerable<double> Arc(float x,float y,bool twice,float horizontalTolerance=1f)
     {
         Vector2 start=Hero().transform.position;Check(Hero().isGrounded&&!Hero().isDead,"Actual grounded jump from "+start);Key dir=start.x<x?Key.D:Key.A;
         if(twice){Keys(dir,Key.Space);yield return .24;Keys(dir);yield return .10;Keys(dir,Key.Space);yield return .075;}
         double end=EditorApplication.timeSinceStartup+5;bool began=twice;
         while(Mathf.Abs(Hero().transform.position.x-x)>.25f||!began){if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual arc timeout "+x+","+y+" from "+start+" at "+Hero().transform.position+", hp="+PlayerData.HP);Keys(Hero().transform.position.x<x?Key.D:Key.A,Key.Space);began=true;yield return .035;}
         Keys();end=EditorApplication.timeSinceStartup+4;while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .035;var p=Hero().transform.position;
-        Check(Hero().isGrounded&&!Hero().isDead&&Mathf.Abs(p.x-x)<1&&Mathf.Abs(p.y-y)<.92f,"Actual "+(twice?"double":"single")+" arc from "+start+" to "+p+"; expected "+x+","+y+" hp="+PlayerData.HP);
+        Check(Hero().isGrounded&&!Hero().isDead&&Mathf.Abs(p.x-x)<horizontalTolerance&&Mathf.Abs(p.y-y)<.92f,"Actual "+(twice?"double":"single")+" arc from "+start+" to "+p+"; expected "+x+","+y+" hp="+PlayerData.HP);
     }
     static IEnumerable<double> FightParapet()
     {
@@ -130,6 +152,11 @@ public static class EarnedOpeningContinuationQA
     {
         var hero=Hero();var flyer=UnityEngine.Object.FindObjectsByType<RocketPack>().FirstOrDefault(r=>r.name.Trim()=="Jetpack Pancake");
         if(flyer==null)yield break;
+        if(flyer.patrolRadius>0f && flyer.transform.position.x < -30f)
+        {
+            Check(Hero().isGrounded&&!Hero().isDead&&Vector2.Distance(flyer.transform.position,Hero().transform.position)>25f,"Actual bounded tutorial flyer stays at its earlier lookout, rather than following the player into the separate parapet encounter.");
+            yield break;
+        }
         int oldHP=flyer.hp;double end=EditorApplication.timeSinceStartup+32;
         while(flyer!=null&&flyer.hp>0&&EditorApplication.timeSinceStartup<end)
         {
@@ -168,7 +195,7 @@ public static class EarnedOpeningContinuationQA
             if(chosen==null)yield return .05;
         }
         Check(Hero().isGrounded,"Actual grounded passenger boarding begins for "+chosen.name+" at "+chosen.CurrentPosition);
-        Key dir=Hero().transform.position.x<chosen.CurrentPosition.x?Key.D:Key.A;Keys(dir,Key.Space);yield return .22;Keys(dir);yield return .10;Keys(dir,Key.Space);yield return .08;
+        Key dir=Hero().transform.position.x<chosen.CurrentPosition.x?Key.D:Key.A;Keys(dir,Key.Space);yield return .40;
         end=EditorApplication.timeSinceStartup+4;
         while(!OnDeck(chosen))
         {
@@ -217,56 +244,58 @@ public static class EarnedOpeningContinuationQA
         InputSystem.QueueStateEvent(pad,state.WithButton(GamepadButton.West));InputSystem.Update();yield return .16;
         InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .36;
     }
-    static IEnumerable<double> FightEasternGauntlet()
+    static IEnumerable<double> FightEasternGauntlet(bool customs=false)
     {
-        var room=UnityEngine.Object.FindObjectsByType<EnemyGauntletRoom>().Single(x=>Mathf.Abs(x.transform.position.x-62.33535f)<.2f);
+        var room=UnityEngine.Object.FindObjectsByType<EnemyGauntletRoom>().Single(x=>customs?x.name=="Customs inspection gauntlet":Mathf.Abs(x.transform.position.x-62.33535f)<.2f);
         Check(!ViewGauntlet<bool>(room,"isRunning")&&!ViewGauntlet<bool>(room,"isComplete"),"Genuine earned eastern save begins before original four-wave arena.");
-        int before=OrdinaryCount();var initial=PlayerData.CreateSaveData().completedGauntletKeys.ToArray();
+        int Count()=>OrdinaryCount()+(customs?BestiaryProgress.Defeated(BestiaryCatalog.ShouterId):0);int before=Count();var initial=PlayerData.CreateSaveData().completedGauntletKeys.ToArray();
         double end=EditorApplication.timeSinceStartup+12;
         while(!ViewGauntlet<bool>(room,"isRunning"))
         {if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual arena activation failed");Keys(Key.D);yield return .035;}
         Keys();yield return .18;
         int total=ViewGauntlet<int>(room,"totalEnemyCount"),lastWave=-1,observed=0,heals=0;var bounds=room.GetComponent<Collider2D>().bounds;
-        Check(total>=4&&total<=16,"Actual original arena activated with "+total+" spawned foes planned, doors closed.");
-        foreach(var w in Capture("OriginalEasternGauntlet"))yield return w;
-        end=EditorApplication.timeSinceStartup+180;double nextJump=0,nextHeal=0;
+        Check(customs?total==3:total>=4&&total<=16,"Actual original arena activated with "+total+" spawned foes planned, doors closed.");
+        foreach(var w in Capture(customs?"EarnedCustomsArena":"OriginalEasternGauntlet"))yield return w;
+        end=EditorApplication.timeSinceStartup+180;double nextJump=0,nextHeal=0,nextWitness=0;
         while(!ViewGauntlet<bool>(room,"isComplete"))
         {
             var hero=Hero();
             int wave=ViewGauntlet<int>(room,"currentWaveIndex"),count=ViewGauntlet<int>(room,"defeatedEnemyCount");
             if(wave!=lastWave){lastWave=wave;Debug.Log(Result+": Actual eastern gauntlet wave "+(wave+1)+", resolved "+count+"/"+total+", player HP="+PlayerData.HP+", energy="+PlayerData.Energy);}
-            if(count!=observed){observed=count;Debug.Log(Result+": Actual gauntlet resolved "+count+"/"+total+", Bestiary delta="+(OrdinaryCount()-before)+", HP="+PlayerData.HP);}
+            if(count!=observed){observed=count;Debug.Log(Result+": Actual gauntlet resolved "+count+"/"+total+", Bestiary delta="+(Count()-before)+", HP="+PlayerData.HP);}
             if(hero==null||hero.isDead||!ViewGauntlet<bool>(room,"isRunning")||EditorApplication.timeSinceStartup>end)
-                throw new InvalidOperationException("Genuine arena attempt failed: wave="+(lastWave+1)+" resolved="+observed+"/"+total+" actual kills="+(OrdinaryCount()-before)+" HP="+PlayerData.HP+" heals="+heals);
+                throw new InvalidOperationException("Genuine arena attempt failed: wave="+(lastWave+1)+" resolved="+observed+"/"+total+" actual kills="+(Count()-before)+" HP="+PlayerData.HP+" heals="+heals);
             var active=ViewGauntlet<List<GameObject>>(room,"activeWaveEnemies").Where(g=>g!=null&&g.activeInHierarchy).Select(g=>g.GetComponent<EnemyBase>()).Where(e=>e!=null&&e.hp>0).ToArray();
             if(active.Length==0){Keys();yield return .03;continue;}
-            Vector2 p=hero.transform.position;var target=active.OrderBy(e=>Vector2.Distance(e.transform.position,p)).First();Vector2 d=(Vector2)target.transform.position-p;var rb=hero.GetComponent<Rigidbody2D>();
-            float nearest=Vector2.Distance(target.transform.position,p);
+            Vector2 p=hero.transform.position;var target=active.OrderBy(e=>customs&&e is Thrower?0:1).ThenBy(e=>Vector2.Distance(e.transform.position,p)).First();Vector2 d=(Vector2)target.transform.position-p;var rb=hero.GetComponent<Rigidbody2D>();
+            float nearest=active.Min(e=>Vector2.Distance(e.transform.position,p));
+            if(customs&&EditorApplication.timeSinceStartup>nextWitness){nextWitness=EditorApplication.timeSinceStartup+.8;Debug.Log(Result+": Actual Customs sword approach hero="+p+" target="+target.name+" at="+target.transform.position+" foeHP="+target.hp+" playerHP="+PlayerData.HP+" grounded="+hero.isGrounded);}
             if(hero.isGrounded&&PlayerData.HP<=1&&PlayerData.Energy>=5&&nearest>2.8f&&EditorApplication.timeSinceStartup>nextHeal)
             {
                 int old=PlayerData.HP,energy=PlayerData.Energy;Keys();InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.LeftShoulder));InputSystem.Update();yield return .12;InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .58;
                 if(PlayerData.HP>old){heals++;Debug.Log(Result+": Actual healing spell restored HP "+old+" -> "+PlayerData.HP+", energy "+energy+" -> "+PlayerData.Energy);}nextHeal=EditorApplication.timeSinceStartup+1;
             }
-            else if(Mathf.Abs(d.x)>=1.18f&&Mathf.Abs(d.x)<=2.9f&&Mathf.Abs(d.y)<1.1f)
+            else if(Mathf.Abs(d.x)>=(customs?1.0f:1.18f)&&Mathf.Abs(d.x)<=2.9f&&Mathf.Abs(d.y)<(customs?1.85f:1.1f))
             {foreach(var w in SwordPad(Vector2.zero,d.x>0?Key.D:Key.A))yield return w;}
             else if(Mathf.Abs(d.x)<1.3f&&d.y>1.0f&&d.y<2.8f)
             {foreach(var w in SwordPad(Vector2.up))yield return w;}
             else if(!hero.isGrounded&&Mathf.Abs(d.x)<1.25f&&d.y< -2f&&d.y> -3.65f&&rb.linearVelocity.y<1f)
             {Keys(Key.Q);InputSystem.Update();yield return .12;Keys();yield return .23;}
-            else if(hero.isGrounded&&(Mathf.Abs(d.x)<1.15f||d.y>2.2f)&&EditorApplication.timeSinceStartup>nextJump)
+            else if(hero.isGrounded&&(Mathf.Abs(d.x)<1.15f||d.y>(customs?1.65f:2.2f))&&EditorApplication.timeSinceStartup>nextJump)
             {
                 Key dir=d.x>=0?Key.D:Key.A;
                 if(Mathf.Abs(d.x)<1.15f)dir=p.x<bounds.center.x?Key.D:Key.A;
                 if(p.x<bounds.min.x+1.1f)dir=Key.D;if(p.x>bounds.max.x-1.1f)dir=Key.A;
                 Keys(dir,Key.Space);yield return .20;Keys();yield return .055;nextJump=EditorApplication.timeSinceStartup+.5;
             }
-            else if(Mathf.Abs(d.x)>2.5f){Keys(d.x>0?Key.D:Key.A);yield return .035;}
+            else if(Mathf.Abs(d.x)>(customs?1.65f:2.5f)){Keys(d.x>0?Key.D:Key.A);yield return .035;}
             else if(!hero.isGrounded&&Mathf.Abs(d.x)>1.0f){Keys(d.x>0?Key.D:Key.A);yield return .035;}
             else{Keys();yield return .035;}
         }
         Keys();yield return .4;
-        Check(!Hero().isDead&&OrdinaryCount()-before>=total&&PlayerData.CreateSaveData().completedGauntletKeys.Except(initial).Any(),"All "+total+" original gauntlet foes defeated with real sword/Bestiary evidence and persistent completion; HP="+PlayerData.HP+" heals="+heals);
-        foreach(var w in Capture("OriginalEasternGauntletVictory"))yield return w;
+        Check(!Hero().isDead&&Count()-before>=total&&PlayerData.CreateSaveData().completedGauntletKeys.Except(initial).Any(),"All "+total+" original gauntlet foes defeated with real sword/Bestiary evidence and persistent completion; HP="+PlayerData.HP+" heals="+heals);
+        foreach(var w in Capture(customs?"EarnedCustomsVictory":"OriginalEasternGauntletVictory"))yield return w;
+        if(customs){Check(PlayerData.HasCompletedGauntlet(new[]{"castle11-transit-customs"}),"Actual Customs key correctly completed after both waves.");yield break;}
         // Use actual Pause Save & Quit, not fixture data injection.
         Keys(Key.P);yield return .3;Keys();yield return .15;
         var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
@@ -276,12 +305,650 @@ public static class EarnedOpeningContinuationQA
         yield return .35;var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
         Check(disk!=null&&disk.completedGauntletKeys.Except(initial).Any()&&disk.checkpointRespawnSceneName=="CastleStart","Actual pause save writes newly earned arena completion to disposable slot.");
     }
+    static IEnumerable<double> EarnedSignalBase()
+    {
+        var hero=Hero();var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        Check(hero.isGrounded&&hero.CanWallJump&&hero.CanDash&&!hero.CanDoubleJump&&PlayerData.GetInventoryItemCount(PlayerData.DashPickupItemName)==1&&PlayerData.HasCompletedGauntlet(new[]{"castle3-first-stack"})&&BestiaryProgress.Defeated(BestiaryCatalog.StackId)==1&&gm.TryGetCurrentRespawnPosition(out var start)&&Vector2.Distance(start,new Vector2(-57.4f,2.74f))<.1f,"Genuinely earned Captain victory/Dash survives title reload, no Double Jump.");
+        Check(UnityEngine.Object.FindAnyObjectByType<BossBase>()==null,"Completed Captain stays defeated.");
+        foreach(var w in Walk(-19.56f,2.74f))yield return w;
+        Keys(Key.E);yield return .25;Keys();foreach(var w in Arrival("Castle4"))yield return w;
+        Check(Hero().CanDash&&!Hero().CanDoubleJump&&!Hero().isDead,"Actual E enters Signal Tower on earned Dash only.");
+        foreach(var w in Walk(-74f,2.74f))yield return w;
+        gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();var cp=UnityEngine.Object.FindObjectsByType<Checkpoint>().Single(c=>Mathf.Abs(c.transform.position.x+74)<.1f);var cpBounds=cp.GetComponent<Collider2D>().bounds;var foot=Hero().GetComponent<Collider2D>().bounds;var liveRest=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(liveRest);var autoSave=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));Check(gm.TryGetCurrentRespawnPosition(out var rest)&&cp.RestoresHealth&&liveRest.hasCheckpointRespawnPosition&&liveRest.checkpointRespawnSceneName=="Castle4"&&autoSave.hasCheckpointRespawnPosition&&autoSave.checkpointRespawnSceneName=="Castle4"&&Vector2.Distance(autoSave.checkpointRespawnPosition,rest)<.05f&&Mathf.Abs(rest.x-cpBounds.center.x)<=cpBounds.extents.x+foot.extents.x+.2f&&Mathf.Abs(rest.y-Hero().transform.position.y)<.25f&&Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP,"Actual Signal Tower west rest registered and autosaved at its genuine trigger contact position "+rest+".");
+        foreach(var w in CrossSignalCurtains())yield return w;
+        foreach(var w in Capture("EarnedSignalBaseCache"))yield return w;
+        Keys(Key.P);yield return .3;Keys();yield return .15;var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual Save & Quit available.");using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        double end=EditorApplication.timeSinceStartup+20;while(SceneManager.GetActiveScene().name!="MainMenu"){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual Signal base save/quit timeout");yield return .05;}
+        yield return .35;var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&Has(disk,PlayerData.DashPickupItemName)&&!Has(disk,PlayerData.DoubleJumpPickupItemName)&&disk.checkpointRespawnSceneName=="Castle4"&&disk.visitedSceneNames.Contains("Castle4")&&disk.collectedCoinPickupIds.Contains("castle4-signal-cache-01"),"Actual saved Signal Tower progress retains unique earned Dash, no Double Jump and cache.");
+    }
+    static IEnumerable<double> CrossSignalCurtains()
+    {
+        int before=PlayerData.HP;foreach(var w in Walk(-67.7f,2.74f))yield return w;
+        Check(PlayerData.HP==before,"First curtain approach remains unhurt.");
+        Keys(Key.D);InputSystem.Update();yield return .08;Keys(Key.D,Key.LeftShift);InputSystem.Update();yield return .42;Keys();InputSystem.Update();yield return .22;
+        Check(Hero().transform.position.x>-66&&PlayerData.HP==before&&!Hero().isDead,"Actual earned Dash crosses first live curtain without damage.");
+        foreach(var w in Walk(-56.5f,2.74f))yield return w;foreach(var w in Arc(-52.1f,4.74f,false))yield return w;foreach(var w in Walk(-50.7f,4.74f))yield return w;
+        Check(PlayerData.HP==before,"Raised curtain approach uses a single jump without damage.");
+        Keys(Key.D);InputSystem.Update();yield return .08;Keys(Key.D,Key.LeftShift);InputSystem.Update();yield return .42;Keys();InputSystem.Update();yield return .7;
+        Check(Hero().transform.position.x>-49&&PlayerData.HP==before&&!Hero().isDead,"Actual earned Dash crosses raised live curtain without damage.");
+        var p=Hero().transform.position;if(p.x<-43.3f){foreach(var w in Walk(-41.8f,2.74f,true))yield return w;}
+        foreach(var w in Walk(-28f,2.74f))yield return w;
+        Check(PlayerData.HasCollectedCoinPickup("castle4-signal-cache-01")&&Hero().CanDash&&!Hero().CanDoubleJump,"Actual base route collects permanent cache with no unearned mobility.");
+    }
+    static IEnumerable<double> SignalSword(bool up=false)
+    {
+        Keys();var state=new GamepadState{leftStick=up?Vector2.up:Vector2.zero};
+        InputSystem.QueueStateEvent(pad,state);InputSystem.Update();yield return .04;
+        var attack=InputSystem.actions.FindAction("Attack");attack.Disable();attack.Enable();
+        InputSystem.QueueStateEvent(pad,state.WithButton(GamepadButton.West));InputSystem.Update();yield return .20;
+        InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .32;
+    }
+    static IEnumerable<double> SignalStairCombat()
+    {
+        var guard=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<EnemyBase>(true)).Single(e=>e.name=="Signal stair guard");
+        int prior=BestiaryProgress.Defeated(BestiaryCatalog.WarriorId);
+        foreach(var w in Walk(-25.7f,2.74f))yield return w;
+        // Jump from the open approach, not against the tall left edge of the
+        // first shelf. Strike during the actual rising arc before contact.
+        double end=EditorApplication.timeSinceStartup+32;int attempts=0;float nextWitness=0;
+        while(guard!=null&&guard.hp>0)
+        {
+            var h=Hero();if(h.isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual stair sword timeout; hero="+h.transform.position+" grounded="+h.isGrounded+" guard="+guard.transform.position+" hp="+PlayerData.HP+" attempts="+attempts);
+            Vector2 d=guard.transform.position-h.transform.position,p=h.transform.position;
+            if(Time.time>nextWitness){nextWitness=Time.time+.8f;Debug.Log(Result+": Stair fight positions hero="+p+" guard="+guard.transform.position+" grounded="+h.isGrounded+" hp="+PlayerData.HP);}
+            if(guard.gameObject.activeInHierarchy&&Mathf.Abs(d.x)<1.35f&&d.y>1.05f&&d.y<3.2f&&h.isGrounded){foreach(var w in SignalSword(true))yield return w;}
+            else if(guard.gameObject.activeInHierarchy&&Mathf.Abs(d.y)<1.3f&&Mathf.Abs(d.x)>1.15f&&Mathf.Abs(d.x)<3.0f)
+            {Keys(d.x>0?Key.D:Key.A);InputSystem.Update();yield return .035;foreach(var w in SignalSword())yield return w;}
+            else if(h.isGrounded&&p.y<3.5f)
+            {
+                if(Mathf.Abs(p.x+25.7f)>.3f){Keys(p.x>-25.7f?Key.A:Key.D);yield return .035;continue;}
+                Keys();InputSystem.Update();yield return .035;
+                Keys(Key.D,Key.Space);InputSystem.Update();yield return .20;attempts++;
+                Keys();InputSystem.Update();
+                Debug.Log(Result+": Actual stair leap before sword hero="+Hero().transform.position+" guard="+guard.transform.position);
+                foreach(var w in SignalSword())yield return w;
+                if(guard!=null&&guard.hp>0&&!Hero().isGrounded){Keys(Key.D);InputSystem.Update();yield return .14;Keys();InputSystem.Update();}
+                while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .035;
+            }
+            else if(h.isGrounded&&Mathf.Abs(d.x)>2.9f){Keys(d.x>0?Key.D:Key.A);yield return .035;}
+            else if(h.isGrounded&&Mathf.Abs(d.x)<1.15f){Keys(d.x>0?Key.A:Key.D);yield return .05;}
+            else{Keys();yield return .035;}
+        }
+        Keys();InputSystem.Update();yield return .35;
+        double settle=EditorApplication.timeSinceStartup+3;while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<settle)yield return .035;
+        Check(BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)==prior+1&&Hero().isGrounded&&!Hero().isDead,"Actual stair guard defeated by sword with live encounters, counted once, HP="+PlayerData.HP);
+        var pos=Hero().transform.position;
+        if(pos.y<3.5f){foreach(var w in Walk(-25.7f,2.74f))yield return w;foreach(var w in Arc(-22.2f,4.74f,false))yield return w;}
+        Check(Hero().isGrounded&&Mathf.Abs(Hero().transform.position.y-4.74f)<.9f,"Actual first stair landing after combat, no Double Jump.");
+    }
+    static IEnumerable<double> SignalRampartCombat()
+    {
+        var foe=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<Thrower>(true)).Single(e=>e.name=="Rampart thrower");
+        var held=foe.transform.Find("SpikeBall");Check(held!=null&&foe.gameObject.activeInHierarchy,"Actual rampart thrower is visible and has a held projectile tell.");
+        int before=PlayerData.HP;Keys();double end=EditorApplication.timeSinceStartup+7;bool alreadyReleased=!held.gameObject.activeInHierarchy;
+        // Let the real thrower commit to the lower position. Jump immediately
+        // after its visible held projectile vanishes on release.
+        while(held.gameObject.activeInHierarchy)
+        {
+            if(Hero().isDead||EditorApplication.timeSinceStartup>end||PlayerData.HP<before)throw new InvalidOperationException("Real rampart throw release could not be safely baited; hero="+Hero().transform.position+" HP="+PlayerData.HP);
+            yield return .025;
+        }
+        Debug.Log(Result+": Actual rampart projectile "+(alreadyReleased?"already in flight":"released towards lower stair")+"; rising immediately during cooldown.");
+        foreach(var w in Arc(-16.7f,6.74f,false))yield return w;
+        Check(PlayerData.HP==before,"Actual jump dodges committed rampart projectile.");
+        int defeats=BestiaryProgress.Defeated(BestiaryCatalog.ThrowerId);end=EditorApplication.timeSinceStartup+12;
+        while(foe!=null&&foe.hp>0)
+        {
+            var h=Hero();if(h.isDead||EditorApplication.timeSinceStartup>end||!h.isGrounded||Mathf.Abs(h.transform.position.y-6.74f)>.9f)throw new InvalidOperationException("Actual rampart sword fight failed; hero="+h.transform.position+" enemy="+foe.transform.position+" HP="+PlayerData.HP);
+            Vector2 d=foe.transform.position-h.transform.position;var p=h.transform.position;
+            if(Mathf.Abs(d.x)>1.2f&&Mathf.Abs(d.x)<3.0f&&Mathf.Abs(d.y)<1.2f){Keys(d.x>0?Key.D:Key.A);InputSystem.Update();yield return .025;foreach(var w in SignalSword())yield return w;}
+            else if(Mathf.Abs(d.x)>=3.0f&&p.x>-16.75f&&p.x<-12.25f){Keys(d.x>0?Key.D:Key.A);yield return .035;}
+            else if(Mathf.Abs(d.x)<1.2f&&p.x>-16.7f&&p.x<-12.4f){Keys(d.x>0?Key.A:Key.D);yield return .035;}
+            else{Keys();yield return .035;}
+        }
+        Keys();yield return .2;Check(BestiaryProgress.Defeated(BestiaryCatalog.ThrowerId)==defeats+1&&Hero().isGrounded&&!Hero().isDead,"Actual rampart thrower sword defeat counts once, HP="+PlayerData.HP);
+    }
+    static IEnumerable<double> SignalScoutCombat()
+    {
+        var scout=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<RocketPack>(true)).Single(e=>e.name=="Bell shaft scout");
+        int prior=BestiaryProgress.Defeated(BestiaryCatalog.JetpackId);
+        double end=EditorApplication.timeSinceStartup+40;float stamp=0;
+        while(scout!=null&&scout.hp>0)
+        {
+            var h=Hero();Vector2 p=h.transform.position,d=(Vector2)scout.transform.position-p;
+            if(h.isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual bell scout fight failed; hero="+p+" scout="+scout.transform.position+" HP="+PlayerData.HP);
+            if(Time.time>stamp){stamp=Time.time+.8f;Debug.Log(Result+": Bell scout hero="+p+" enemy="+scout.transform.position+" grounded="+h.isGrounded+" HP="+PlayerData.HP);}
+            if(h.isGrounded&&Mathf.Abs(d.x)<1.25f&&d.y>1.05f&&d.y<3.1f){foreach(var w in SignalSword(true))yield return w;}
+            else if(h.isGrounded&&Mathf.Abs(d.x)>=1.25f&&Mathf.Abs(d.x)<=3.0f&&Mathf.Abs(d.y)<1.3f)
+            {Keys(d.x>0?Key.D:Key.A);InputSystem.Update();yield return .025;foreach(var w in SignalSword())yield return w;}
+            else if(h.isGrounded&&Mathf.Abs(p.x+6.1f)>.45f){Keys(p.x< -6.1f?Key.D:Key.A);yield return .035;}
+            else {Keys();yield return .035;}
+        }
+        Keys();yield return .25;
+        Check(Hero().isGrounded&&!Hero().isDead&&BestiaryProgress.Defeated(BestiaryCatalog.JetpackId)==prior+1,"Actual bell scout defeated from supported lower shelf; HP="+PlayerData.HP);
+    }
+    static IEnumerable<double> SignalCounterweightCombat()
+    {
+        var sentry=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<EnemyBase>(true)).Single(e=>e.name=="Counterweight sentry");
+        int prior=BestiaryProgress.Defeated(BestiaryCatalog.WarriorId);double end=EditorApplication.timeSinceStartup+30;float stamp=0;
+        while(sentry!=null&&sentry.hp>0)
+        {
+            var h=Hero();Vector2 p=h.transform.position,d=(Vector2)sentry.transform.position-p;
+            if(h.isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual counterweight fight failed; hero="+p+" enemy="+sentry.transform.position+" HP="+PlayerData.HP);
+            if(Time.time>stamp){stamp=Time.time+.8f;Debug.Log(Result+": Counterweight hero="+p+" enemy="+sentry.transform.position+" grounded="+h.isGrounded+" HP="+PlayerData.HP);}
+            if(h.isGrounded&&Mathf.Abs(d.x)<1.35f&&d.y>1.05f&&d.y<3.2f){foreach(var w in SignalSword(true))yield return w;}
+            else if(Mathf.Abs(d.x)>1.15f&&Mathf.Abs(d.x)<3&&Mathf.Abs(d.y)<1.3f)
+            {Keys(d.x>0?Key.D:Key.A);InputSystem.Update();yield return .025;foreach(var w in SignalSword())yield return w;}
+            else if(h.isGrounded&&p.y<13.5f)
+            {
+                if(Mathf.Abs(p.x+9.05f)>.3f){Keys(p.x> -9.05f?Key.A:Key.D);yield return .035;continue;}
+                Keys();InputSystem.Update();yield return .035;Keys(Key.A,Key.Space);InputSystem.Update();yield return .20;Keys();InputSystem.Update();
+                foreach(var w in SignalSword())yield return w;
+                while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .035;
+            }
+            else if(h.isGrounded&&Mathf.Abs(d.x)>2.9f){Keys(d.x>0?Key.D:Key.A);yield return .035;}
+            else if(h.isGrounded&&Mathf.Abs(d.x)<1.15f){Keys(d.x>0?Key.A:Key.D);yield return .035;}
+            else{Keys();yield return .035;}
+        }
+        Keys();yield return .25;double settle=EditorApplication.timeSinceStartup+3;
+        while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<settle)yield return .035;
+        Check(Hero().isGrounded&&!Hero().isDead&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)==prior+1,"Actual counterweight sentry defeated by sword; HP="+PlayerData.HP);
+        // Falling after a real victory is permitted. Retrace the cleared
+        // physical staircase rather than pretending the player still stands
+        // at the pre-fight elevation or restoring HP/position.
+        float level=Hero().transform.position.y;
+        if(level<3.5f){foreach(var w in Walk(-25.7f,2.74f))yield return w;foreach(var w in Arc(-22.2f,4.74f,false))yield return w;level=Hero().transform.position.y;}
+        if(level<5.5f){foreach(var w in Walk(-20.1f,4.74f))yield return w;foreach(var w in Arc(-16.7f,6.74f,false))yield return w;level=Hero().transform.position.y;}
+        if(level<7.5f){foreach(var w in Walk(-13.1f,6.74f))yield return w;foreach(var w in Arc(-9.7f,8.74f,false))yield return w;level=Hero().transform.position.y;}
+        if(level<9.5f){foreach(var w in Walk(-5.2f,8.74f))yield return w;foreach(var w in Arc(-2.7f,10.74f,false))yield return w;level=Hero().transform.position.y;}
+        if(level<11.5f){foreach(var w in Walk(-2.8f,10.74f))yield return w;foreach(var w in Arc(-6.7f,12.74f,false))yield return w;level=Hero().transform.position.y;}
+        if(level<13.5f){foreach(var w in Walk(-9.05f,12.74f))yield return w;foreach(var w in Arc(-12.3f,14.74f,false))yield return w;}
+        else{foreach(var w in Walk(-12.3f,14.74f))yield return w;}
+    }
+    static IEnumerable<double> EarnedSignalAscent()
+    {
+        var h=Hero();var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        Check(h.isGrounded&&h.CanDash&&h.CanWallJump&&!h.CanDoubleJump&&PlayerData.HasCollectedCoinPickup("castle4-signal-cache-01")&&gm.TryGetCurrentRespawnPosition(out var saved)&&Mathf.Abs(saved.x+74)<2.25f&&Vector2.Distance(saved,h.transform.position)<.5f,"Genuine Signal Base cache and prior safe rest survive title reload, no Double Jump.");
+        int coins=PlayerData.Coins;
+        foreach(var w in CrossSignalCurtains())yield return w;
+        Check(PlayerData.Coins==coins,"Actual revisit crosses both live curtains; the collected cache cannot pay twice.");
+        foreach(var w in SignalStairCombat())yield return w;
+        foreach(var w in Walk(-20.1f,4.74f))yield return w;foreach(var w in SignalRampartCombat())yield return w;foreach(var w in Walk(-13.1f,6.74f))yield return w;foreach(var w in Arc(-9.7f,8.74f,false))yield return w;foreach(var w in Walk(-5.2f,8.74f))yield return w;foreach(var w in SignalScoutCombat())yield return w;foreach(var w in Walk(-5.2f,8.74f))yield return w;foreach(var w in Arc(-2.7f,10.74f,false))yield return w;foreach(var w in Walk(-2.8f,10.74f))yield return w;foreach(var w in Arc(-6.7f,12.74f,false))yield return w;foreach(var w in Walk(-8.9f,12.74f))yield return w;foreach(var w in SignalCounterweightCombat())yield return w;foreach(var step in new[]{(-15.7f,14.74f,false),(-19.2f,16.74f,true),(-22.0f,16.74f,false)})
+        {foreach(var w in step.Item3?Arc(step.Item1,step.Item2,false):Walk(step.Item1,step.Item2))yield return w;}
+        var rest=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(rest);Check(rest.hasCheckpointRespawnPosition&&rest.checkpointRespawnSceneName=="Castle4"&&Mathf.Abs(rest.checkpointRespawnPosition.x+21.3f)<2.4f&&Mathf.Abs(rest.checkpointRespawnPosition.y-16.74f)<.3f&&Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP&&!Hero().CanDoubleJump,"Actual enemy-on midshaft rest reached, healed and recorded with earned movement only.");
+        foreach(var w in Capture("EarnedSignalMidshaftRest"))yield return w;
+        Keys(Key.P);yield return .3;Keys();yield return .15;var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual Save & Quit at midshaft.");using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        double finish=EditorApplication.timeSinceStartup+20;while(SceneManager.GetActiveScene().name!="MainMenu"){if(EditorApplication.timeSinceStartup>finish)throw new InvalidOperationException("Actual midshaft save timeout");yield return .05;}yield return .35;
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&disk.checkpointRespawnSceneName=="Castle4"&&Vector2.Distance(disk.checkpointRespawnPosition,rest.checkpointRespawnPosition)<.1f&&Has(disk,PlayerData.DashPickupItemName)&&!Has(disk,PlayerData.DoubleJumpPickupItemName)&&disk.collectedCoinPickupIds.Contains("castle4-signal-cache-01"),"Actual earned midshaft rest, original cache and no Double Jump persist to isolated disk.");
+    }
+    static IEnumerable<double> EarnedSignalSummit()
+    {
+        var h=Hero();var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        Check(h.isGrounded&&PlayerData.HP==PlayerData.MaxHP&&h.CanDash&&h.CanWallJump&&!h.CanDoubleJump&&PlayerData.HasCollectedCoinPickup("castle4-signal-cache-01")&&gm.TryGetCurrentRespawnPosition(out var saved)&&Mathf.Abs(saved.x+21.3f)<2.4f&&Mathf.Abs(saved.y-16.74f)<.3f&&Vector2.Distance(saved,h.transform.position)<.5f,"Actual title reload of earned midshaft rest, cache and earned movement only.");
+        foreach(var w in Walk(-22.8f,16.74f))yield return w;
+        foreach(var w in Arc(-26.3f,18.74f,false))yield return w;
+        // Main summit route uses the eastern return step; the west lookout is
+        // an optional branch, not a requirement for reaching the Freight Depot.
+        foreach(var w in Walk(-25.1f,18.74f))yield return w;
+        foreach(var w in Arc(-21.7f,20.74f,false))yield return w;
+        foreach(var w in Walk(-19.1f,20.74f))yield return w;
+        foreach(var w in Arc(-15.7f,22.74f,false))yield return w;
+        foreach(var w in Walk(-12.1f,22.74f))yield return w;
+        var foe=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<Thrower>(true)).Single(e=>e.name=="Bell deck thrower");
+        var ball=foe.transform.Find("SpikeBall");
+        Check(ball!=null&&foe.gameObject.activeInHierarchy,"Actual bell deck thrower is active on the visible upper shelf.");
+        double end=EditorApplication.timeSinceStartup+7;
+        while(ball.gameObject.activeInHierarchy){if(Hero().isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual bell deck windup wait failed.");Keys();yield return .025;}
+        foreach(var w in Arc(-8.7f,24.74f,false))yield return w;
+        int defeats=BestiaryProgress.Defeated(BestiaryCatalog.ThrowerId);end=EditorApplication.timeSinceStartup+12;
+        while(foe!=null&&foe.hp>0)
+        {
+            var hero=Hero();Vector2 p=hero.transform.position,d=(Vector2)foe.transform.position-p;
+            if(hero.isDead||EditorApplication.timeSinceStartup>end||!hero.isGrounded||Mathf.Abs(p.y-24.74f)>.9f)throw new InvalidOperationException("Actual bell deck fight failed; hero="+p+" enemy="+foe.transform.position+" HP="+PlayerData.HP);
+            if(Mathf.Abs(d.x)>1.2f&&Mathf.Abs(d.x)<3&&Mathf.Abs(d.y)<1.3f){Keys(d.x>0?Key.D:Key.A);InputSystem.Update();yield return .025;foreach(var w in SignalSword())yield return w;}
+            else if(Mathf.Abs(d.x)>=3&&p.x>-8.75f&&p.x<-4.3f){Keys(d.x>0?Key.D:Key.A);yield return .035;}
+            else if(Mathf.Abs(d.x)<1.2f&&p.x>-8.75f&&p.x<-4.3f){Keys(d.x>0?Key.A:Key.D);yield return .035;}
+            else {Keys();yield return .035;}
+        }
+        Keys();yield return .25;Check(Hero().isGrounded&&!Hero().isDead&&BestiaryProgress.Defeated(BestiaryCatalog.ThrowerId)==defeats+1,"Actual bell deck thrower defeated by real sword; HP="+PlayerData.HP);
+        foreach(var w in Walk(-5.1f,24.74f))yield return w;
+        foreach(var w in Arc(-1.7f,26.74f,false))yield return w;
+        foreach(var w in Walk(2.4f,26.74f))yield return w;
+        foreach(var w in Capture("EarnedSignalSummit"))yield return w;
+        // RoomTransition polls WasPressedThisFrame in normal Update, so use
+        // the proven queued-key sequence instead of consuming the input in
+        // a manual InputSystem.Update immediately before gameplay Update.
+        var door=UnityEngine.Object.FindObjectsByType<RoomTransition>().Single(x=>x.sceneToLoad=="Castle9");
+        Check(door.RequiresInteraction&&door.GetComponent<Collider2D>().bounds.Intersects(Hero().GetComponent<Collider2D>().bounds),"Actual visible Depot doorway overlaps hero.");
+        Keys();yield return .15;Keys(Key.E);yield return .25;Keys();yield return .45;
+        if(SceneManager.GetActiveScene().name=="Castle4"&&door!=null&&!door.IsTransitioning)
+        {
+            Debug.Log(Result+": Actual E not observed by door; try deliberate controller north input.");
+            foreach(var w in Pad(GamepadButton.North))yield return w;
+        }
+        foreach(var w in Arrival("Castle9"))yield return w;
+        Check(Mathf.Abs(Hero().transform.position.x+79.2f)<2&&!Hero().isDead&&!Hero().CanDoubleJump,"Actual summit door reaches Freight Depot safely with earned abilities.");
+        foreach(var w in Walk(-73.6f,2.74f))yield return w;
+        var rest=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(rest);
+        Check(rest.hasCheckpointRespawnPosition&&rest.checkpointRespawnSceneName=="Castle9"&&Mathf.Abs(rest.checkpointRespawnPosition.x+74)<2.4f&&Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP,"Actual Freight Depot west rest activated and healed.");
+        foreach(var w in Capture("EarnedDepotWestRest"))yield return w;
+        Keys(Key.P);yield return .3;Keys();yield return .15;var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual Save & Quit at Freight Depot.");using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        end=EditorApplication.timeSinceStartup+20;while(SceneManager.GetActiveScene().name!="MainMenu"){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual Depot save timeout");yield return .05;}yield return .35;
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&disk.checkpointRespawnSceneName=="Castle9"&&Vector2.Distance(disk.checkpointRespawnPosition,rest.checkpointRespawnPosition)<.1f&&Has(disk,PlayerData.DashPickupItemName)&&Has(disk,PlayerData.WallJumpPickupItemName)&&!Has(disk,PlayerData.DoubleJumpPickupItemName)&&disk.visitedSceneNames.Contains("Castle9"),"Actual Depot rest and earned movement survive isolated disk save.");
+    }
+    static IEnumerable<double> DepotSecurityCombat()
+    {
+        var foe=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<EnemyBase>(true)).Single(e=>e.name=="Freight security patrol");
+        int before=BestiaryProgress.Defeated(BestiaryCatalog.WarriorId);Debug.Log(Result+": Actual freight security approach hero="+Hero().transform.position+" enemy="+foe.transform.position+" active="+foe.gameObject.activeInHierarchy);
+        Keys(Key.D,Key.Space);InputSystem.Update();yield return .24;Keys(Key.D,Key.LeftShift);InputSystem.Update();yield return .42;
+        // Keep moving after the burst until there is actual space from the
+        // pursuing patrol. Stopping midair directly above it made it catch
+        // the falling player repeatedly, which is not a useful dodge.
+        double end=EditorApplication.timeSinceStartup+5;
+        while(!Hero().isDead&&EditorApplication.timeSinceStartup<end&&Hero().transform.position.x< -48f)
+        {Keys(Key.D);yield return .035;}
+        Keys();InputSystem.Update();end=EditorApplication.timeSinceStartup+3;while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .035;
+        Check(Hero().isGrounded&&!Hero().isDead&&Hero().transform.position.x> -58&&Mathf.Abs(Hero().transform.position.y-2.74f)<.8f,"Actual earned jump-Dash clears the approaching security patrol onto lower floor "+Hero().transform.position+" HP="+PlayerData.HP);
+        end=EditorApplication.timeSinceStartup+24;float next=0;
+        while(foe!=null&&foe.hp>0)
+        {
+            var hero=Hero();Vector2 p=hero.transform.position,d=(Vector2)foe.transform.position-p;
+            if(hero.isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual Depot security combat failed: hero="+p+" enemy="+foe.transform.position+" HP="+PlayerData.HP);
+            if(Time.time>next){next=Time.time+.8f;Debug.Log(Result+": Depot security hero="+p+" enemy="+foe.transform.position+" HP="+PlayerData.HP);}
+            if(hero.isGrounded&&foe.gameObject.activeInHierarchy&&Mathf.Abs(d.x)>=1.25f&&Mathf.Abs(d.x)<=3f&&Mathf.Abs(d.y)<1.2f)
+            {Keys(d.x>0?Key.D:Key.A);InputSystem.Update();yield return .025;foreach(var w in SignalSword())yield return w;}
+            else if(hero.isGrounded&&Mathf.Abs(d.x)<1.25f&&p.x> -57.5f&&p.x< -41f){Keys(d.x>0?Key.A:Key.D);yield return .035;}
+            else if(hero.isGrounded&&p.x< -50.5f){Keys(Key.D);yield return .035;}
+            else if(hero.isGrounded&&p.x> -48.5f&&Mathf.Abs(d.x)>5f){Keys(Key.A);yield return .035;}
+            else {Keys();yield return .035;}
+        }
+        Keys();yield return .3;Check(Hero().isGrounded&&!Hero().isDead&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)==before+1,"Actual freight security patrol defeated by ordinary sword; counted once. HP="+PlayerData.HP);
+    }
+    static IEnumerable<double> EarnedDepotPermit()
+    {
+        var h=Hero();var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();Vector3 saved=default;
+        Check(h.isGrounded&&PlayerData.HP==PlayerData.MaxHP&&h.CanDash&&h.CanWallJump&&!h.CanDoubleJump&&!PlayerData.HasInventoryItem(FreightPermitTerminal.PermitItemName)&&gm.TryGetCurrentRespawnPosition(out saved)&&Mathf.Abs(saved.x+74)<2.4f&&Vector2.Distance(saved,h.transform.position)<.5f,"Actual title reload of earned Depot west rest, no unearned movement or permit.");
+        var cargo=UnityEngine.Object.FindObjectsByType<RoomTransition>().Single(x=>x.sceneToLoad=="Castle10");
+        Check(cargo.RequiredInventoryItem==FreightPermitTerminal.PermitItemName&&!PlayerData.HasInventoryItem(cargo.RequiredInventoryItem),"Actual Cargo Lift remains permit-gated before terminal.");
+        foreach(var w in Walk(-68.3f,2.74f))yield return w;
+        foreach(var w in Arc(-64.8f,4.74f,false))yield return w;
+        foreach(var w in Walk(-60.9f,4.74f))yield return w;
+        // The live security patrol closes the landing while Robin is still
+        // above the pallet. Jump then use earned Dash to clear its approach,
+        // turn and meet the patrol with sword range on the broad lower floor.
+        foreach(var w in DepotSecurityCombat())yield return w;
+        foreach(var w in Walk(-43.5f,2.74f))yield return w;
+        var terminal=UnityEngine.Object.FindAnyObjectByType<FreightPermitTerminal>();
+        Check(terminal!=null&&Vector2.Distance(terminal.transform.position,Hero().transform.position)<4&&!PlayerData.HasInventoryItem(FreightPermitTerminal.PermitItemName),"Actual terminal approached from earned west route.");
+        Keys();yield return .15;Keys(Key.E);yield return .25;Keys();yield return .4;
+        Check(PlayerData.GetInventoryItemCount(FreightPermitTerminal.PermitItemName)==1&&!Hero().CanDoubleJump,"Actual terminal E authorizes unique freight permit, no Double Jump.");
+        Keys(Key.E);yield return .25;Keys();yield return .25;
+        Check(PlayerData.GetInventoryItemCount(FreightPermitTerminal.PermitItemName)==1,"Actual repeat terminal interaction cannot duplicate the permit.");
+        foreach(var w in Capture("EarnedDepotFreightPermit"))yield return w;
+        Keys(Key.P);yield return .3;Keys();yield return .15;var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual Save & Quit after freight permit.");using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        double end=EditorApplication.timeSinceStartup+20;while(SceneManager.GetActiveScene().name!="MainMenu"){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual freight permit save timeout");yield return .05;}yield return .35;
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&Has(disk,FreightPermitTerminal.PermitItemName)&&disk.checkpointRespawnSceneName=="Castle9"&&Vector2.Distance(disk.checkpointRespawnPosition,saved)<.2f&&Has(disk,PlayerData.DashPickupItemName)&&Has(disk,PlayerData.WallJumpPickupItemName)&&!Has(disk,PlayerData.DoubleJumpPickupItemName),"Actual freight permit and safe west rest persist, earned movement unchanged.");
+    }
+    static IEnumerable<double> DepotReturnToCrowShelf()
+    {
+        float y=Hero().transform.position.y;
+        if(y<3.6f){foreach(var w in Walk(-27.2f,2.74f))yield return w;foreach(var w in Arc(-23.5f,4.74f,false))yield return w;}
+        if(Hero().transform.position.y<5.5f){foreach(var w in Walk(-20.4f,4.74f))yield return w;foreach(var w in Arc(-16.7f,6.74f,false))yield return w;}
+        foreach(var w in Walk(-12.3f,6.74f))yield return w;
+    }
+    static IEnumerable<double> DepotShelfEncounter(string name,string species,float takeoffX,float baseY,float landingX,float landingY)
+    {
+        var foe=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<EnemyBase>(true)).Single(e=>e.name==name);
+        int prior=BestiaryProgress.Defeated(species);double end=EditorApplication.timeSinceStartup+32;float next=0;
+        while(foe!=null&&foe.hp>0)
+        {
+            var h=Hero();Vector2 p=h.transform.position,d=(Vector2)foe.transform.position-p;
+            if(h.isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual "+name+" combat failed: hero="+p+" enemy="+foe.transform.position+" HP="+PlayerData.HP);
+            if(Time.time>next){next=Time.time+.8f;Debug.Log(Result+": "+name+" hero="+p+" enemy="+foe.transform.position+" HP="+PlayerData.HP);}
+            if(foe.gameObject.activeInHierarchy&&h.isGrounded&&Mathf.Abs(d.x)<1.35f&&d.y>1.05f&&d.y<3.2f){foreach(var w in SignalSword(true))yield return w;}
+            else if(foe.gameObject.activeInHierarchy&&Mathf.Abs(d.x)>1.15f&&Mathf.Abs(d.x)<3f&&Mathf.Abs(d.y)<1.3f)
+            {Keys(d.x>0?Key.D:Key.A);InputSystem.Update();yield return .025;foreach(var w in SignalSword())yield return w;}
+            else if(name=="Hoist lookout crow"&&h.isGrounded&&p.y<baseY-.9f)
+            {
+                if(foe.transform.position.y<4.5f&&p.y<3.6f)
+                {if(Mathf.Abs(d.x)>2.9f)Keys(d.x>0?Key.D:Key.A);else if(Mathf.Abs(d.x)<1.15f)Keys(d.x>0?Key.A:Key.D);else Keys();yield return .035;}
+                else foreach(var w in DepotReturnToCrowShelf())yield return w;
+            }
+            else if(h.isGrounded&&Mathf.Abs(p.y-baseY)<.9f)
+            {
+                if(Mathf.Abs(p.x-takeoffX)>.3f){Keys(p.x<takeoffX?Key.D:Key.A);yield return .035;continue;}
+                Keys();InputSystem.Update();yield return .035;Keys(Key.D,Key.Space);InputSystem.Update();yield return name=="Hoist lookout crow"?.42:.20;Keys();InputSystem.Update();
+                foreach(var w in SignalSword())yield return w;
+                while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .035;
+            }
+            else if(h.isGrounded&&Mathf.Abs(p.y-landingY)<.9f&&Mathf.Abs(d.x)>2.9f){Keys(d.x>0?Key.D:Key.A);yield return .035;}
+            else if(h.isGrounded&&Mathf.Abs(p.y-landingY)<.9f&&Mathf.Abs(d.x)<1.15f){Keys(d.x>0?Key.A:Key.D);yield return .035;}
+            else {Keys();yield return .035;}
+        }
+        Keys();yield return .25;double settle=EditorApplication.timeSinceStartup+3;
+        while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<settle)yield return .035;
+        Check(Hero().isGrounded&&!Hero().isDead&&BestiaryProgress.Defeated(species)==prior+1,"Actual "+name+" defeated, Bestiary counted once; HP="+PlayerData.HP);
+        if(name=="Hoist lookout crow"&&Hero().transform.position.y<baseY-.9f){foreach(var w in DepotReturnToCrowShelf())yield return w;}
+        if(Mathf.Abs(Hero().transform.position.y-baseY)<.9f){foreach(var w in Walk(takeoffX,baseY))yield return w;foreach(var w in Arc(landingX,landingY,false))yield return w;}
+        else{foreach(var w in Walk(landingX,landingY))yield return w;}
+    }
+    static IEnumerable<double> DefendDepotCrane()
+    {
+        var scout=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<RocketPack>(true)).Single(e=>e.name=="Overhead crane scout");
+        int prior=BestiaryProgress.Defeated(BestiaryCatalog.JetpackId);
+        double end=EditorApplication.timeSinceStartup+42;float next=0;
+        foreach(var w in Walk(-7.6f,8.74f))yield return w;
+        while(scout!=null&&scout.hp>0)
+        {
+            var h=Hero();Vector2 p=h.transform.position,d=(Vector2)scout.transform.position-p;
+            if(h.isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual crane scout defense timed out: hero="+p+" scout="+scout.transform.position+" HP="+PlayerData.HP);
+            if(Time.time>next){next=Time.time+.65f;Debug.Log(Result+": Crane scout defense hero="+p+" scout="+scout.transform.position+" grounded="+h.isGrounded+" HP="+PlayerData.HP);}
+            if(scout.gameObject.activeInHierarchy&&Mathf.Abs(d.x)<1.25f&&d.y>1.05f&&d.y<3.2f)
+            {foreach(var w in SignalSword(true))yield return w;}
+            else if(scout.gameObject.activeInHierarchy&&Mathf.Abs(d.x)>=1.25f&&Mathf.Abs(d.x)<=3f&&Mathf.Abs(d.y)<1.35f)
+            {Keys(d.x>0?Key.D:Key.A);InputSystem.Update();yield return .025;foreach(var w in SignalSword())yield return w;}
+            else if(h.isGrounded&&PlayerData.HP<=1&&PlayerData.Energy>=5&&d.magnitude>4.0f){foreach(var w in TryHeal())yield return w;}
+            else if(h.isGrounded&&p.y<7.5f)
+            {
+                if(scout.transform.position.y<4.5f&&p.y<3.6f)
+                {if(Mathf.Abs(d.x)>2.9f)Keys(d.x>0?Key.D:Key.A);else if(Mathf.Abs(d.x)<1.15f)Keys(d.x>0?Key.A:Key.D);else Keys();yield return .035;}
+                else {foreach(var w in DepotReturnToCrowShelf())yield return w;foreach(var w in Arc(-8.5f,8.74f,false))yield return w;}
+            }
+            else if(h.isGrounded&&Mathf.Abs(p.y-8.74f)<.9f&&Mathf.Abs(p.x+7.6f)>.45f){Keys(p.x< -7.6f?Key.D:Key.A);yield return .035;}
+            else{Keys();yield return .035;}
+        }
+        Keys();yield return .25;double settle=EditorApplication.timeSinceStartup+3;
+        while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<settle)yield return .035;
+        Check(Hero().isGrounded&&!Hero().isDead&&BestiaryProgress.Defeated(BestiaryCatalog.JetpackId)==prior+1,"Actual crane scout fought from broad shelf/floor before boarding; HP="+PlayerData.HP);
+        if(Hero().transform.position.y<7.5f){foreach(var w in DepotReturnToCrowShelf())yield return w;foreach(var w in Arc(-8.5f,8.74f,false))yield return w;}
+        foreach(var w in TryHeal())yield return w;
+    }
+    static IEnumerable<double> EarnedDepotHoist()
+    {
+        var h=Hero();var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        Check(h.isGrounded&&h.CanDash&&h.CanWallJump&&!h.CanDoubleJump&&PlayerData.GetInventoryItemCount(FreightPermitTerminal.PermitItemName)==1&&gm.TryGetCurrentRespawnPosition(out var saved)&&Mathf.Abs(saved.x+74)<2.4f&&Vector2.Distance(saved,h.transform.position)<.5f,"Actual reload retains the earned permit and west rest, no Double Jump.");
+        if(PlayerData.HP<PlayerData.MaxHP){foreach(var w in Walk(-77.8f,2.74f))yield return w;foreach(var w in Walk(-73.6f,2.74f))yield return w;}
+        Check(PlayerData.HP==PlayerData.MaxHP,"Actual west rest restores full health before warehouse ascent.");
+        foreach(var w in Walk(-68.3f,2.74f))yield return w;
+        foreach(var w in Arc(-64.8f,4.74f,false))yield return w;
+        foreach(var w in Walk(-60.9f,4.74f))yield return w;
+        foreach(var w in DepotSecurityCombat())yield return w;
+        foreach(var w in Walk(-43.5f,2.74f))yield return w;
+        Check(PlayerData.GetInventoryItemCount(FreightPermitTerminal.PermitItemName)==1,"Earned freight control remains authorized after revisit.");
+        foreach(var w in Walk(-27.2f,2.74f))yield return w;
+        foreach(var w in DepotShelfEncounter("Loading stack guard",BestiaryCatalog.WarriorId,-27.2f,2.74f,-23.5f,4.74f))yield return w;
+        foreach(var w in Walk(-20.4f,4.74f))yield return w;
+        var foe=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<Thrower>(true)).Single(e=>e.name=="Sorting stack thrower");
+        var ball=foe.transform.Find("SpikeBall");Check(ball!=null&&foe.gameObject.activeInHierarchy,"Visible sorting thrower telegraphs shot.");
+        double end=EditorApplication.timeSinceStartup+8;while(ball.gameObject.activeInHierarchy){if(Hero().isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual sorting thrower windup wait failed.");Keys();yield return .025;}
+        foreach(var w in Arc(-16.7f,6.74f,false))yield return w;
+        int defeats=BestiaryProgress.Defeated(BestiaryCatalog.ThrowerId);end=EditorApplication.timeSinceStartup+12;
+        while(foe!=null&&foe.hp>0)
+        {
+            var hero=Hero();Vector2 p=hero.transform.position,d=(Vector2)foe.transform.position-p;
+            if(hero.isDead||EditorApplication.timeSinceStartup>end||!hero.isGrounded||Mathf.Abs(p.y-6.74f)>.9f)throw new InvalidOperationException("Actual sorting thrower fight failed: hero="+p+" enemy="+foe.transform.position+" HP="+PlayerData.HP);
+            if(Mathf.Abs(d.x)>1.2f&&Mathf.Abs(d.x)<3&&Mathf.Abs(d.y)<1.3f){Keys(d.x>0?Key.D:Key.A);InputSystem.Update();yield return .025;foreach(var w in SignalSword())yield return w;}
+            else if(Mathf.Abs(d.x)>=3&&p.x> -17.75f&&p.x< -12.3f){Keys(d.x>0?Key.D:Key.A);yield return .035;}
+            else if(Mathf.Abs(d.x)<1.2f&&p.x> -17.75f&&p.x< -12.3f){Keys(d.x>0?Key.A:Key.D);yield return .035;}
+            else {Keys();yield return .035;}
+        }
+        Keys();yield return .25;Check(Hero().isGrounded&&!Hero().isDead&&BestiaryProgress.Defeated(BestiaryCatalog.ThrowerId)==defeats+1,"Actual sorting thrower defeated by sword; HP="+PlayerData.HP);
+        foreach(var w in Walk(-12.3f,6.74f))yield return w;
+        foreach(var w in TryHeal())yield return w;
+        foreach(var w in DepotShelfEncounter("Hoist lookout crow",BestiaryCatalog.CrowId,-12.3f,6.74f,-8.5f,8.74f))yield return w;
+        foreach(var w in DefendDepotCrane())yield return w;
+        foreach(var w in TryHeal(true))yield return w;
+        foreach(var w in Walk(-5.4f,8.74f))yield return w;
+        var hoist=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<MovingPlatform2D>(true)).Single(m=>m.name=="Cargo sorting hoist");
+        MovingPlatform2D boarded=null;
+        foreach(var w in Board(()=>Vector2.Distance(hoist.CurrentPosition,new Vector2(-2.5f,7.5f))<.5f?new[]{hoist}:Array.Empty<MovingPlatform2D>(),m=>boarded=m))yield return w;
+        Check(boarded==hoist&&OnDeck(hoist),"Actual earned-route player aboard sorting hoist.");
+        foreach(var w in Ride(hoist,p=>p.x>8.65f&&p.y>16f))yield return w;
+        // Ordinary jump-Dash transit over the upper lookouts firing position, rather than landing on its head.
+        var launch=Hero().transform.position;Check(Hero().isGrounded&&Hero().CanDash&&!Hero().isDead,"Actual takeoff toward the upper platform.");
+        Keys(Key.D,Key.Space);InputSystem.Update();yield return .24;
+        Keys(Key.D,Key.LeftShift);InputSystem.Update();end=EditorApplication.timeSinceStartup+2;
+        while(Hero().transform.position.x<17.5f&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .025;
+        Keys();InputSystem.Update();end=EditorApplication.timeSinceStartup+4;
+        while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .025;
+        Check(Hero().isGrounded&&!Hero().isDead&&Mathf.Abs(Hero().transform.position.y-18.74f)<.9f&&Hero().transform.position.x>15f&&Hero().transform.position.x<20f,"Actual upper jump-Dash from "+launch+" to "+Hero().transform.position+" HP="+PlayerData.HP);
+        foreach(var w in Walk(18.6f,18.74f))yield return w;
+        var rest=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(rest);
+        Check(rest.hasCheckpointRespawnPosition&&rest.checkpointRespawnSceneName=="Castle9"&&Mathf.Abs(rest.checkpointRespawnPosition.x-18.6f)<2.4f&&Mathf.Abs(rest.checkpointRespawnPosition.y-18.74f)<.3f&&Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP&&!Hero().CanDoubleJump,"Actual upper Depot rest activated after live hoist, healed and recorded.");
+        foreach(var w in Capture("EarnedDepotUpperRest"))yield return w;
+        Keys(Key.P);yield return .3;Keys();yield return .15;var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual Save & Quit at upper Depot rest.");using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        end=EditorApplication.timeSinceStartup+20;while(SceneManager.GetActiveScene().name!="MainMenu"){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual Depot upper save timeout");yield return .05;}yield return .35;
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&Has(disk,FreightPermitTerminal.PermitItemName)&&disk.checkpointRespawnSceneName=="Castle9"&&Vector2.Distance(disk.checkpointRespawnPosition,rest.checkpointRespawnPosition)<.1f&&!Has(disk,PlayerData.DoubleJumpPickupItemName),"Actual upper Depot save preserves earned permit and no Double Jump.");
+    }
+    static IEnumerable<double> EarnedCargoLift()
+    {
+        var h=Hero();var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        Check(h.isGrounded&&!h.isDead&&h.CanDash&&!h.CanDoubleJump&&PlayerData.HP==PlayerData.MaxHP&&PlayerData.GetInventoryItemCount(FreightPermitTerminal.PermitItemName)==1&&gm.TryGetCurrentRespawnPosition(out var saved)&&Mathf.Abs(saved.x-18.6f)<2.4f&&Mathf.Abs(saved.y-18.74f)<.3f,"Actual title reload restores earned upper warehouse rest and permit.");
+        foreach(var w in Walk(16.6f,18.74f))yield return w;
+        Keys(Key.E);yield return .25;Keys();foreach(var w in Arrival("Castle10"))yield return w;Guard();
+        Check(Hero().CanDash&&!Hero().CanDoubleJump&&Hero().isGrounded&&!Hero().isDead&&Mathf.Abs(Hero().transform.position.x+79.2f)<2f,"Actual E uses earned permit and enters lower Cargo Lift safely.");
+        foreach(var w in Walk(-73.6f,2.74f))yield return w;
+        var carriage=UnityEngine.Object.FindObjectsByType<MovingPlatform2D>().Single(m=>m.name=="Freight lift carriage");MovingPlatform2D boarded=null;
+        foreach(var w in Board(()=>carriage.CurrentPosition.y<2.1f?new[]{carriage}:Array.Empty<MovingPlatform2D>(),m=>boarded=m))yield return w;
+        Check(boarded==carriage&&OnDeck(carriage),"Actual grounded passenger boards the lower freight carriage.");
+        foreach(var w in Ride(carriage,p=>p.y>16.1f))yield return w;
+        foreach(var w in Arc(-63.8f,18.74f,false))yield return w;
+        foreach(var w in Walk(-61.8f,18.74f))yield return w;
+        var rest=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(rest);
+        Check(rest.hasCheckpointRespawnPosition&&rest.checkpointRespawnSceneName=="Castle10"&&Mathf.Abs(rest.checkpointRespawnPosition.x+61.8f)<2.4f&&Mathf.Abs(rest.checkpointRespawnPosition.y-18.74f)<.3f&&PlayerData.HP==PlayerData.MaxHP,"Actual upper station rest recorded.");
+        foreach(var w in Walk(-57.5f,18.74f))yield return w;yield return .3;
+        Check(PlayerData.HasCollectedCoinPickup("castle10-lift-cache-01")&&Hero().CanDash&&!Hero().CanDoubleJump&&!Hero().isDead,"Actual upper station 15-coin cache collected with earned mobility.");
+        foreach(var w in Capture("EarnedCargoLiftUpperStation"))yield return w;
+        Keys(Key.P);yield return .3;Keys();yield return .15;var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual Save & Quit at upper Cargo station.");using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        double end=EditorApplication.timeSinceStartup+20;while(SceneManager.GetActiveScene().name!="MainMenu"){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual Cargo Lift save timeout");yield return .05;}yield return .35;
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&Has(disk,FreightPermitTerminal.PermitItemName)&&disk.checkpointRespawnSceneName=="Castle10"&&Vector2.Distance(disk.checkpointRespawnPosition,rest.checkpointRespawnPosition)<.1f&&disk.collectedCoinPickupIds.Contains("castle10-lift-cache-01")&&!Has(disk,PlayerData.DoubleJumpPickupItemName),"Actual upper Cargo station save retains earned cache, permit and no Double Jump.");
+    }
+    static IEnumerable<double> EarnedCustoms()
+    {
+        var h=Hero();var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        Check(h.isGrounded&&!h.isDead&&h.CanDash&&!h.CanDoubleJump&&PlayerData.HP==PlayerData.MaxHP&&PlayerData.HasCollectedCoinPickup("castle10-lift-cache-01")&&gm.TryGetCurrentRespawnPosition(out var saved)&&Mathf.Abs(saved.x+61.8f)<2.4f,"Actual reload starts at the earned Cargo Lift upper rest with cache.");
+        foreach(var w in Walk(-55.7f,18.74f))yield return w;
+        Keys(Key.E);yield return .25;Keys();foreach(var w in Arrival("Castle11"))yield return w;Guard();
+        Check(Hero().isGrounded&&!Hero().isDead&&!PlayerData.HasInventoryItem(TransitSealPickup.ItemName),"Actual E enters Customs before the seal reward.");
+        foreach(var w in Walk(-74f,2.74f))yield return w;
+        var gate=UnityEngine.Object.FindObjectsByType<RoomTransition>().Single(r=>r.sceneToLoad=="Castle12");
+        Check(gate.GetComponent<RoomDoorVisual>()?.RenderedLocked==true,"Neutral Station doorway visibly locked until this arena is beaten.");
+        foreach(var w in FightEasternGauntlet(true))yield return w;
+        foreach(var w in Walk(-30f,2.74f))yield return w;yield return .4;
+        Check(PlayerData.GetInventoryItemCount(TransitSealPickup.ItemName)==1&&StoryJournal.IsRecorded("customs-warrant")&&gate.GetComponent<RoomDoorVisual>()?.RenderedLocked==false,"Actual earned Transit Seal and warrant collected; doorway unlocks after real combat.");
+        foreach(var w in Walk(-21.5f,2.74f))yield return w;
+        Keys(Key.E);yield return .25;Keys();foreach(var w in Arrival("Castle12"))yield return w;Guard();
+        Check(Hero().isGrounded&&!Hero().isDead&&PlayerData.HasInventoryItem(TransitSealPickup.ItemName)&&!Hero().CanDoubleJump,"Actual authorized Neutral Station arrival after combat.");
+        foreach(var w in Walk(-73f,2.74f))yield return w;
+        var rest=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(rest);
+        Check(rest.hasCheckpointRespawnPosition&&rest.checkpointRespawnSceneName=="Castle12"&&Mathf.Abs(rest.checkpointRespawnPosition.x+73f)<2.4f&&PlayerData.HP==PlayerData.MaxHP,"Actual Neutral Station rest restores and records health.");
+        foreach(var w in Walk(-65f,2.74f))yield return w;yield return .8;
+        Check(StoryJournal.IsRecorded("marn-account")&&GameObject.Find("Courier dialogue")!=null,"Actual Marn testimony on approach recorded in journal.");
+        foreach(var w in Capture("EarnedNeutralStationMarn"))yield return w;
+        Keys(Key.P);yield return .3;Keys();yield return .15;var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual Save & Quit at Neutral Station.");using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        double end=EditorApplication.timeSinceStartup+20;while(SceneManager.GetActiveScene().name!="MainMenu"){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual Neutral Station save timeout");yield return .05;}yield return .35;
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&Has(disk,TransitSealPickup.ItemName)&&disk.completedGauntletKeys.Contains("castle11-transit-customs")&&disk.checkpointRespawnSceneName=="Castle12"&&Vector2.Distance(disk.checkpointRespawnPosition,rest.checkpointRespawnPosition)<.1f&&!Has(disk,PlayerData.DoubleJumpPickupItemName),"Actual Neutral Station save retains legitimately earned arena completion and seal, no Double Jump.");
+    }
+    static IEnumerable<double> RailheadWalkCombat(float x,float y,params string[] selectedEnemies)
+    {
+        double end=EditorApplication.timeSinceStartup+40,nextWitness=0,nextJump=0;int bulkheadRetries=0;
+        string[] names=selectedEnemies.Length>0?selectedEnemies:new[]{"Railhead ground patrol","Railhead overhead guard","Trench watch","Upper trench thrower","Gantry sentinel","Bulkhead aerial scout","Freight exit patrol"};
+        while(true)
+        {
+            var h=Hero();Vector2 p=h.transform.position;
+            if(h.isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual Railhead travel toward "+x+","+y+" failed at "+p+" HP="+PlayerData.HP);
+            if(Mathf.Abs(x+14.9f)<.1f&&h.isGrounded&&p.y<3.6f){Check(++bulkheadRetries<=2,"Actual scout knockback fell onto safe floor; retry upper stairs.");Keys();yield return .45;foreach(var w in TryHeal(true))yield return w;foreach(var w in Walk(-17.75f,2.74f))yield return w;foreach(var w in Arc(-19f,4.74f,false))yield return w;foreach(var w in Arc(-16f,6.74f,false))yield return w;continue;}
+            var enemies=UnityEngine.Object.FindObjectsByType<EnemyBase>().Where(e=>names.Contains(e.name)&&e.hp>0&&Vector2.Distance(p,e.transform.position)<7f).OrderBy(e=>Vector2.Distance(p,e.transform.position)).ToArray();
+            var foe=enemies.FirstOrDefault(e=>Mathf.Abs(e.transform.position.y-p.y)<3.5f&&Mathf.Abs(e.transform.position.x-p.x)<3.3f);
+            bool arrived=Mathf.Abs(p.x-x)<.25f&&h.isGrounded&&Mathf.Abs(p.y-y)<.85f;
+            if(arrived&&foe==null){Keys();yield return .15;Check(h.isGrounded&&!h.isDead,"Actual Railhead segment arrived at "+h.transform.position+" HP="+PlayerData.HP);yield break;}
+            if(EditorApplication.timeSinceStartup>nextWitness){nextWitness=EditorApplication.timeSinceStartup+1.3;Debug.Log(Result+": Actual Railhead approach goal="+x+","+y+" hero="+p+" close foe="+(foe==null?"none":foe.name+" at "+foe.transform.position+" HP="+foe.hp)+" heroHP="+PlayerData.HP);}
+            if(h.isGrounded&&PlayerData.HP<=1&&PlayerData.Energy>=5&&!enemies.Any(e=>Vector2.Distance(p,e.transform.position)<4f)){foreach(var w in TryHeal())yield return w;continue;}
+            if(foe!=null)
+            {
+                Vector2 d=(Vector2)foe.transform.position-p;
+                if(Mathf.Abs(d.x)>=1.1f&&Mathf.Abs(d.x)<3.25f&&Mathf.Abs(d.y)<1.6f){foreach(var w in SwordPad(Vector2.zero,d.x>0?Key.D:Key.A))yield return w;continue;}
+                if(Mathf.Abs(d.x)<1.35f&&d.y>1.0f&&d.y<3.5f){foreach(var w in SwordPad(Vector2.up))yield return w;continue;}
+                if(!h.isGrounded&&Mathf.Abs(d.x)<1.25f&&d.y< -2f&&d.y> -3.6f){Keys(Key.Q);yield return .13;Keys();yield return .20;continue;}
+                if(h.isGrounded&&Mathf.Abs(d.x)<1.15f&&Mathf.Abs(d.y)<1.6f&&EditorApplication.timeSinceStartup>nextJump){Key dir=p.x<x?Key.D:Key.A;Keys(dir,Key.Space);yield return .20;Keys();yield return .06;nextJump=EditorApplication.timeSinceStartup+.5;continue;}
+            }
+            if(Mathf.Abs(p.x-x)>.22f)Keys(p.x<x?Key.D:Key.A);else Keys();yield return .035;
+        }
+    }
+    static IEnumerable<double> EarnedRailhead()
+    {
+        var h=Hero();var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        Check(h.isGrounded&&!h.isDead&&h.CanDash&&!h.CanDoubleJump&&PlayerData.HP==PlayerData.MaxHP&&PlayerData.HasInventoryItem(TransitSealPickup.ItemName)&&PlayerData.HasCompletedGauntlet(new[]{"castle11-transit-customs"})&&StoryJournal.IsRecorded("marn-account")&&gm.TryGetCurrentRespawnPosition(out var saved)&&Mathf.Abs(saved.x+73f)<2.4f,"Actual title reload preserves chapter-one seal, Marn and Neutral Station checkpoint.");
+        foreach(var w in Walk(-77.4f,2.74f))yield return w;
+        Keys(Key.T);yield return .25;Keys();yield return .15;
+        var station=UnityEngine.Object.FindAnyObjectByType<FreightTransitStation>();
+        Check(station!=null&&station.Registered&&Time.timeScale==0,"Actual T opens freight ledger and registers visited Neutral Station.");
+        Keys(Key.T);yield return .2;Keys();yield return .2;Check(Time.timeScale>0,"Actual T closes freight ledger without departure.");
+        foreach(var w in Walk(-57.2f,2.74f))yield return w;
+        Keys(Key.E);yield return .25;Keys();foreach(var w in Arrival("SyrupworksRailhead"))yield return w;Guard();
+        Check(Hero().isGrounded&&!Hero().isDead&&Hero().CanDash&&!Hero().CanDoubleJump,"Actual E enters North Railhead with genuinely earned mobility.");
+        foreach(var w in Walk(-74f,2.74f))yield return w;
+        var west=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(west);
+        Check(west.checkpointRespawnSceneName=="SyrupworksRailhead"&&Mathf.Abs(west.checkpointRespawnPosition.x+74f)<2.4f&&PlayerData.HP==PlayerData.MaxHP,"Actual Railhead west rest activated.");
+        int before=OrdinaryCount();
+        foreach(var w in RailheadWalkCombat(-67.6f,2.74f))yield return w;
+        foreach(var w in Arc(-65f,4.74f,false))yield return w;
+        foreach(var w in RailheadWalkCombat(-42.1f,-1.26f))yield return w;
+        foreach(var w in TryHeal(true))yield return w;
+        foreach(var w in Arc(-39.1f,.74f,false))yield return w;
+        foreach(var w in RailheadWalkCombat(-38.3f,.74f))yield return w;
+        foreach(var w in Arc(-34.5f,2.74f,false))yield return w;
+        foreach(var w in RailheadWalkCombat(-32.3f,2.74f))yield return w;
+        foreach(var w in Arc(-28.5f,4.74f,false))yield return w;
+        foreach(var w in RailheadWalkCombat(-23.6f,2.74f))yield return w;
+        foreach(var w in Arc(-20.4f,4.74f,false))yield return w;
+        foreach(var w in RailheadWalkCombat(-19f,4.74f))yield return w;
+        foreach(var w in Arc(-16f,6.74f,false))yield return w;
+        foreach(var w in RailheadWalkCombat(-14.9f,6.74f))yield return w;
+        foreach(var w in Arc(-11.4f,7.74f,false,1.5f))yield return w;
+        Check(Hero().isGrounded&&!Hero().isDead&&Hero().transform.position.x>=-12.25f&&Hero().transform.position.x<=-9.75f,"Actual landing remains on two-unit bulkhead top after live knockback.");
+        foreach(var w in Arc(-7.5f,6.74f,false))yield return w;
+        foreach(var w in RailheadWalkCombat(-5.4f,6.74f))yield return w;
+        foreach(var w in RailheadWalkCombat(7.5f,2.74f))yield return w;
+        var rest=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(rest);
+        Check(rest.checkpointRespawnSceneName=="SyrupworksRailhead"&&Mathf.Abs(rest.checkpointRespawnPosition.x-7.5f)<2.4f&&PlayerData.HP==PlayerData.MaxHP&&OrdinaryCount()-before>=2,"Actual main Railhead lived route and far rest; real defeats="+(OrdinaryCount()-before)+" HP="+PlayerData.HP);
+        foreach(var w in Capture("EarnedRailheadFarRest"))yield return w;
+        foreach(var w in Walk(12.5f,2.74f))yield return w;
+        Keys(Key.E);yield return .25;Keys();foreach(var w in Arrival("SyrupworksPressureLock"))yield return w;Guard();
+        foreach(var w in Walk(-74f,2.74f))yield return w;
+        var pressureRest=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(pressureRest);
+        Check(pressureRest.checkpointRespawnSceneName=="SyrupworksPressureLock"&&Mathf.Abs(pressureRest.checkpointRespawnPosition.x+74f)<2.4f&&Hero().isGrounded&&!Hero().isDead&&PlayerData.HP==PlayerData.MaxHP,"Actual Pressure Lock entered and west rest active.");
+        Keys(Key.P);yield return .3;Keys();yield return .15;var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual Save & Quit at Pressure Lock.");using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        double saveEnd=EditorApplication.timeSinceStartup+20;while(SceneManager.GetActiveScene().name!="MainMenu"){if(EditorApplication.timeSinceStartup>saveEnd)throw new InvalidOperationException("Actual Pressure Lock save timeout");yield return .05;}yield return .35;
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&Has(disk,TransitSealPickup.ItemName)&&Has(disk,FreightTransitStation.RegistrationItem("Castle12"))&&disk.visitedSceneNames.Contains("SyrupworksRailhead")&&disk.checkpointRespawnSceneName=="SyrupworksPressureLock"&&!Has(disk,PlayerData.DoubleJumpPickupItemName),"Actual Pressure Lock save retains seal, freight registration and no Double Jump.");
+    }
+    static IEnumerable<double> ActualPressureSwim(float x,float y)
+    {
+        double end=EditorApplication.timeSinceStartup+15,log=0;Vector2 start=Hero().transform.position;
+        while(true)
+        {
+            var h=Hero();Vector2 p=h.transform.position;
+            if(h.isDead||!h.isSwimming||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual swim goal "+x+","+y+" failed at "+p+" from "+start+" swimming="+h.isSwimming+" HP="+PlayerData.HP);
+            if(Mathf.Abs(p.x-x)<.38f&&Mathf.Abs(p.y-y)<.46f){Keys();yield return .12;Check(h.isSwimming&&!h.isDead,"Actual swim reached "+h.transform.position+" from "+start);yield break;}
+            if(EditorApplication.timeSinceStartup>log){log=EditorApplication.timeSinceStartup+1;Debug.Log(Result+": Actual swimming toward "+x+","+y+" at "+p+" HP="+PlayerData.HP);}
+            var keys=new List<Key>();if(Mathf.Abs(p.x-x)>.25f)keys.Add(p.x<x?Key.D:Key.A);if(Mathf.Abs(p.y-y)>.25f)keys.Add(p.y<y?Key.W:Key.S);Keys(keys.ToArray());yield return .035;
+        }
+    }
+    static IEnumerable<double> EarnedPressureValve()
+    {
+        var hero=Hero();var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();var control=UnityEngine.Object.FindAnyObjectByType<SyrupworksSluiceControl>();
+        Check(hero.isGrounded&&!hero.isDead&&hero.CanDash&&!hero.CanDoubleJump&&PlayerData.HP==PlayerData.MaxHP&&PlayerData.HasInventoryItem(TransitSealPickup.ItemName)&&FreightTransitStation.IsRegistered("Castle12")&&StoryJournal.IsRecorded("railhead-log")&&gm.TryGetCurrentRespawnPosition(out var saved)&&Mathf.Abs(saved.x+74f)<2.4f,"Actual title reload preserves Railhead clue, freight registration, seal, west Pressure Lock rest.");
+        var roots=SceneManager.GetActiveScene().GetRootGameObjects();var decks=roots.SelectMany(g=>g.GetComponentsInChildren<Transform>(true)).Single(x=>x.name=="Raised pressure decks").gameObject;var lift=roots.SelectMany(g=>g.GetComponentsInChildren<MovingPlatform2D>(true)).Single(x=>x.name=="Sluice-powered pressure lift");
+        var doors=UnityEngine.Object.FindObjectsByType<RoomTransition>();var pump=doors.Single(r=>r.sceneToLoad=="SyrupworksPumpHall");var intake=doors.Single(r=>r.sceneToLoad=="Castle7");
+        Check(control!=null&&!control.IsOpen&&!decks.activeInHierarchy&&!lift.gameObject.activeInHierarchy&&pump.GetComponent<RoomDoorVisual>()?.RenderedLocked==true&&intake.GetComponent<RoomDoorVisual>()?.RenderedLocked==true,"Actual initial sluice, lift and both gated passages are closed.");
+        foreach(var w in Walk(-65.7f,2.74f))yield return w;
+        double end=EditorApplication.timeSinceStartup+9;
+        while(!Hero().isSwimming||Hero().transform.position.x< -61.5f){if(Hero().isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual approach into syrup basin failed at "+Hero().transform.position);Keys(Key.D);yield return .035;}
+        Keys();yield return .12;Check(Hero().isSwimming,"Actual ordinary movement enters harmless syrup swimming.");
+        foreach(var w in ActualPressureSwim(-54f,-1.85f))yield return w;yield return .3;
+        Check(PlayerData.HasCollectedCoinPickup("syrupworks-pressure-cache"),"Actual submerged 10-coin cache earned through swimming without placement.");
+        foreach(var w in ActualPressureSwim(-46.4f,2.25f))yield return w;
+        Check(Hero().isSwimming,"Actual swim reaches surface beside far bank.");
+        Keys(Key.D,Key.Space);yield return .65;Keys();end=EditorApplication.timeSinceStartup+4;
+        while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .035;
+        Check(Hero().isGrounded&&!Hero().isSwimming&&!Hero().isDead&&Hero().transform.position.x> -45f&&Mathf.Abs(Hero().transform.position.y-2.74f)<.9f,"Actual swim-jump lands on far bank at "+Hero().transform.position+" HP="+PlayerData.HP);
+        foreach(var w in Walk(-40.5f,2.74f))yield return w;
+        Check(StoryJournal.IsRecorded("sluice-record"),"Actual altered sluice evidence recorded on approach.");
+        foreach(var w in Walk(-33f,2.74f))yield return w;Keys(Key.E);yield return .3;Keys();yield return .4;
+        Check(control.IsOpen&&PlayerData.GetInventoryItemCount(SyrupworksSluiceControl.SluiceItemName)==1&&decks.activeInHierarchy&&lift.gameObject.activeInHierarchy&&pump.GetComponent<RoomDoorVisual>()?.RenderedLocked==false&&intake.GetComponent<RoomDoorVisual>()?.RenderedLocked==false,"Actual E opens persistent pressure valve, raised decks, physical lift and both passages.");
+        foreach(var w in Capture("EarnedPressureValveOpen"))yield return w;
+        Keys(Key.P);yield return .3;Keys();yield return .15;var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual Save & Quit available after earned valve.");using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        end=EditorApplication.timeSinceStartup+20;while(SceneManager.GetActiveScene().name!="MainMenu"){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual pressure valve save timeout");yield return .05;}yield return .35;
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&Has(disk,SyrupworksSluiceControl.SluiceItemName)&&Has(disk,FreightTransitStation.RegistrationItem("Castle12"))&&disk.checkpointRespawnSceneName=="SyrupworksPressureLock"&&disk.collectedCoinPickupIds.Contains("syrupworks-pressure-cache")&&!Has(disk,PlayerData.DoubleJumpPickupItemName),"Actual persistent valve, submerged cache, earned registration and west rest save, no Double Jump.");
+    }
+    static IEnumerable<double> EarnedVentCross(TimedSteamVent vent,float x,float y)
+    {
+        double end=EditorApplication.timeSinceStartup+12;
+        while(vent.Stage!=TimedSteamVent.VentStage.Quiet||vent.StageRemaining<1.35f){if(Hero().isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual readable steam quiet window failed: "+vent.name);Keys();yield return .035;}
+        int hp=PlayerData.HP;Debug.Log(Result+": Actual visible quiet vent "+vent.name+" remaining="+vent.StageRemaining+" HP="+hp);
+        foreach(var w in Walk(x,y))yield return w;
+        Check(PlayerData.HP==hp&&!Hero().isDead,"Actual quiet-window crossing of "+vent.name+" avoided all damage.");
+    }
+    static IEnumerable<double> EarnedPressureGallery()
+    {
+        var hero=Hero();var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
+        Check(hero.isGrounded&&!hero.isDead&&hero.CanDash&&!hero.CanDoubleJump&&PlayerData.HP==PlayerData.MaxHP&&PlayerData.HasInventoryItem(SyrupworksSluiceControl.SluiceItemName)&&PlayerData.HasCollectedCoinPickup("syrupworks-pressure-cache")&&StoryJournal.IsRecorded("sluice-record")&&gm.TryGetCurrentRespawnPosition(out var saved)&&Mathf.Abs(saved.x+74f)<2.4f,"Actual title reload restores earned sluice, cache and west Pressure Lock rest.");
+        var lift=UnityEngine.Object.FindObjectsByType<MovingPlatform2D>().Single(m=>m.name=="Sluice-powered pressure lift");var vents=UnityEngine.Object.FindObjectsByType<TimedSteamVent>();var first=vents.Single(v=>v.name=="Lower pressure vent");var second=vents.Single(v=>v.name=="Upper pressure vent");
+        Check(lift.gameObject.activeInHierarchy&&UnityEngine.Object.FindObjectsByType<RoomTransition>().Single(r=>r.sceneToLoad=="SyrupworksPumpHall").GetComponent<RoomDoorVisual>()?.RenderedLocked==false,"Actual restored valve powers lift and opens Pump Hall gate.");
+        foreach(var w in Walk(-65.7f,2.74f))yield return w;
+        foreach(var w in Arc(-61.8f,3.42f,false))yield return w;
+        foreach(var w in Walk(-57.6f,3.42f))yield return w;
+        MovingPlatform2D boarded=null;foreach(var w in Board(()=>lift.CurrentPosition.y<2.4f?new[]{lift}:Array.Empty<MovingPlatform2D>(),m=>boarded=m))yield return w;
+        Check(boarded==lift&&OnDeck(lift),"Actual ordinary jump boards valve-powered pressure lift.");
+        foreach(var w in Ride(lift,p=>p.y>11.9f))yield return w;
+        foreach(var w in Arc(-50.8f,14.74f,false))yield return w;
+        string[] foes={"Overflow ledge guard","West riser crow","Steam gallery skirmisher","Upper pressure guard","Far pressure scout"};int before=OrdinaryCount();int hpBefore=PlayerData.HP;
+        foreach(var w in EarnedVentCross(first,-44.6f,14.74f))yield return w;
+        foreach(var w in Arc(-41.2f,16.74f,false))yield return w;
+        foreach(var w in RailheadWalkCombat(-37.2f,16.74f,foes))yield return w;
+        foreach(var w in Arc(-33.3f,18.74f,false))yield return w;
+        foreach(var w in RailheadWalkCombat(-33.3f,18.74f,foes))yield return w;
+        foreach(var w in TryHeal(true))yield return w;
+        foreach(var w in EarnedVentCross(second,-28.5f,18.74f))yield return w;
+        foreach(var w in Arc(-25.3f,20.74f,false))yield return w;
+        foreach(var w in RailheadWalkCombat(-23.2f,20.74f,foes))yield return w;
+        var upper=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(upper);
+        Check(upper.checkpointRespawnSceneName=="SyrupworksPressureLock"&&Mathf.Abs(upper.checkpointRespawnPosition.x+25.5f)<2.4f&&Hero().isGrounded&&!Hero().isDead&&PlayerData.HP==PlayerData.MaxHP,"Actual upper pressure rest after gallery route; actual Bestiary defeats="+(OrdinaryCount()-before)+", initial HP="+hpBefore+", final HP="+PlayerData.HP);
+        foreach(var w in Capture("EarnedPressureGalleryUpperRest"))yield return w;
+        Keys(Key.E);yield return .25;Keys();foreach(var w in Arrival("SyrupworksPumpHall"))yield return w;Guard();
+        foreach(var w in Walk(-74f,2.74f))yield return w;
+        var rest=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(rest);
+        Check(rest.checkpointRespawnSceneName=="SyrupworksPumpHall"&&Mathf.Abs(rest.checkpointRespawnPosition.x+74f)<2.4f&&!Hero().isDead&&Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP,"Actual E enters Pump Hall and west rest records.");
+        Keys(Key.P);yield return .3;Keys();yield return .15;var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual Save & Quit at Pump Hall rest.");using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        double end=EditorApplication.timeSinceStartup+20;while(SceneManager.GetActiveScene().name!="MainMenu"){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual Pump Hall save timeout");yield return .05;}yield return .35;
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk!=null&&Has(disk,SyrupworksSluiceControl.SluiceItemName)&&disk.checkpointRespawnSceneName=="SyrupworksPumpHall"&&disk.collectedCoinPickupIds.Contains("syrupworks-pressure-cache")&&!Has(disk,PlayerData.DoubleJumpPickupItemName),"Actual Pump Hall save retains earned valve and cache, no Double Jump.");
+    }
     static IEnumerable<double> EarnedCaptainDuel()
     {
         void BattleKeys(params Key[] keys){Keys(keys);InputSystem.Update();}
         var hero=Hero();var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
         int before=BestiaryProgress.Defeated(BestiaryCatalog.StackId);
-        Check(hero!=null&&hero.isGrounded&&hero.CanWallJump&&hero.CanDoubleJump&&!hero.CanDash&&PlayerData.HP==3&&gm.TryGetCurrentRespawnPosition(out var start)&&Vector2.Distance(start,new Vector2(-57.4f,2.74f))<.1f&&before==0,"True title reload of genuine First Stack rest retains earlier earned movement, contract, arena and no Dash.");
+        Check(hero!=null&&hero.isGrounded&&hero.CanWallJump&&!hero.CanDoubleJump&&!hero.CanDash&&PlayerData.HP==3&&gm.TryGetCurrentRespawnPosition(out var start)&&Vector2.Distance(start,new Vector2(-57.4f,2.74f))<.1f&&before==0,"True title reload of genuine First Stack rest retains earlier earned movement, contract, arena and no Dash.");
         Check(UnityEngine.Object.FindAnyObjectByType<BossBase>()==null,"Captain starts dormant on earned save.");
         double end=EditorApplication.timeSinceStartup+10;
         BossBase boss;
@@ -325,7 +992,7 @@ public static class EarnedOpeningContinuationQA
         end=EditorApplication.timeSinceStartup+12;
         while(!Hero().CanDash){if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual Dash reward approach timeout");BattleKeys(Hero().transform.position.x<reward.transform.position.x?Key.D:Key.A);yield return .04;}
         BattleKeys();yield return .4;
-        Check(PlayerData.GetInventoryItemCount(PlayerData.DashPickupItemName)==1&&Hero().CanWallJump&&Hero().CanDoubleJump&&Hero().CanDash,"Real victory and actual walk collect the unique permanent Dash on the genuine campaign save.");
+        Check(PlayerData.GetInventoryItemCount(PlayerData.DashPickupItemName)==1&&Hero().CanWallJump&&!Hero().CanDoubleJump&&Hero().CanDash,"Real victory and actual walk collect the unique permanent Dash on the genuine campaign save.");
         foreach(var w in Capture("EarnedCaptainDashVictory"))yield return w;
         Keys(Key.P);yield return .3;Keys();yield return .15;
         var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
@@ -342,19 +1009,22 @@ public static class EarnedOpeningContinuationQA
         foreach(var w in Arc(-39.1f,8.74f,false))yield return w;
         foreach(var w in Arc(-36.55f,9.74f,false))yield return w;
         foreach(var w in Arc(-34.5f,12.74f,false))yield return w;
+        foreach(var w in Arc(-33.5f,13.74f,false))yield return w;
+        foreach(var w in Arc(-32.65f,15.74f,false))yield return w;
+        Keys(Key.E);yield return .15;Keys();yield return .12;
         int attempt=0;double end=EditorApplication.timeSinceStartup+12;
         while(SceneManager.GetActiveScene().name=="Castle2"&&!door.IsTransitioning)
         {
             var h=Hero();if(h.isDead||EditorApplication.timeSinceStartup>end||attempt++>=7)throw new InvalidOperationException("Actual First Stack stair doorway approach failed at "+h.transform.position+" HP="+PlayerData.HP);
             while(!h.isGrounded&&!door.IsTransitioning){if(h.isDead||EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual stair landing timeout");yield return .035;}
             if(door.IsTransitioning)break;
-            float dx=door.transform.position.x-h.transform.position.x;Keys(Mathf.Abs(dx)>.4f?(dx>0?Key.D:Key.A):Key.Space,Key.Space);yield return .19;
-            Keys();yield return .09;Keys(Key.Space);yield return .12;Keys();
+            float dx=door.transform.position.x-h.transform.position.x;Keys(Mathf.Abs(dx)>.4f?(dx>0?Key.D:Key.A):Key.Space,Key.Space);yield return .28;
+            Keys();yield return .05;
             double land=EditorApplication.timeSinceStartup+2.5;
             while(SceneManager.GetActiveScene().name=="Castle2"&&!door.IsTransitioning&&!h.isGrounded&&EditorApplication.timeSinceStartup<land)
             {
                 dx=door.transform.position.x-h.transform.position.x;
-                if(door.RequiresInteraction&&Vector2.Distance(door.transform.position,h.transform.position)<2.5f){Keys(Key.E);yield return .06;}
+                if(door.RequiresInteraction&&door.GetComponent<Collider2D>().bounds.Intersects(h.GetComponent<Collider2D>().bounds)){Keys(Key.E);yield return .07;Keys();yield return .035;}
                 else {if(Mathf.Abs(dx)>.4f)Keys(dx>0?Key.D:Key.A);else Keys();yield return .035;}
             }
             Keys();yield return .08;
@@ -362,9 +1032,10 @@ public static class EarnedOpeningContinuationQA
         Keys();foreach(var w in Arrival("Castle3"))yield return w;Guard();
         var p=Hero().transform.position;Check(Mathf.Abs(p.x+79.24f)<1.3f&&Hero().isGrounded&&!Hero().CanDash&&PlayerData.HasVisitedScene("Castle3"),"Actual original upper door enters First Stack Keep at its west entry "+p+".");
         yield return .5;foreach(var w in Capture("EarnedFirstStackArrival"))yield return w;
-        foreach(var w in Walk(-70.6f,2.74f))yield return w;
-        foreach(var w in Arc(-67.75f,2.74f,false))yield return w;
-        foreach(var w in Walk(-63.6f,2.74f))yield return w;
+        foreach(var w in Walk(-77.5f,2.74f))yield return w;
+        foreach(var w in Arc(-74.7f,5.74f,false))yield return w;
+        foreach(var w in Walk(-69.8f,5.74f))yield return w;
+        foreach(var w in Arc(-63.6f,2.74f,false))yield return w;
         foreach(var w in Arc(-59.7f,2.74f,false))yield return w;
         foreach(var w in Walk(-57.4f,2.74f))yield return w;
         yield return .45;var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();var room=UnityEngine.Object.FindObjectsByType<EnemyGauntletRoom>().Single(g=>g.name=="Gauntlet Room");
@@ -388,9 +1059,9 @@ public static class EarnedOpeningContinuationQA
         Check(PlayerData.HP==hp&&Hero().isGrounded,"Actual two low-ceiling short jumps clear original live lava without damage.");
         foreach(var w in Capture("LavaEastLip"))yield return w;
     }
-    static IEnumerable<double> TryHeal()
+    static IEnumerable<double> TryHeal(bool topUp=false)
     {
-        if(PlayerData.HP<=1&&PlayerData.Energy>=5&&Hero().isGrounded)
+        if((PlayerData.HP<=1||topUp&&PlayerData.HP<PlayerData.MaxHP)&&PlayerData.Energy>=5&&Hero().isGrounded)
         {
             Keys();int old=PlayerData.HP;
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.LeftShoulder));InputSystem.Update();yield return .12;
@@ -403,7 +1074,7 @@ public static class EarnedOpeningContinuationQA
         var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
         Check(gm.TryGetCurrentRespawnPosition(out var at)&&Vector2.Distance(at,new Vector2(-75f,2.74f))<.1f&&Hero().isGrounded&&PlayerData.HP==3,"Actual title reload restores earned western Crossroads recovery at full HP.");
         var flyer=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<RocketPack>(true)).Single();
-        Check(!flyer.gameObject.activeInHierarchy,"Original Crossroads flyer dormant until local approach.");
+        Check(Vector2.Distance(flyer.transform.position,Hero().transform.position)>5f,"Prewarmed Crossroads flyer remains separated from the safe reload anchor.");
         foreach(var w in Walk(-69.3f,2.74f))yield return w;
         if(!flyer.gameObject.activeInHierarchy)foreach(var w in Arc(-67.6f,2.74f,false))yield return w;
         int before=BestiaryProgress.Defeated(BestiaryCatalog.JetpackId);
@@ -443,8 +1114,9 @@ public static class EarnedOpeningContinuationQA
         Check(!Hero().isDead&&Hero().isGrounded&&BestiaryProgress.Defeated(BestiaryCatalog.ThrowerId)==prior+1,"Actual western thrower defeated at original narrow approach, HP="+PlayerData.HP);
         foreach(var w in TryHeal())yield return w;
         foreach(var w in Walk(-56f,2.74f))yield return w;
-        foreach(var w in Arc(-52.45f,5.74f,true))yield return w;
-        foreach(var w in Arc(-49.1f,10.74f,true))yield return w;
+        foreach(var w in Arc(-52.45f,5.74f,false))yield return w;
+        foreach(var w in Arc(-50.5f,8.74f,false))yield return w;
+        foreach(var w in Arc(-49.1f,10.74f,false))yield return w;
         
         
         yield return .4;Check(gm.TryGetCurrentRespawnPosition(out var mid)&&Vector2.Distance(mid,new Vector2(-49.1f,10.74f))<.1f,"Actual reaches and activates original middle Crossroads recovery at "+Hero().transform.position);
@@ -490,7 +1162,7 @@ public static class EarnedOpeningContinuationQA
         }
         Keys();foreach(var w in Arrival("Castle2"))yield return w;Guard();
         var p=Hero().transform.position;
-        Check(Hero().isGrounded&&!Hero().isDead&&PlayerData.HP>0&&Mathf.Abs(p.x+85.2f)<1.5f&&PlayerData.HasVisitedScene("Castle2")&&Hero().CanWallJump&&Hero().CanDoubleJump&&!Hero().CanDash,"Actual original doorway arrives at Castle Crossroads west entry "+p+" with earned movement and no Dash.");
+        Check(Hero().isGrounded&&!Hero().isDead&&PlayerData.HP>0&&Mathf.Abs(p.x+85.2f)<1.5f&&PlayerData.HasVisitedScene("Castle2")&&Hero().CanWallJump&&!Hero().CanDoubleJump&&!Hero().CanDash,"Actual original doorway arrives at Castle Crossroads west entry "+p+" with earned movement and no Dash.");
         yield return .8;foreach(var w in Capture("EarnedCrossroadsArrival"))yield return w;
         if(Get("Mode")=="west")
         {
@@ -499,7 +1171,9 @@ public static class EarnedOpeningContinuationQA
             var checkpoint=UnityEngine.Object.FindObjectsByType<Checkpoint>().Single(c=>Mathf.Abs(c.transform.position.x+75)<1f);
             var visual=checkpoint.GetComponent<CheckpointBeaconVisual>();
             Check(gm.TryGetCurrentRespawnPosition(out var cp)&&Vector2.Distance(cp,new Vector2(-75f,2.74f))<.1f&&visual!=null&&visual.Ready&&visual.IsCurrentCheckpoint,"Actual western Crossroads recovery sets a new local fixed checkpoint visibly ACTIVE.");
-            Check(!SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<RocketPack>(true)).Single().gameObject.activeInHierarchy,"Distant original flyer remains dormant at the actual west recovery.");
+            var localFlyer=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<RocketPack>(true)).Single();
+            int restHP=PlayerData.HP;yield return 1.2;
+            Check(Hero().isGrounded&&!Hero().isDead&&PlayerData.HP==restHP&&Vector2.Distance(localFlyer.transform.position,Hero().transform.position)>5f,"Prewarmed original flyer stays safely separated from western recovery during an actual 1.2-second wait.");
             foreach(var w in Capture("EarnedCrossroadsWestRecovery"))yield return w;
         }
         Keys(Key.P);yield return .3;Keys();yield return .15;
@@ -522,8 +1196,14 @@ public static class EarnedOpeningContinuationQA
         foreach(var w in Choose(n=>n=="PlayButton","Play"))yield return w;
         foreach(var w in Choose(n=>n.StartsWith("Load Game",StringComparison.Ordinal),"Load"))yield return w;
         foreach(var w in Choose(n=>n.StartsWith("Slot 1"+Environment.NewLine,StringComparison.Ordinal)||n.StartsWith("Slot 1\n",StringComparison.Ordinal),"Earned movement slot"))yield return w;
-        foreach(var w in Arrival(Get("Mode")=="captain"?"Castle3":Get("Mode")=="junction"||Get("Mode")=="lava"||Get("Mode")=="firststack"?"Castle2":"CastleStart"))yield return w;Guard();
-        Check(Hero().CanWallJump&&Hero().CanDoubleJump&&!Hero().CanDash&&StoryJournal.IsRecorded("king-contract-letter")&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)>=1&&PlayerData.HasCollectedCoinPickup("castlestart-former-dash-cache-01"),"Actual Load Game retains genuinely earned moves, reserve, contract and kill.");
+        foreach(var w in Arrival((Get("Mode")=="pressure-valve"||Get("Mode")=="pressure-gallery")?"SyrupworksPressureLock":Get("Mode")=="railhead"?"Castle12":Get("Mode")=="customs"?"Castle10":(Get("Mode")=="depot-permit"||Get("Mode")=="depot-hoist"||Get("Mode")=="cargo-lift")?"Castle9":(Get("Mode")=="signal-ascent"||Get("Mode")=="signal-summit")?"Castle4":Get("Mode")=="captain"||Get("Mode")=="signal-base"?"Castle3":Get("Mode")=="junction"||Get("Mode")=="lava"||Get("Mode")=="firststack"?"Castle2":"CastleStart"))yield return w;Guard();
+        Check(Hero().CanWallJump&&!Hero().CanDoubleJump&&Hero().CanDash==(Get("Mode")=="signal-base"||Get("Mode")=="signal-ascent"||Get("Mode")=="signal-summit"||Get("Mode")=="depot-permit"||Get("Mode")=="depot-hoist"||Get("Mode")=="cargo-lift"||Get("Mode")=="customs"||Get("Mode")=="railhead"||Get("Mode")=="pressure-valve"||Get("Mode")=="pressure-gallery")&&StoryJournal.IsRecorded("king-contract-letter")&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)>=1,"Actual Load Game retains the expected genuinely earned movement (Dash only after Captain), no Double Jump, contract and kill.");
+        if(Get("Mode")=="pressure-gallery"){foreach(var w in EarnedPressureGallery())yield return w;yield break;}
+        if(Get("Mode")=="pressure-valve"){foreach(var w in EarnedPressureValve())yield return w;yield break;}
+        if(Get("Mode")=="railhead"){foreach(var w in EarnedRailhead())yield return w;yield break;}
+        if(Get("Mode")=="customs"){foreach(var w in EarnedCustoms())yield return w;yield break;}
+        if(Get("Mode")=="cargo-lift"){foreach(var w in EarnedCargoLift())yield return w;yield break;}
+        if(Get("Mode")=="depot-hoist"){foreach(var w in EarnedDepotHoist())yield return w;yield break;}if(Get("Mode")=="depot-permit"){foreach(var w in EarnedDepotPermit())yield return w;yield break;}if(Get("Mode")=="signal-summit"){foreach(var w in EarnedSignalSummit())yield return w;yield break;}if(Get("Mode")=="signal-base"){foreach(var w in EarnedSignalBase())yield return w;yield break;}if(Get("Mode")=="signal-ascent"){foreach(var w in EarnedSignalAscent())yield return w;yield break;}
         if(Get("Mode")=="captain"){foreach(var w in EarnedCaptainDuel())yield return w;yield break;}
         if(Get("Mode")=="lava"||Get("Mode")=="firststack"){foreach(var w in CrossLava())yield return w;if(Get("Mode")=="firststack")foreach(var w in FirstStackArrival())yield return w;yield break;}
         if(Get("Mode")=="junction"){foreach(var w in JunctionRoute())yield return w;yield break;}
@@ -539,10 +1219,10 @@ public static class EarnedOpeningContinuationQA
             yield break;
         }
         foreach(var w in Walk(-44.8f,6.74f))yield return w;foreach(var w in Arc(-39.25f,9.74f,false))yield return w;foreach(var w in Walk(-38.35f,9.74f))yield return w;
-        foreach(var w in Arc(-32.5f,9.74f,false))yield return w;foreach(var w in Arc(-27.25f,12.74f,true))yield return w;
-        foreach(var t in new[]{(-22f,7.74f,false),(-16f,10.74f,true)})foreach(var w in Arc(t.Item1,t.Item2,t.Item3))yield return w;
+        foreach(var w in Arc(-32.5f,9.74f,false))yield return w;foreach(var w in Arc(-27.25f,12.74f,false))yield return w;
+        foreach(var t in new[]{(-22f,7.74f,false),(-16f,10.74f,false)})foreach(var w in Arc(t.Item1,t.Item2,t.Item3))yield return w;
         foreach(var w in Arc(-9.5f,6.74f,false))yield return w;
-        foreach(var t in new[]{(-2.1f,7.74f,true),(-.4f,8.74f,false),(1.5f,9.74f,false),(3.15f,10.74f,false)})foreach(var w in Arc(t.Item1,t.Item2,t.Item3))yield return w;
+        foreach(var t in new[]{(-6.5f,4.74f,false),(-2.1f,7.74f,false),(-.4f,8.74f,false),(1.5f,9.74f,false),(3.15f,10.74f,false)})foreach(var w in Arc(t.Item1,t.Item2,t.Item3))yield return w;
         yield return .25;foreach(var w in FightParapet())yield return w;
         foreach(var w in DefendFerryLookout())yield return w;
         foreach(var w in Capture("CentralParapet"))yield return w;
@@ -557,7 +1237,7 @@ public static class EarnedOpeningContinuationQA
         var transferMaster=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
         Check(transferMaster.TryGetCurrentRespawnPosition(out var transferAnchor)&&Mathf.Abs(transferAnchor.x-25.5f)<.15f&&Hero().isGrounded,"Actual new solid intermediate landing and recovery activated by physical entry.");
         var partial=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
-        Check(partial!=null&&partial.checkpointRespawnSceneName=="CastleStart"&&Mathf.Abs(partial.checkpointRespawnPosition.x-25.5f)<.15f&&partial.collectedCoinPickupIds.Contains("castlestart-former-dash-cache-01"),"Actual new intermediate transfer recovery auto-saved earlier earned reserve.");
+        Check(partial!=null&&partial.checkpointRespawnSceneName=="CastleStart"&&Mathf.Abs(partial.checkpointRespawnPosition.x-25.5f)<.15f&&!Has(partial,PlayerData.DoubleJumpPickupItemName),"Actual new intermediate transfer recovery auto-saved without premature Double Jump.");
         foreach(var w in Capture("FerryTransfer"))yield return w;
         foreach(var w in Walk(26.6f,11.74f))yield return w;
         foreach(var w in Board(()=>UnityEngine.Object.FindObjectsByType<MovingPlatform2D>().Where(m=>m.name=="Moving Platform").ToArray(),m=>ferry=m,2.2f))yield return w;
@@ -567,12 +1247,12 @@ public static class EarnedOpeningContinuationQA
         foreach(var w in Arc(44.2f,7.74f,false))yield return w;
         foreach(var w in Arc(47.5f,6.74f,false))yield return w;
         foreach(var w in Arc(49.55f,3.74f,false))yield return w;
-        foreach(var w in Arc(54.2f,5.74f,true))yield return w;
+        foreach(var w in Arc(54.2f,5.74f,false))yield return w;
         var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();double until=EditorApplication.timeSinceStartup+5;
         while(!gm.TryGetCurrentRespawnPosition(out var at)||at.x<53f){if(EditorApplication.timeSinceStartup>until||Hero().isDead)throw new InvalidOperationException("Eastern recovery approach timeout at "+Hero().transform.position);Keys(Key.D);yield return .04;}
         Keys();yield return .35;
         Check(Hero().isGrounded&&!Hero().isDead&&PlayerData.HP==PlayerData.MaxHP&&gm.TryGetCurrentRespawnPosition(out var finalAnchor)&&Mathf.Abs(finalAnchor.x-54.2f)<.15f&&PlayerSaveSystem.ActiveSlotNumber==1,"Earned save continues uninterrupted across original platforms and physical passenger carriers to the eastern recovery, enemies live.");
-        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));Check(disk!=null&&disk.hasCheckpointRespawnPosition&&disk.checkpointRespawnSceneName=="CastleStart"&&gm.TryGetCurrentRespawnPosition(out var savedAnchor)&&Vector2.Distance(disk.checkpointRespawnPosition,savedAnchor)<.1f&&disk.collectedCoinPickupIds.Contains("castlestart-former-dash-cache-01"),"Actual eastern recovery auto-save persists the exact earned anchor and reserve.");
+        var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));Check(disk!=null&&disk.hasCheckpointRespawnPosition&&disk.checkpointRespawnSceneName=="CastleStart"&&gm.TryGetCurrentRespawnPosition(out var savedAnchor)&&Vector2.Distance(disk.checkpointRespawnPosition,savedAnchor)<.1f&&!Has(disk,PlayerData.DoubleJumpPickupItemName),"Actual eastern recovery auto-save persists the exact earned anchor and no premature Double Jump.");
         foreach(var w in Capture("EasternRest"))yield return w;
     }
 }

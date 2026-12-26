@@ -1,0 +1,4 @@
+Tools/Adventure QA/Smoke Test White Cart Road Entry and Lower Route
+Tools/Adventure QA/Smoke Test White Cart Local Sword Combat
+Tools/Adventure QA/Smoke Test White Cart West Trench Safe Rest
+Tools/Adventure QA/Smoke Test White Cart East Trench Safe Rest

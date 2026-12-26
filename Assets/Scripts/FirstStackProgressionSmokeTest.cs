@@ -4,6 +4,8 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 // Tests reward wiring and route gating, not the difficulty of the boss fight.
 public static class FirstStackProgressionSmokeTest
@@ -11,6 +13,7 @@ public static class FirstStackProgressionSmokeTest
     private static int step;
     private static double nextStep;
     private static bool running;
+    private static Keyboard keyboard;
 
     [MenuItem("Tools/Opening Chapter/Smoke Test First Stack Progression")]
     private static void StartTest()
@@ -22,6 +25,7 @@ public static class FirstStackProgressionSmokeTest
             return;
         }
         running = true;
+        keyboard=InputSystem.AddDevice<Keyboard>("First Stack explicit door QA");
         step = 0;
         nextStep = EditorApplication.timeSinceStartup + 1.2;
         EditorApplication.update += Tick;
@@ -70,15 +74,23 @@ public static class FirstStackProgressionSmokeTest
                     Assert(PlayerData.HasInventoryItem(PlayerData.DashPickupItemName) && Player().CanDash, "Player can collect and use Dash");
                     Assert(PlayerData.GetInventoryItemCount(PlayerData.DashPickupItemName) == 1, "Dash is granted once");
                     MovePlayer(-19.56f, 2.75f);
-                    Advance(2.4);
+                    Advance(.3);
                     break;
                 case 5:
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.E));Advance(.25);break;
+                case 6:
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState());Advance(2.1);break;
+                case 7:
                     Assert(SceneManager.GetActiveScene().name == "Castle4", "Dash unlocks the onward room");
                     Assert(Player().CanDash, "Dash survives the room transition");
                     MovePlayer(-83.8f, 2.75f);
-                    Advance(2.4);
+                    Advance(.3);
                     break;
-                case 6:
+                case 8:
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.E));Advance(.25);break;
+                case 9:
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState());Advance(2.1);break;
+                case 10:
                     Assert(SceneManager.GetActiveScene().name == "Castle3", "Onward room has a working return route");
                     Assert(UnityEngine.Object.FindAnyObjectByType<BossBase>() == null, "Completed First Stack does not respawn");
                     Assert(DashReward() == null, "Already-owned Dash reward is not recreated");
@@ -144,6 +156,7 @@ public static class FirstStackProgressionSmokeTest
     {
         EditorApplication.update -= Tick;
         EditorApplication.playModeStateChanged -= OnPlayModeChange;
+        if(keyboard!=null&&keyboard.added)InputSystem.RemoveDevice(keyboard);keyboard=null;
         running = false;
     }
 }

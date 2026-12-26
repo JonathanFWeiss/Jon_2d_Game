@@ -88,31 +88,35 @@ public static class SyrupworksSmokeTest
                 case 6:
                     Assert(FindSceneObject("Syrupworks patrol").activeInHierarchy, "Far-bank patrol activates");
                     MovePlayer(-83.8f, 2.75f);
-                    Advance(2.3);
+                    Advance(.3);
                     break;
                 case 7:
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.E));Advance(.25);break;
+                case 8:
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState());Advance(2.1);break;
+                case 9:
                     Assert(SceneManager.GetActiveScene().name == "Castle2", "Intake return portal loads Castle2");
                     RoomTransition entrance = UnityEngine.Object.FindObjectsByType<RoomTransition>()
                         .Single(link => link.sceneToLoad == "Castle7");
                     entrance.ChangeSceneNow();
                     Advance(0.5);
                     break;
-                case 8:
+                case 10:
                     Assert(SceneManager.GetActiveScene().name == "Castle2", "Syrupworks route refuses player without Dash");
                     PlayerData.TryGrantUniqueInventoryItem(PlayerData.DashPickupItemName);
                     Player().CanDash = true;
                     MovePlayer(-59.57f, 25.02f);
                     Advance(0.25);
                     break;
-                case 9:
+                case 11:
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
                     Advance(0.3);
                     break;
-                case 10:
+                case 12:
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                     Advance(2);
                     break;
-                case 11:
+                case 13:
                     Assert(SceneManager.GetActiveScene().name == "Castle7", "Earned Dash and Interact reopen the intake");
                     Assert(Mathf.Abs(Player().transform.position.x - (-79.24f)) < 2f, "Correct intake arrival");
                     Assert(PlayerData.Coins == 8 && GameObject.Find("Sunken intake cache") == null,

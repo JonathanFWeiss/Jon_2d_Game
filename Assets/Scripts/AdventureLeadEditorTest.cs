@@ -31,7 +31,7 @@ public static class AdventureLeadEditorTest
             items.Add(FreightPermitTerminal.PermitItemName);Check("Transit Customs");
             items.Add(TransitSealPickup.ItemName);Check("Pressure Lock");
             items.Add(SyrupworksSluiceControl.SluiceItemName);Check("Pump Hall");
-            items.Add(PressureRegulator.OverrideItemName);Check("Royal Dispatch");
+            items.Add(PressureRegulator.OverrideItemName);Check("Starter Vault");items.Add(SourdoughKeeper.PassageItem);Check("Recover Double Jump");items.Add(PlayerData.DoubleJumpPickupItemName);Check("Royal Dispatch");
             items.Add(MarginLensPickup.ItemName);Check("Royal Dispatch"); // Archive-first route remains valid.
             items.Remove(MarginLensPickup.ItemName);
             items.Add(PlayerData.SecondWindItemName);Check("Windspan's receiver");

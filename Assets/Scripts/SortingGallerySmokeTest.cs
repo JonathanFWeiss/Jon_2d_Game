@@ -53,10 +53,10 @@ public static class SortingGallerySmokeTest
                 case 11:Keys();Check(Control().IsAuthorized&&StoryJournal.IsRecorded("freight-register-811")&&Door(Gallery).GetComponent<RoomDoorVisual>().RenderedLocked,"Actual E reads lot 811; Brindle still holds the watch key");Place(-71.5f,2.74f);phase=30;next=now+.35;break;
                 case 30:Keys(Key.E);Advance(.25);break;
                 case 31:
-                    Keys();Check(All<PersistentConversation>().Single().ActiveBeatId=="brindle-thirteen","Actual E opens Thirteen conversation");phase=32;next=now+.2;break;
+                    Keys();Check(All<PersistentConversation>().Single(x=>x.name=="Captain Brindle").ActiveBeatId=="brindle-thirteen","Actual E opens Thirteen conversation");phase=32;next=now+.2;break;
                 case 32:Keys(Key.E);Advance(.22);break;
                 case 33:
-                    Keys();if(All<PersistentConversation>().Single().ActiveBeatId!=null){phase=32;next=now+.16;break;}
+                    Keys();if(All<PersistentConversation>().Single(x=>x.name=="Captain Brindle").ActiveBeatId!=null){phase=32;next=now+.16;break;}
                     Check(PlayerData.HasInventoryItem(HarvestMachineControl.FreightWatchKey)&&!Door(Gallery).GetComponent<RoomDoorVisual>().RenderedLocked,"Complete actual conversation earns watch and opens gate");phase=11;StartRoute(S(-56.8f,2.74f),S(-48.5f,2.74f));break;
                 case 12:Keys(Key.E);Advance(.3);break;
                 case 13:Keys();Advance(2.5);break;
@@ -95,7 +95,7 @@ public static class SortingGallerySmokeTest
                     Check(PlayerData.HP==PlayerData.MaxHP&&Mathf.Abs(Hero().transform.position.x+50)<.35f,"Stopped press and belt remain harmless for full cycle");
                     Debug.Log("LIVING BELL SMOKE TEST PASSED: isolated reachable-height fixture, actual locked/unlocked Millhand input, stationary belt, safe press, worker rescue and JSON persistence.");Stop();EditorApplication.ExitPlaymode();break;
             }
-        }catch(Exception e){Debug.LogError("SORTING GALLERY SMOKE TEST FAILED phase "+phase+" segment "+index+": "+e+" hero="+(Hero()!=null?Hero().transform.position.ToString():"none"));Stop();EditorApplication.ExitPlaymode();}
+        }catch(Exception e){Debug.LogError((lowerOnly?"LIVING BELL SMOKE TEST":"SORTING GALLERY MAIN SMOKE TEST")+" FAILED phase "+phase+" segment "+index+": "+e+" hero="+(Hero()!=null?Hero().transform.position.ToString():"none"));Stop();EditorApplication.ExitPlaymode();}
     }
     static void Devices(){kb=InputSystem.AddDevice<Keyboard>("SortingRouteKeyboard");pad=InputSystem.AddDevice<Gamepad>("SortingRouteController");}
     static void StartRoute(params Segment[] path){route=path;index=0;routing=true;arrived=false;segmentDeadline=0;next=EditorApplication.timeSinceStartup+.035;phase++;}

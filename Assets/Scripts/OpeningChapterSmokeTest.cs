@@ -70,52 +70,61 @@ public static class OpeningChapterSmokeTest
                 case 3:
                     Assert(!FindSceneObject("Quartermaster dialogue").activeInHierarchy, "Dialogue hides away from NPC");
                     MovePlayer(-83.8f, 2.75f);
-                    Advance(2.4);
+                    Advance(.3);
                     break;
                 case 4:
+                    keyboard=InputSystem.AddDevice<Keyboard>("Opening return QA");
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.E));Advance(.25);break;
+                case 5:
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState());Advance(2.1);break;
+                case 6:
                     Assert(SceneManager.GetActiveScene().name == "CastleStart", "Return portal loads CastleStart");
                     Assert(Mathf.Abs(Player().transform.position.x - (-78.7f)) < 2f, "Return arrival outside doorway");
                     MovePlayer(-76.3f, 2.75f);
                     Advance(0.8);
                     break;
-                case 5:
+                case 7:
                     Assert(SceneManager.GetActiveScene().name == "CastleStart", "Optional doorway does not auto-load");
                     interact = InputSystem.actions?.FindAction("Interact", throwIfNotFound: false);
                     Assert(interact != null && interact.enabled, "Interact action managed and enabled");
                     Assert(PlayerData.HasCollectedCoinPickup("castle-arrival-coin-01"), "Arrival coin was recorded as one-time");
                     coinsBeforeSecondReturn = PlayerData.Coins;
                     interact.started += MarkStarted;
-                    keyboard = InputSystem.AddDevice<Keyboard>("StickmanOpeningTestKeyboard");
+                    if(keyboard==null)keyboard = InputSystem.AddDevice<Keyboard>("StickmanOpeningTestKeyboard");
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
                     Advance(0.4);
                     break;
-                case 6:
+                case 8:
                     if (keyboard != null)
                         InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                     Assert(interactStarted, "Synthetic E started the real Interact binding");
                     Advance(2);
                     break;
-                case 7:
+                case 9:
                     Assert(SceneManager.GetActiveScene().name == "Castle6", "Interact doorway loads garrison");
                     Assert(Mathf.Abs(Player().transform.position.x - (-79.24f)) < 2f, "Garrison entry spawn correct");
                     MovePlayer(-83.8f, 2.75f);
-                    Advance(2.4);
+                    Advance(.3);
                     break;
-                case 8:
+                case 10:
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.E));Advance(.25);break;
+                case 11:
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState());Advance(2.1);break;
+                case 12:
                     Assert(SceneManager.GetActiveScene().name == "CastleStart", "Second return works");
                     Assert(PlayerData.Coins == coinsBeforeSecondReturn, "Returning to the doorway did not duplicate tutorial coins");
-                    Assert(!FindSceneObject("Recruit pancake").activeInHierarchy, "Recruit dormant at safe arrival");
-                    Assert(!FindSceneObject("Jetpack Pancake").activeInHierarchy, "Aerial foe dormant at safe arrival");
+                    Assert(Vector2.Distance(FindSceneObject("Recruit pancake").transform.position,Player().transform.position)>3f&&PlayerData.HP>0, "Recruit is physically separated from safe arrival.");
+                    Assert(Vector2.Distance(FindSceneObject("Jetpack Pancake").transform.position,Player().transform.position)>3f,"Aerial foe is physically separated from safe arrival.");
                     MovePlayer(-69, 4.5f);
                     Advance(0.35);
                     break;
-                case 9:
+                case 13:
                     Assert(FindSceneObject("Recruit pancake").activeInHierarchy, "First ground encounter starts on approach");
-                    Assert(!FindSceneObject("Jetpack Pancake").activeInHierarchy, "Later aerial encounter remains dormant");
+                    Assert(Vector2.Distance(FindSceneObject("Jetpack Pancake").transform.position,Player().transform.position)>2f,"Prewarmed aerial foe remains separated at the first encounter.");
                     MovePlayer(-55, 13f);
                     Advance(0.35);
                     break;
-                case 10:
+                case 14:
                     Assert(FindSceneObject("Jetpack Pancake").activeInHierarchy, "Later encounter starts on approach");
                     Debug.Log("Opening chapter smoke test PASSED: restorative checkpoint, nearby dialogue, bidirectional room travel, optional Interact and both encounter zones. No production saves used.");
                     StopTest();

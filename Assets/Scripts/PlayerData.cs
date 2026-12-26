@@ -426,8 +426,22 @@ public static class PlayerData
     {// Prevent HP removal if the amount is not positive or if we're still in the cooldown period
 
 //        Debug.Log("Current time: " + Time.time + ", Next allowed HP removal time: " + nextAllowedHpRemovalTime);
-        if (amount <= 0 || Time.time < nextAllowedHpRemovalTime)
+        if (RoomTransition.IsRoomTransitionInProgress || amount <= 0 || Time.time < nextAllowedHpRemovalTime)
             return;
+
+        ApplyHPDamage(amount);
+    }
+
+    // Environmental recovery has its own per-player contact latch. A recent
+    // enemy hit must not silently cancel the damage for a genuine new fall.
+    internal static void RemoveEnvironmentalHP(int amount)
+    {
+        if (RoomTransition.IsRoomTransitionInProgress || amount <= 0 || HP <= 0) return;
+        ApplyHPDamage(amount);
+    }
+
+    private static void ApplyHPDamage(int amount)
+    {
 
         nextAllowedHpRemovalTime = Time.time + RemoveHpCooldownSeconds;
         int previousHp = HP;

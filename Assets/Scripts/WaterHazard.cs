@@ -23,6 +23,16 @@ public class WaterHazard : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
+        HandleContact(other);
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        HandleContact(other);
+    }
+
+    private void HandleContact(Collider2D other)
+    {
         JonCharacterController playerController = GetPlayerController(other);
         if (playerController == null)
             return;
@@ -34,12 +44,7 @@ public class WaterHazard : MonoBehaviour
         }
 
         nextAllowedTriggerTimes[playerController] = Time.time + retriggerCooldown;
-        playerController.TeleportToLastGroundedPosition(respawnOffset);
-
-        if (damageAmount > 0)
-        {
-            PlayerData.RemoveHP(damageAmount);
-        }
+        playerController.RecoverFromEnvironmentalHazard(this,damageAmount,respawnOffset);
     }
 
     private static JonCharacterController GetPlayerController(Collider2D other)

@@ -1,0 +1,10 @@
+# Live enemy-on arrival candidate audit: HarvestRailSwitchyard
+
+This is a direct fixture, not a human progression run. Unsafe observations are findings, not a failed test harness. No foes were disabled; all markers were resolved from the current live scene.
+- REVIEW rest Shared depot rest: authored (-55.50, 10.74, 0.00); actual start (-55.50, 10.74, 0.00); HP low 2/3; death False; max displacement 3.23; actual wait up to 3.5s; first-hit location hero (-56.83, 10.74, 0.00); closest active cataloged foe Depot guard at (-54.97, 10.16, 0.00) (closest foe is evidence, not an attribution).
+- CLEAR rest Switch house rest: authored (-15.10, 10.74, 0.00); actual start (-15.10, 10.74, 0.00); HP low 3/3; death False; max displacement 0.00; actual wait up to 3.5s; first-hit location none observed (closest foe is evidence, not an attribution).
+- CLEAR rest Catch aisle rest: authored (-35.00, 2.74, 0.00); actual start (-34.94, 2.74, 0.00); HP low 3/3; death False; max displacement 1.49; actual wait up to 3.5s; first-hit location none observed (closest foe is evidence, not an attribution).
+- REVIEW rest High receiver rest: authored (-13.00, 30.74, 0.00); actual start (-13.00, 30.60, 0.00); HP low 1/3; death False; max displacement 4.18; actual wait up to 3.5s; first-hit location hero (-14.38, 30.78, 0.00); closest active cataloged foe High receiver guard at (-12.49, 30.16, 0.00) (closest foe is evidence, not an attribution).
+- REVIEW rest Upper gallery rest: authored (-18.00, 43.74, 0.00); actual start (-18.00, 43.74, 0.00); HP low 2/3; death False; max displacement 1.05; actual wait up to 3.5s; first-hit location hero (-17.48, 43.77, 0.00); closest active cataloged foe High rail scavenger at (-18.78, 42.96, 0.00) (closest foe is evidence, not an attribution).
+
+A REVIEW finding needs actual contact/cover diagnosis with the legitimate regional gate state before changing checkpoint or enemy positions. Base-kit direct fixtures can lack conditional platforms or unlocked doors; these are not certified late-campaign states. A CLEAR fixture means no harm during this observation interval, not immunity forever.

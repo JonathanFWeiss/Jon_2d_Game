@@ -1,0 +1,22 @@
+DropfieldAirmailYards|rest|West catch gully rest
+DropfieldAirmailYards|rest|West landing rest
+DropfieldAirmailYards|rest|East catch gully rest
+DropfieldAirmailYards|rest|Mail cage lift rest
+DropfieldAirmailYards|rest|Upper ridge rest
+DropfieldAirmailYards|rest|High mail gantry rest
+DropfieldTetherSpire|entry|DropfieldDispatchLandingtoDropfieldTetherSpire
+DropfieldTetherSpire|rest|East turn rest
+DropfieldTetherSpire|rest|Vane launch rest
+DropfieldTetherSpire|rest|Observatory rest
+GarrisonRoofworks|rest|Street repair rest
+GarrisonRoofworks|rest|Maintenance loft rest
+GarrisonRoofworks|rest|High rooftop rest
+CastleBrokenAqueduct|rest|Maintenance lift rest
+CastleBrokenAqueduct|rest|Observatory rest
+YeastProofingCarousel|rest|Central receiver rest
+YeastProofingCarousel|rest|Catch aisle rest
+YeastProofingCarousel|rest|East floor rest
+ArchiveIndexVault|rest|West index rest
+ArchiveIndexVault|rest|Middle index rest
+ArchiveIndexVault|rest|East index rest
+ArchiveIndexVault|rest|Index high shelf rest

@@ -176,6 +176,11 @@ public class JonCharacterController : MonoBehaviour
     private bool didAirHang;
     private Vector3 lastGroundedPosition;
     private bool hasLastGroundedPosition;
+    private readonly List<Vector3> hazardSafeGround = new List<Vector3>(48);
+    private float nextSafeGroundSample;
+    private float nextHazardRecovery;
+    private float nextHazardDamage;
+    public int EnvironmentalRecoveryCount { get; private set; }
     private Vector3 localScale;
     private Collider2D bodyCollider;
     private bool isTouchingWallLeft;
@@ -624,6 +629,7 @@ public class JonCharacterController : MonoBehaviour
     void FixedUpdate()
     {
         doGroundCheck();
+        RecordHazardSafeGround();
         doWallCheck();
         UpdateDecayingHorizontalMovementVelocities();
         SyncSwimmingState();
@@ -1594,18 +1600,124 @@ public class JonCharacterController : MonoBehaviour
         );
     }
 
+    // A recent grounded body position is not automatically safe: a moving saw,
+    // a solid spike, an enemy or a liquid can overlap the last ground check.
+    private bool IsHazardSafeGround(Vector3 position,float footMargin=.20f)
+    {
+        var body=GetBodyCollider();
+        if(body==null||groundCheckTransform==null)return false;
+        Vector2 delta=(Vector2)(position-transform.position);
+        var feet=(Vector2)groundCheckTransform.position+delta;
+        bool staticFloor=false;
+        foreach(var c in Physics2D.OverlapCircleAll(feet,Mathf.Max(.14f,groundCheckRadius),groundLayer))
+        {
+            if(c!=null&&c.enabled&&!c.isTrigger&&(c.attachedRigidbody==null||c.attachedRigidbody.bodyType==RigidbodyType2D.Static)&&c.GetComponentInParent<EnemyBase>()==null&&c.GetComponentInParent<WaterHazard>()==null&&c.GetComponentInParent<RoomBoundaryEnclosure>()==null)
+            {staticFloor=true;break;}
+        }
+        if(!staticFloor)return false;
+        // Require solid support beneath the center and both inner foot edges;
+        // a circle touching a platform lip is useful for movement, not recovery.
+        foreach(float dx in new[]{-footMargin,0f,footMargin})
+        {
+            var rayOrigin=feet+new Vector2(dx,.24f);
+            bool supported=false;
+            foreach(var hit in Physics2D.RaycastAll(rayOrigin,Vector2.down,.65f,groundLayer))
+            {
+                var c=hit.collider;
+                if(c!=null&&c.enabled&&!c.isTrigger&&(c.attachedRigidbody==null||c.attachedRigidbody.bodyType==RigidbodyType2D.Static)&&c.GetComponentInParent<EnemyBase>()==null&&c.GetComponentInParent<WaterHazard>()==null&&c.GetComponentInParent<RoomBoundaryEnclosure>()==null)
+                {supported=true;break;}
+            }
+            if(!supported)return false;
+        }
+        var bounds=body.bounds;
+        Vector2 center=(Vector2)bounds.center+delta;
+        Vector2 size=(Vector2)bounds.size+new Vector2(.7f,.25f);
+        foreach(var c in Physics2D.OverlapBoxAll(center,size,0f))
+        {
+            if(c==null||!c.enabled||c.transform.IsChildOf(transform))continue;
+            if(c.GetComponentInParent<WaterHazard>()!=null||c.GetComponentInParent<SwimmableWater>()!=null||c.GetComponentInParent<SpikeHazard>()!=null||c.GetComponentInParent<MovingSawBlade>()!=null||c.GetComponentInParent<Spikes>()!=null||c.GetComponentInParent<RoomBoundaryFallGuard>()!=null)return false;
+            var foe=c.GetComponentInParent<EnemyBase>();
+            if(foe!=null&&foe.hp>0&&foe.contactDamage>0)return false;
+        }
+        // Reject head/body clipping into solid terrain but allow the grounded foot.
+        Vector2 clearSize=new Vector2(Mathf.Max(.05f,bounds.size.x-.08f),Mathf.Max(.05f,bounds.size.y-.16f));
+        foreach(var c in Physics2D.OverlapBoxAll(center+Vector2.up*.09f,clearSize,0f,groundLayer))
+            if(c!=null&&c.enabled&&!c.isTrigger&&!c.transform.IsChildOf(transform))return false;
+        return true;
+    }
+
+    private void RecordHazardSafeGround()
+    {
+        if(!isGrounded||isDead||isSwimming||isGettingHit||Time.time<nextSafeGroundSample||RoomTransition.IsRoomTransitionInProgress)return;
+        nextSafeGroundSample=Time.time+.10f;
+        var p=transform.position;
+        if(hazardSafeGround.Count>0&&Vector2.Distance(hazardSafeGround[hazardSafeGround.Count-1],p)<.25f)return;
+        if(!IsHazardSafeGround(p))return;
+        if(hazardSafeGround.Count>=48)hazardSafeGround.RemoveAt(0);
+        hazardSafeGround.Add(p);
+    }
+
+    private bool TryResolveHazardReturn(Vector2 offset,out Vector3 target)
+    {
+        Vector3? nearest=null;
+        for(int i=hazardSafeGround.Count-1;i>=0;i--)
+        {
+            var recorded=hazardSafeGround[i];var shifted=recorded+(Vector3)offset;
+            Vector3 safe;
+            if(IsHazardSafeGround(shifted))safe=shifted;
+            else if(IsHazardSafeGround(recorded))safe=recorded;
+            else continue;
+            if(!nearest.HasValue)nearest=safe;
+            // Prefer comfortable support on the same recent bank, not a much
+            // earlier platform elsewhere merely because that one is wider.
+            if(Vector2.Distance(nearest.Value,safe)>2.5f)break;
+            if(IsHazardSafeGround(safe,.65f)){target=safe;return true;}
+        }
+        if(nearest.HasValue){target=nearest.Value;return true;}
+        if(hasLastGroundedPosition&&IsHazardSafeGround(lastGroundedPosition)){target=lastGroundedPosition;return true;}
+        var gm=FindAnyObjectByType<GameMaster>();
+        if(gm!=null&&gm.TryGetCurrentRespawnPosition(out var anchor)&&IsHazardSafeGround(anchor)){target=anchor;return true;}
+        target=default;return false;
+    }
+
+    public void RecoverFromEnvironmentalHazard(Component hazard,int damage,Vector2 offset)
+    {
+        if(isDead||PlayerData.HP<=0||RoomTransition.IsRoomTransitionInProgress||Time.time<nextHazardRecovery)return;
+        nextHazardRecovery=Time.time+.18f;
+        bool found=TryResolveHazardReturn(offset,out var target);
+        int hp=PlayerData.HP;
+        if(Time.time>=nextHazardDamage&&damage>0)
+        {nextHazardDamage=Time.time+.85f;PlayerData.RemoveEnvironmentalHP(damage);}
+        if(PlayerData.HP<=0||isDead)return;
+        if(!found)
+        {
+            // A bad scene cannot leave a surviving player falling forever.
+            // Normal checkpoint death/retry is safer than warping forward.
+            Debug.LogWarning("No verified local hazard return ground; using ordinary checkpoint retry.");
+            PlayerData.RemoveEnvironmentalHP(PlayerData.HP);return;
+        }
+        TeleportToHazardDestination(target);EnvironmentalRecoveryCount++;
+        Debug.Log($"ENVIRONMENT RECOVERY: {(hazard!=null?hazard.name:"outer boundary")} HP {hp}->{PlayerData.HP}; safe ground {target}");
+    }
+
     public void TeleportToLastGroundedPosition(Vector2 offset)
     {
-        Vector3 teleportTarget = hasLastGroundedPosition
-            ? lastGroundedPosition
-            : transform.position;
+        if(!isDead&&TryResolveHazardReturn(offset,out var target))TeleportToHazardDestination(target);
+    }
 
-        teleportTarget += (Vector3)offset;
+    private void TeleportToHazardDestination(Vector3 teleportTarget)
+    {
 
         CancelDash();
+        CancelDashSpeedBoost();
         CancelLedgeGrabAndPullUp(false);
+        ClearExtraHorizontalMovementVelocities();
+        swimReentryDisabledUntil=Time.time+.18f;
+        isSwimming=false;wasSwimming=false;allowVerticalSwimming=false;isSwimSprinting=false;decelerateFromSwimSprint=false;
+        rb.linearDamping=normalDrag;
 
         transform.position = teleportTarget;
+        rb.position=teleportTarget;
         rb.gravityScale = defaultGravityScale;
         rb.linearVelocity = Vector2.zero;
         rb.angularVelocity = 0f;
@@ -1648,6 +1760,15 @@ public class JonCharacterController : MonoBehaviour
             return;
         }
         Collider2D groundCollider = Physics2D.OverlapCircle(groundCheckTransform.position, groundCheckRadius, groundLayer);
+        // Optional hub shelves are top-only. A query can see their shape
+        // while the hero is passing upward or walking through its side;
+        // that is not a landing, and must not refill movement or safe anchors.
+        if(groundCollider!=null&&!IsValidGroundContact(groundCollider))
+        {
+            groundCollider=null;
+            foreach(var candidate in Physics2D.OverlapCircleAll(groundCheckTransform.position,groundCheckRadius,groundLayer))
+                if(IsValidGroundContact(candidate)){groundCollider=candidate;break;}
+        }
         //Debug.Log("Ground check result: " + (groundCollider != null ? "Grounded" : "Not Grounded"));
         if (groundCollider)
         {
@@ -1671,6 +1792,24 @@ public class JonCharacterController : MonoBehaviour
         else isGrounded = false;
     }
 
+    private bool IsValidGroundContact(Collider2D collider)
+    {
+        if(collider==null)return false;
+        if(!collider.usedByEffector)return true;
+        var platform=collider.GetComponent<PlatformEffector2D>();
+        if(platform==null||!platform.useOneWay)return true;
+        return rb.linearVelocity.y<=.15f&&groundCheckTransform.position.y>=collider.bounds.max.y-.16f;
+    }
+
+    private bool HasSolidWallContact(Vector2 position,Vector2 size)
+    {
+        var c=Physics2D.OverlapBox(position,size,0f,groundLayer);if(c==null)return false;
+        bool IsWall(Collider2D candidate)=>candidate!=null&&(!candidate.usedByEffector||candidate.GetComponent<PlatformEffector2D>()?.useOneWay!=true);
+        if(IsWall(c))return true;
+        foreach(var candidate in Physics2D.OverlapBoxAll(position,size,0f,groundLayer))if(IsWall(candidate))return true;
+        return false;
+    }
+
     private void doWallCheck()
     {
         isTouchingWallLeft = false;
@@ -1688,8 +1827,8 @@ public class JonCharacterController : MonoBehaviour
             return;
         }
 
-        isTouchingWallLeft = Physics2D.OverlapBox(GetWallCheckCenter(Vector2.left), wallCheckSize, 0f, groundLayer) != null;
-        isTouchingWallRight = Physics2D.OverlapBox(GetWallCheckCenter(Vector2.right), wallCheckSize, 0f, groundLayer) != null;
+        isTouchingWallLeft = HasSolidWallContact(GetWallCheckCenter(Vector2.left),wallCheckSize);
+        isTouchingWallRight = HasSolidWallContact(GetWallCheckCenter(Vector2.right),wallCheckSize);
 
         int currentWallDirection = 0;
         if (isTouchingWallLeft && !isTouchingWallRight)

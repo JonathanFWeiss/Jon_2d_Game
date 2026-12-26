@@ -14,9 +14,11 @@ public class GroundCrow : GroundPersuerEnemy
 
     private Collider2D bodyCollider;
     private float nextHopTime;
+    private ThematicWildlifeArt thematicArt;
 
     protected override void Awake()
     {
+        thematicArt=ThematicWildlifeArt.Attach(this,true);
         base.Awake();
         bodyCollider = GetComponent<Collider2D>();
         coinDropCount = 3;
@@ -37,11 +39,14 @@ public class GroundCrow : GroundPersuerEnemy
         rb2d.linearVelocity = new Vector2(rb2d.linearVelocity.x + velocityChange, rb2d.linearVelocity.y);
 
 
-        if (Time.fixedTime < nextHopTime || !IsGroundedForHop())
+        bool grounded=IsGroundedForHop();
+        if(thematicArt!=null)thematicArt.HopAnticipation=grounded&&nextHopTime-Time.fixedTime<=.32f;
+        if (Time.fixedTime < nextHopTime || !grounded)
         {
             return;
         }
 
+        if(thematicArt!=null)thematicArt.HopAnticipation=false;
         rb2d.linearVelocity = new Vector2(0f, rb2d.linearVelocity.y);
         rb2d.AddForce(
             new Vector2(facingDirection * hopForwardImpulse, hopUpwardImpulse),

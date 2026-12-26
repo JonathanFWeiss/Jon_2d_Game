@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Hazard-3-5bd584205744
+  m_Shader: {fileID: 4800000, guid: c49fdc10dacc8ea44a3f9c11208964f5, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AlphaTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SurfaceTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _EnableExternalAlpha: 0
+    - _Height: 2.0605922
+    - _LocalHalfWidth: 0.5
+    - _LocalHeight: 1
+    - _LocalMinY: -0.5
+    - _Mode: 3
+    - _TopY: 64.37029
+    - _WallCenterX: 0
+    - _ZWrite: 0
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Deep: {r: 0.12, g: 0.015, b: 0.025, a: 0.97}
+    - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
+    - _Rim: {r: 1, g: 0.83, b: 0.35, a: 1}
+    - _Shallow: {r: 0.96, g: 0.25, b: 0.05, a: 0.97}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1,0 +1,11 @@
+Tools/Adventure QA/Smoke Test Equalization Recovery and Combat
+Tools/Scene Map/Smoke Test Aqueduct Flood and Combat
+Tools/Scene Map/Smoke Test Aqueduct Drain and High Routes
+Tools/Adventure QA/Smoke Test Quiet Acre Continuous Combat
+Tools/Adventure QA/Smoke Test Quiet Acre High Lookout
+Tools/Adventure QA/Smoke Test Bell Foundry Combat
+Tools/Adventure QA/Smoke Test Bell Foundry Routes
+Tools/Adventure QA/Smoke Test Roofworks Combat and Main Roofs
+Tools/Adventure QA/Smoke Test Roofworks Ropewalk and Bridge
+Tools/Scene Map/Smoke Test Tether Spire Combat and Lift
+Tools/Scene Map/Smoke Test Tether Spire Wheel and Summit

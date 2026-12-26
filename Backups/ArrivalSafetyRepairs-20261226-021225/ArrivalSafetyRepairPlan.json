@@ -1,0 +1,276 @@
+{
+  "moves": [
+    {
+      "from": {
+        "z": 0,
+        "y": 1.74,
+        "x": "-37"
+      },
+      "kind": "rest",
+      "scene": "DropfieldAirmailYards",
+      "why": "Recover on the measured western gully entry bank rather than directly among the hounds; keep the original gully combat.",
+      "name": "West catch gully rest",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 2.74,
+        "x": "-48.8"
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 12.74,
+        "x": "-27.5"
+      },
+      "kind": "rest",
+      "scene": "DropfieldAirmailYards",
+      "why": "Use the supported left end of the existing landing with the Warden at the opposing end.",
+      "name": "West landing rest",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 12.74,
+        "x": "-33.15"
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 12.25,
+        "x": "-27"
+      },
+      "kind": "enemy",
+      "scene": "DropfieldAirmailYards",
+      "why": "Retain the exact Warden encounter on the same landing but outside the relocated recovery alert range.",
+      "name": "West landing Warden",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 12.25,
+        "x": "-24.8"
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 1.74,
+        "x": 0
+      },
+      "kind": "rest",
+      "scene": "DropfieldAirmailYards",
+      "why": "Measured clear east lip within the same catch gully, outside Warden swoop range.",
+      "name": "East catch gully rest",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 1.74,
+        "x": 9.95
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 26.74,
+        "x": 42
+      },
+      "kind": "rest",
+      "scene": "DropfieldAirmailYards",
+      "why": "Measured nearby ridge approach shelf outside Signal Ridge Warden range, preserving the upper route.",
+      "name": "Upper ridge rest",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 24.74,
+        "x": 32.05
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 46.25,
+        "x": "-15.5"
+      },
+      "kind": "enemy",
+      "scene": "DropfieldAirmailYards",
+      "why": "Keep the guard on the preceding high mail shelf with local patrol, clear the gantry rest.",
+      "name": "Lost letters upper sentry",
+      "leash": 0.7,
+      "to": {
+        "z": 0,
+        "y": 44.25,
+        "x": "-23"
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 59.35,
+        "x": "-23.5"
+      },
+      "kind": "enemy",
+      "scene": "DropfieldTetherSpire",
+      "why": "Put the Warden on the adjacent approach ledge outside both linked Observatory arrivals; preserve enemy and door.",
+      "name": "Observatory Warden",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 56.35,
+        "x": "-32.8"
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 54.25,
+        "x": "-52.5"
+      },
+      "kind": "enemy",
+      "scene": "DropfieldTetherSpire",
+      "why": "Place the warrior on the earlier vane ascent shelf, bounded away from the upper launch rest.",
+      "name": "Vane approach lookout",
+      "leash": 1,
+      "to": {
+        "z": 0,
+        "y": 52.25,
+        "x": "-45"
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 16.25,
+        "x": "-20"
+      },
+      "kind": "enemy",
+      "scene": "DropfieldTetherSpire",
+      "why": "Keep the hound as a switchback approach encounter on the prior supported ledge instead of on the rest.",
+      "name": "East landing runner",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 14.25,
+        "x": "-29.5"
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 20.74,
+        "x": "-73"
+      },
+      "kind": "rest",
+      "scene": "GarrisonRoofworks",
+      "why": "Measured clear loft landing beyond Ticker range; no route gate moved.",
+      "name": "Maintenance loft rest",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 22.74,
+        "x": "-64.5"
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 46.25,
+        "x": "-36"
+      },
+      "kind": "enemy",
+      "scene": "GarrisonRoofworks",
+      "why": "Maintain the high-route encounter on the neighboring terrace but contain pursuit away from safe rooftop rest.",
+      "name": "Roof terrace raider",
+      "leash": 1,
+      "to": {
+        "z": 0,
+        "y": 48.25,
+        "x": "-45"
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 28.25,
+        "x": "-4.5"
+      },
+      "kind": "enemy",
+      "scene": "CastleBrokenAqueduct",
+      "why": "Move the crawler to an adjacent separate aqueduct shelf while preserving the original cache and Observatory rest.",
+      "name": "Observatory shellback",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 26.25,
+        "x": 5
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 2.25,
+        "x": "-32"
+      },
+      "kind": "enemy",
+      "scene": "YeastProofingCarousel",
+      "why": "Move the crawler away from catch aisle recovery onto the independent supported service shelf.",
+      "name": "Catch aisle crawlers",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 6.25,
+        "x": "-20.5"
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 2.25,
+        "x": 29
+      },
+      "kind": "enemy",
+      "scene": "YeastProofingCarousel",
+      "why": "Retain the stationary bell combat on the east floor but separate its 5.6-unit attack range from the rest.",
+      "name": "Carousel recovery Ticker",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 2.25,
+        "x": 35
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 14.75,
+        "x": "-28"
+      },
+      "kind": "enemy",
+      "scene": "ArchiveIndexVault",
+      "why": "Keep the moth on the existing middle ledge but outside the opposing recovery pocket.",
+      "name": "Middle Blot Moth",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 14.75,
+        "x": "-30.6"
+      }
+    },
+    {
+      "from": {
+        "z": 0,
+        "y": 14.74,
+        "x": "-29.7"
+      },
+      "kind": "rest",
+      "scene": "ArchiveIndexVault",
+      "why": "Use measured clear end of the same middle ledge, beyond the relocated moth alert band; preserve older checkpoint save.",
+      "name": "Middle index rest",
+      "leash": "-1",
+      "to": {
+        "z": 0,
+        "y": 14.74,
+        "x": "-24.1"
+      }
+    }
+  ]
+}

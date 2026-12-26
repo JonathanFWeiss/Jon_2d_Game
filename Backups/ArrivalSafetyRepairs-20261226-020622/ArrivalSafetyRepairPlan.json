@@ -1,0 +1,106 @@
+{
+  "moves": [
+    {
+      "from": {
+        "x": 36,
+        "z": 0,
+        "y": 28.25
+      },
+      "name": "Upper return sentry",
+      "to": {
+        "x": 27.2,
+        "z": 0,
+        "y": 26.25
+      },
+      "kind": "enemy",
+      "scene": "SyrupworksDecantingGallery",
+      "leash": 1.0,
+      "why": "Remove immediate pursuit from both the fatal Pump Hall doorway and rest. Keep the warrior as a genuine encounter on the adjacent approach shelf with a bounded patrol."
+    },
+    {
+      "from": {
+        "x": -56,
+        "z": 0,
+        "y": 2.3
+      },
+      "name": "Late west guard",
+      "to": {
+        "x": -61.0,
+        "z": 0,
+        "y": 2.3
+      },
+      "kind": "enemy",
+      "scene": "SyrupworksDecantingGallery",
+      "leash": 1.5,
+      "why": "Keep the guard on the lower west approach while separating its pursuit territory from the Decanter retry beacon."
+    },
+    {
+      "from": {
+        "x": -75,
+        "z": 0,
+        "y": 4.3
+      },
+      "name": "West floor scavengers",
+      "to": {
+        "x": -81,
+        "z": 0,
+        "y": 2.3
+      },
+      "kind": "enemy",
+      "scene": "SyrupworksDecantingGallery",
+      "leash": -1,
+      "why": "Move the existing crawler encounter off the raised West lower rest platform and onto its nearby lower approach without moving the cache or rest."
+    },
+    {
+      "from": {
+        "z": 0,
+        "x": 25,
+        "y": 34.25
+      },
+      "scene": "ArchiveSealedBindery",
+      "kind": "enemy",
+      "to": {
+        "z": 0,
+        "x": 17,
+        "y": 32.25
+      },
+      "leash": 1.0,
+      "why": "Three independently observed unsafe arrivals share this upper guard. Preserve combat on the prior supported reading shelf and separate the return end of the route.",
+      "name": "Upper reading passage guard"
+    },
+    {
+      "from": {
+        "z": 0,
+        "x": 25,
+        "y": 35.25
+      },
+      "scene": "GarrisonBellFoundry",
+      "kind": "enemy",
+      "to": {
+        "z": 0,
+        "x": 17,
+        "y": 33.25
+      },
+      "leash": 1.0,
+      "why": "Keep the guard on the penultimate casting gallery shelf outside the linked door and rest apron.",
+      "name": "Battlements return sentry"
+    },
+    {
+      "from": {
+        "z": 0,
+        "x": 25,
+        "y": 34.25
+      },
+      "scene": "HarvestRejectFoundry",
+      "kind": "enemy",
+      "to": {
+        "z": 0,
+        "x": 17,
+        "y": 32.25
+      },
+      "leash": 1.0,
+      "why": "Keep the guard on the approach ledge to leave the earned return doorway and recovery beacon clear.",
+      "name": "Return shelf guard"
+    }
+  ]
+}

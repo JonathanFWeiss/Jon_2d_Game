@@ -1,0 +1,14 @@
+SyrupworksDecantingGallery|entry|SyrupworksPumpHalltoSyrupworksDecantingGallery
+SyrupworksDecantingGallery|rest|West lower rest
+SyrupworksDecantingGallery|rest|Decanter retry rest
+SyrupworksDecantingGallery|rest|Dry catwalk east rest
+SyrupworksDecantingGallery|rest|Upper transfer rest
+SyrupworksDecantingGallery|rest|Pump Hall return rest
+ArchiveSealedBindery|entry|ArchiveQuillCourttoArchiveSealedBindery
+ArchiveSealedBindery|entry|ArchivePalimpsestStackstoArchiveSealedBindery
+ArchiveSealedBindery|rest|Reading court return rest
+GarrisonBellFoundry|entry|CastleGarrisonBattlementstoGarrisonBellFoundry
+GarrisonBellFoundry|rest|Mold loft rest
+GarrisonBellFoundry|rest|Battlements return rest
+HarvestRejectFoundry|entry|HarvestFreightJunctiontoHarvestRejectFoundry
+HarvestRejectFoundry|rest|Reject return rest

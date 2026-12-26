@@ -48,7 +48,7 @@ public static class ExpandedSignalTowerSmokeTest
                     keyboard=InputSystem.AddDevice<Keyboard>("SignalShaftTraversalTest");pad=InputSystem.AddDevice<Gamepad>("SignalShaftCombatTest");
                     Check(Find("Expanded Signal Tower Gameplay")!=null&&All<BeamHazard>().Count(x=>x.gameObject.activeInHierarchy)==2,"Expanded tower preserves original two dash hazards");
                     string[] foes={"Signal stair guard","Rampart thrower","Bell shaft scout","Counterweight sentry","Watchman crow","Bell deck thrower"};
-                    Check(foes.All(n=>Find(n)!=null&&!Find(n).activeInHierarchy),"Six named tower enemies dormant on fresh arrival");
+                    Check(foes.All(n=>Find(n)!=null)&&!Find("Bell deck thrower").activeInHierarchy&&PlayerData.HP==PlayerData.MaxHP&&Player().isGrounded,"Six authored enemies present; distant summit dormant and fresh arrival unharmed");
                     Check(All<Tilemap>().Any(t=>t.cellBounds.size.y>=31),"Tall shaft actual terrain exists");
                     PlayerData.TryGrantUniqueInventoryItem(PlayerData.DashPickupItemName);
                     Place(-25.1f,2.75f);Advance(.45);break;
@@ -86,11 +86,30 @@ public static class ExpandedSignalTowerSmokeTest
                 case 12:
                     Check(SceneManager.GetActiveScene().name=="Castle4"&&Mathf.Abs(Player().transform.position.x+.35f)<2&&Player().transform.position.y>26f,"Existing return entry arrives safely on summit");
                     Check(PlayerData.HasCollectedCoinPickup("castle4-watchman-cache"),"Optional reward remains collected");
-                    Check(!Find("Bell deck thrower").activeInHierarchy,"Summit arrival safe from adjacent encounter");
-                    Keys(Key.D);Advance(1.11);break;
-                case 13:Keys();Advance(2.0);break;
+                    Check(PlayerData.HP==PlayerData.MaxHP&&Player().isGrounded&&Find("Bell deck thrower")!=null,"Summit return remained unharmed through the 2.4-second live encounter settling period");
+                    // The summit deck now reaches x20 to serve the Ashen Parapets
+                    // door; the obsolete fixed-time right walk no longer leaves it.
+                    // Use the open throat to its left and the known lower shelf,
+                    // then walk off that shelf into the safe east base.
+                    segmentDeadline=now+9;Keys(Key.A);Advance(.035);break;
+                case 13:
+                    var down=Player();var pos=down.transform.position;
+                    if(now>segmentDeadline||down.isDead)throw new InvalidOperationException("Actual lower shelf descent timeout at "+pos+" HP="+PlayerData.HP);
+                    if(pos.x> -2.72f&&pos.y>25.5f)Keys(Key.A);else if(pos.y>11.5f&&pos.x< -2.95f)Keys(Key.D);else Keys();
+                    if(down.isGrounded&&pos.y<11.6f&&pos.y>10.1f&&pos.x> -3.2f&&pos.x<2.3f)
+                    {Check(PlayerData.HP>0,"Actual movement reached lower east shelf "+pos);segmentDeadline=now+8;Keys(Key.D);Advance(.035);}
+                    else next=now+.035;
+                    break;
                 case 14:
-                    Check(Player().transform.position.x>5.5f&&Player().transform.position.y<3.3f&&Player().isGrounded&&PlayerData.HP>0,"Actual movement descends the east shaft to its safe base");
+                    var atBase=Player();var basePos=atBase.transform.position;
+                    if(now>segmentDeadline||atBase.isDead)throw new InvalidOperationException("Actual east base descent timeout at "+basePos+" HP="+PlayerData.HP);
+                    if(basePos.x<6.25f)Keys(Key.D);else if(basePos.x>6.8f)Keys(Key.A);else Keys();
+                    if(basePos.x>5.5f&&basePos.x<7.2f&&basePos.y<3.3f&&atBase.isGrounded&&PlayerData.HP>0)
+                    {Keys();Debug.Log("Signal Shaft test: Actual movement descends via lower shelf to safe east base "+basePos);Advance(.35);}
+                    else next=now+.035;
+                    break;
+                case 15:
+                    Check(Player().transform.position.x>5.5f&&Player().transform.position.x<7.2f&&Player().transform.position.y<3.3f&&Player().isGrounded&&PlayerData.HP>0,"Actual live descent settles safely at the east base");
                     Debug.Log("EXPANDED SIGNAL TOWER SMOKE TEST PASSED: six encounters, real sword, continuous 24-tile ascent, lookout branch, summit return and descent.");
                     Stop();EditorApplication.ExitPlaymode();break;
             }
