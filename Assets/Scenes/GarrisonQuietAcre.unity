@@ -1397,6 +1397,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Second trench rest
       objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -1694,6 +1698,10 @@ PrefabInstance:
     - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
       propertyPath: m_Name
       value: Palisade rest
+      objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2911,6 +2919,10 @@ PrefabInstance:
     - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
       propertyPath: m_Name
       value: First trench rest
+      objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4763,6 +4775,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: High lookout rest
       objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -6010,6 +6026,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: East trench approach
       objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -6228,6 +6248,10 @@ PrefabInstance:
     - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
       propertyPath: m_Name
       value: Crossroads rest
+      objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -22297,6 +22321,10 @@ PrefabInstance:
     - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
       propertyPath: m_Name
       value: Upper lift rest
+      objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

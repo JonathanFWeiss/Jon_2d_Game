@@ -217,6 +217,8 @@ public class MainMenu : MonoBehaviour
         }
 
         PlayerData.Reset();
+        PlayerData.MarkDiscoverableVisibilityTriggered(Draft3StoryRoute.RouteFlag);
+        PlayerData.MarkDiscoverableVisibilityTriggered(Draft3OpeningCinematic.Pending);
         if (!PlayerSaveSystem.TrySaveToSlot(slotNumber))
         {
             ShowNewGameSlotMenu($"Could not create a save in slot {slotNumber}.");

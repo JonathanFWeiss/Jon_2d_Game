@@ -11,12 +11,13 @@ public sealed class ArchiveBlotMoth:EnemyBase
     public float LockedX{get;private set;}
     private float homeX,homeY,deadline,topY,bottomY;
     private SpriteRenderer art;private Vector3 baseScale;private Color baseColor;
-    private SpriteRenderer warning;private GameObject blot;private bool hit;
+    private SpriteRenderer warning,dropArt;private GameObject blot;private bool hit;private float dropStart;
     private JonCharacterController hero;private int groundMask;private static Sprite pixel,inkDrop;
     protected override void Awake()
     {
         base.Awake();rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;homeX=rb2d.position.x;homeY=rb2d.position.y;
         art=GetComponentInChildren<SpriteRenderer>();if(art!=null){baseScale=art.transform.localScale;baseColor=art.color;}groundMask=LayerMask.GetMask("Ground");contactDamage=0;Phase=MothPhase.Hover;
+        BlotMothWingMotion.Install(this,art);RegionalAttackArt.Warm(RegionalAttackArt.Kind.InkSplash);
     }
     protected override void FixedUpdate()
     {
@@ -54,7 +55,7 @@ public sealed class ArchiveBlotMoth:EnemyBase
     {
         if(warning!=null){warning.gameObject.SetActive(false);Destroy(warning.gameObject);warning=null;}
         blot=new GameObject("Falling ink blot");blot.transform.SetParent(transform,true);blot.transform.position=new Vector3(LockedX,topY,0);
-        var dropArt=blot.AddComponent<SpriteRenderer>();dropArt.sprite=InkDrop();dropArt.sortingLayerName="Foreground";dropArt.sortingOrder=4;
+        var flight=new GameObject("Ink drop flight pose");flight.transform.SetParent(blot.transform,false);dropArt=flight.AddComponent<SpriteRenderer>();dropStart=Time.time;dropArt.sprite=InkDrop();dropArt.sortingLayerName="Foreground";dropArt.sortingOrder=4;
         hit=false;Phase=MothPhase.Drop;Appearance(1.12f,.9f,new Color(.90f,.60f,.96f));
     }
     private void UpdateDrop()
@@ -62,14 +63,15 @@ public sealed class ArchiveBlotMoth:EnemyBase
         if(blot==null){Recover();return;}Vector3 p=blot.transform.position;float fromY=p.y;float distance=dropSpeed*Time.deltaTime;
         var obstacle=Physics2D.Raycast(p,Vector2.down,distance+.30f,groundMask);
         p.y=obstacle.collider!=null?obstacle.point.y+.24f:p.y-distance;blot.transform.position=p;var h=hero.transform.position;
+        if(dropArt!=null){float wave=Mathf.Sin((Time.time-dropStart)*22);dropArt.transform.localRotation=Quaternion.Euler(0,0,6*wave);dropArt.transform.localScale=new Vector3(.92f+.08f*wave,1.08f-.06f*wave,1);}
         if(!hit&&Mathf.Abs(h.x-LockedX)<.88f&&h.y<=fromY+1.0f&&h.y>=p.y-1.0f)
         {
-            int before=PlayerData.HP;PlayerData.RemoveHP(1);if(PlayerData.HP<before){hit=true;hero.GetComponent<Rigidbody2D>()?.AddForce(new Vector2(h.x<LockedX?-2:2,1.6f),ForceMode2D.Impulse);}
+            int before=PlayerData.HP;PlayerData.RemoveHP(1);if(PlayerData.LastCombatHitShielded)hit=true;else if(PlayerData.HP<before){hit=true;hero.GetComponent<Rigidbody2D>()?.AddForce(new Vector2(h.x<LockedX?-2:2,1.6f),ForceMode2D.Impulse);}
         }
-        if(obstacle.collider!=null||p.y<bottomY||hit)Recover();
+        if(obstacle.collider!=null||hit){RegionalAttackArt.InkImpact(obstacle.collider!=null?(Vector3)obstacle.point:p);Recover();}else if(p.y<bottomY)Recover();
     }
     private void Recover(){Clear();Phase=MothPhase.Recover;deadline=Time.time+recoverySeconds;}
-    private void Clear(){if(warning!=null){warning.gameObject.SetActive(false);Destroy(warning.gameObject);warning=null;}if(blot!=null){blot.SetActive(false);Destroy(blot);blot=null;}}
+    private void Clear(){if(warning!=null){warning.gameObject.SetActive(false);Destroy(warning.gameObject);warning=null;}if(blot!=null){blot.SetActive(false);Destroy(blot);blot=null;dropArt=null;}}
     private void Appearance(float x,float y,Color color){if(art==null)return;art.transform.localScale=new Vector3(baseScale.x*x,baseScale.y*y,baseScale.z);art.color=color;}
     private static Sprite Pixel(){if(pixel==null)pixel=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,Texture2D.whiteTexture.width,Texture2D.whiteTexture.height),new Vector2(.5f,.5f),Texture2D.whiteTexture.width);return pixel;}
     // Original low-resolution falling ink silhouette; the locked column, hit test,
@@ -92,3 +94,4 @@ public sealed class ArchiveBlotMoth:EnemyBase
         inkDrop=Sprite.Create(texture,new Rect(0,0,w,h),new Vector2(.5f,.5f),24f);inkDrop.name="Original Blot Moth ink drop";return inkDrop;
     }
 }
+

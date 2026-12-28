@@ -54,7 +54,8 @@ public sealed class TimedSteamVent : MonoBehaviour
         Vector3 p=player.transform.position,basePos=transform.position;
         if(Mathf.Abs(p.x-basePos.x)>width*.5f+.2f||p.y<basePos.y-.1f||p.y>basePos.y+height+.2f)return;
         int before=PlayerData.HP;PlayerData.RemoveHP(1);
-        if(PlayerData.HP<before){
+        if(PlayerData.LastCombatHitShielded)hit=true;
+        else if(PlayerData.HP<before){
             hit=true;var body=player.GetComponent<Rigidbody2D>();if(body!=null)body.AddForce(new Vector2(p.x>=basePos.x?2.8f:-2.8f,1.8f),ForceMode2D.Impulse);
         }
     }

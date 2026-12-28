@@ -8,6 +8,7 @@ public sealed class ThematicWildlifeArt : MonoBehaviour
     private static Sprite crustback,crumbHound;
     private SpriteRenderer art;
     private Rigidbody2D body;
+    private WildlifeMotionRig motion;
     private Vector3 baseScale,basePosition;
     private float phase;
     private bool isHound,anticipating;
@@ -62,12 +63,14 @@ public sealed class ThematicWildlifeArt : MonoBehaviour
         controller.art=renderer;controller.body=enemy.GetComponent<Rigidbody2D>();
         controller.baseScale=obj.transform.localScale;controller.basePosition=obj.transform.localPosition;
         controller.isHound=hound;
+        controller.motion=WildlifeMotionRig.Install(renderer,enemy,hound);
         return controller;
     }
     private void LateUpdate()
     {
         if(art==null||body==null||Time.timeScale<=0)return;
         float speed=Mathf.Abs(body.linearVelocity.x);
+        if(motion!=null)motion.Pose(Time.deltaTime,speed,body.linearVelocity.y,anticipating);
         phase+=Time.deltaTime*(isHound?11f:6f)*Mathf.Clamp01(speed/1.5f);
         float pulse=Mathf.Sin(phase)*Mathf.Clamp01(speed/1.5f)*.035f;
         float stretch=isHound?1f+pulse:1f-pulse*.5f;
@@ -81,3 +84,4 @@ public sealed class ThematicWildlifeArt : MonoBehaviour
         art.transform.localPosition=basePosition+Vector3.up*((height-1f)*h*.5f);
     }
 }
+

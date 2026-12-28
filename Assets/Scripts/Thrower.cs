@@ -59,6 +59,11 @@ public class Thrower : GroundStationaryEnemy
     private float nextThrowTime;
     private float nextPlayerSearchTime = float.NegativeInfinity;
     private ThrowState throwState = ThrowState.Ready;
+    private float lastVisualRelease = float.NegativeInfinity;
+    public float VisualWindupProgress => throwState==ThrowState.MovingSpikeBall?Mathf.Clamp01(windupElapsed/Mathf.Max(.01f,windupDuration)):-1f;
+    public float VisualReleaseAge => Time.time-lastVisualRelease;
+    public Vector3 VisualHeldBallLocal => spikeBall!=null?spikeBall.localPosition:Vector3.zero;
+    public bool VisualHeldBallActive => spikeBall!=null&&spikeBall.gameObject.activeInHierarchy;
 
     private void Reset()
     {
@@ -76,6 +81,7 @@ public class Thrower : GroundStationaryEnemy
         startingSpikeBallLocalPosition = spikeBall != null ? spikeBall.localPosition : Vector3.zero;
         ConfigureHeldSpikeBall(true);
         PlayAnimationState(idleAnimationState);
+        try { ThrowerArtMotion.Install(this); } catch(System.Exception e) { Debug.LogWarning("Thrower visual rig fallback: "+e.Message,this);var original=GetComponent<SpriteRenderer>();if(original!=null)original.enabled=true; }
     }
 
     private void Start()
@@ -288,6 +294,7 @@ public class Thrower : GroundStationaryEnemy
         Debug.Log($"{projectile.name} initialized with lifetime {projectileLifetime} and velocity {launchVelocity}.");
 
         ConfigureHeldSpikeBall(false);
+        lastVisualRelease=Time.time;
         Debug.Log($"{gameObject.name} hid held spike ball after spawning projectile.");
     }
 
@@ -505,3 +512,4 @@ public class Thrower : GroundStationaryEnemy
         Gizmos.DrawLine(startPosition, throwPosition);
     }
 }
+

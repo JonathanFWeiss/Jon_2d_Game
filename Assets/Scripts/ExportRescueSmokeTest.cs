@@ -116,9 +116,13 @@ public static class ExportRescueSmokeTest
         Devices();foreach(var spec in new[]{(Catch,"Bank exit recovery",20.74f),(Reflection,"Second bank exit recovery",18.74f)})
         {
             Check(SceneManager.GetActiveScene().name==spec.Item1,"Actual current room "+spec.Item1);foreach(var z in All<EncounterActivationZone>())z.gameObject.SetActive(false);foreach(var e in All<EnemyBase>())e.gameObject.SetActive(false);
-            var cp=All<Checkpoint>().Single(c=>c.name==spec.Item2);Check(Mathf.Abs(cp.transform.position.x-18.2f)<.1f&&cp.FixedRespawnAnchor!=null,"Recovery separated from doorway with explicit anchor");
+            var cp=All<Checkpoint>().Single(CampaignCheckpointAudit.Enabled);var anchor=cp.FixedRespawnAnchor.position;
+            Check(cp.RestoresHealth&&anchor.x<-70&&!All<Checkpoint>().Any(c=>c.name==spec.Item2&&CampaignCheckpointAudit.Enabled(c)),"Only the approved entry rest remains; exit recovery is retired.");
+            Place(anchor.x,anchor.y);yield return .8;var data=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(data);
+            Check(data.hasCheckpointRespawnPosition&&data.checkpointRespawnSceneName==spec.Item1&&Vector2.Distance(data.checkpointRespawnPosition,anchor)<.2f,"Actual entry rest records fixed anchor.");
             Place(23f,spec.Item3);yield return 1.2;PlayerData.RemoveHP(1);Check(PlayerData.HP==PlayerData.MaxHP-1,"Injured hero on exit shelf");foreach(var w in Move(18.2f,spec.Item3,false,true))yield return w;
-            var data=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(data);Check(PlayerData.HP==PlayerData.MaxHP&&cp.GetComponent<CheckpointBeaconVisual>().IsCurrentCheckpoint&&data.checkpointRespawnSceneName==spec.Item1&&Vector2.Distance(data.checkpointRespawnPosition,cp.FixedRespawnAnchor.position)<.2f,"Actual moved beacon heals and records fixed anchor");yield return 1.15;PlayerData.RemoveHP(PlayerData.MaxHP);foreach(var w in Until(()=>PlayerData.HP==PlayerData.MaxHP&&Hero()!=null&&Hero().isGrounded,12,"Actual respawn at moved beacon"))yield return w;Check(Vector2.Distance(Hero().transform.position,data.checkpointRespawnPosition)<1,"Moved anchor safe on real exit shelf");
+            GameMaster.WriteCheckpointSaveData(data);Check(PlayerData.HP==PlayerData.MaxHP-1&&data.checkpointRespawnSceneName==spec.Item1&&Vector2.Distance(data.checkpointRespawnPosition,anchor)<.2f,"Crossing retired exit recovery neither heals nor updates checkpoint.");
+            yield return 1.15;int handle=SceneManager.GetActiveScene().handle;PlayerData.RemoveHP(PlayerData.MaxHP);foreach(var w in Until(()=>SceneManager.GetActiveScene().handle!=handle&&PlayerData.HP==PlayerData.MaxHP&&Hero()!=null&&Hero().isGrounded,12,"Actual respawn at sole entry rest"))yield return w;Check(Vector2.Distance(Hero().transform.position,anchor)<1,"Actual full retry returns to entry, not exit shelf.");
             if(spec.Item1==Catch){PlayerData.TryGrantUniqueInventoryItem(ExportRescueBank.BankOneItem);Place(29,22.74f);yield return .4;foreach(var w in Interact())yield return w;yield return 2.4;}
         }
     }

@@ -1,0 +1,43 @@
+$ErrorActionPreference='Stop';Set-Location -LiteralPath 'C:\Users\jonat\2d Stickman\Jon_2d_Game';$utf=New-Object System.Text.UTF8Encoding($false);$writes=@{};function ReplaceExactly([string]$s,[string]$a,[string]$b){if(([regex]::Matches($s,[regex]::Escape($a))).Count -ne 1){throw "Unexpected anchor count: $a"};return $s.Replace($a,$b)};
+$p='Assets\Scripts\Draft3StoryRoute.cs';$s=[IO.File]::ReadAllText((Join-Path (Get-Location) $p)).Replace("`r`n","`n");
+$s=ReplaceExactly $s '    public static bool HasStoryGate(string from,string to)=>Enabled&&IsStoryGate(from,to);' '    public static bool IsAgnesShortcut(string from,string to)=>
+        (from=="CastleStart"&&to=="ExportCatchWorks")||(from=="ExportCatchWorks"&&to=="CastleStart");
+    public static bool HasStoryGate(string from,string to)=>IsAgnesShortcut(from,to)||Enabled&&IsStoryGate(from,to);';
+$s=ReplaceExactly $s '        => (from=="CastleStart"&&to=="Castle2")' '        => IsAgnesShortcut(from,to)||(from=="CastleStart"&&to=="Castle2")';
+$s=ReplaceExactly $s '        if(!flag(RouteFlag)||!IsStoryGate(from,to)) return "";' '        if(IsAgnesShortcut(from,to))
+        {
+            if(!flag(RouteFlag)||!flag(Draft3AgnesLaterVisit.SpanDown)||!item(Draft3AgnesLaterVisit.ShortcutPermit))
+                return "Free Agnes and lower the old service span";
+            if(!item(ExportRescueBank.DiversionItem))return "Complete the final district diversion first";
+            return "";
+        }
+        if(!flag(RouteFlag)||!IsStoryGate(from,to)) return "";';
+$s=ReplaceExactly $s '        // Room chart labels are the canonical display names from the same graph.' '        // Room chart labels are the canonical display names from the same graph.
+        foreach(var to in new[]{"CastleStart","ExportCatchWorks"})
+            if(SceneMapOverlay.GetDisplaySceneName(to)==label&&IsAgnesShortcut(from,to))
+                return IsLocked(from,to,original);';
+$s=ReplaceExactly $s '        if(!flag(RouteFlag))return track!=MillerTrack&&track!=Draft3CivilInterval.Track;' '        bool lateAgnes=track==Draft3AgnesLaterVisit.EveningTrack||track==Draft3AgnesLaterVisit.HobTrack||
+            track==Draft3AgnesLaterVisit.ReturnTrack||track==Draft3AgnesLaterVisit.FrontTrack||track==Draft3AgnesLaterVisit.CriticTrack;
+        if(!flag(RouteFlag))return !lateAgnes&&track!=MillerTrack&&track!=Draft3CivilInterval.Track;';
+$s=ReplaceExactly $s '            case "agnes-near-bank":' '            case Draft3AgnesLaterVisit.EveningTrack:return flag("conversation:agnes-far-bank:agnes-first-crossing:complete")&&
+                item(MillhandPullSwitch.AbilityItemName)&&item(MarginLensPickup.ItemName)&&item(PlayerData.SecondWindItemName);
+            case Draft3AgnesLaterVisit.HobTrack:return flag(Draft3AgnesLaterVisit.SpanDown)&&item(Draft3AgnesLaterVisit.ShortcutPermit)&&flag(Draft3AgnesMoatArrival.Arrived);
+            case Draft3AgnesLaterVisit.ReturnTrack:return flag(Draft3AgnesLaterVisit.Hired);
+            case Draft3AgnesLaterVisit.FrontTrack:return flag(Draft3AgnesLaterVisit.Returned);
+            case Draft3AgnesLaterVisit.CriticTrack:return flag(Draft3AgnesLaterVisit.FrontDone)&&
+                (beat=="five-stars"||!flag("agnes-final-crossing-complete"));
+            case "agnes-near-bank":';
+$writes[$p]=$s;
+$p='Assets\Scripts\PersistentConversation.cs';$s=[IO.File]::ReadAllText((Join-Path (Get-Location) $p)).Replace("`r`n","`n");
+$s=ReplaceExactly $s '            var agnesStage=GetComponent<Draft3AgnesSpurStage>();' '            var laterAgnes=GetComponent<Draft3AgnesLaterScenicStage>();
+            if(laterAgnes!=null&&!laterAgnes.CanAdvance(ActiveBeatId,ActiveLineId))return;
+            var agnesStage=GetComponent<Draft3AgnesSpurStage>();';
+$s=ReplaceExactly $s '            else if(GetComponent<Draft3AgnesSpurStage>() is Draft3AgnesSpurStage agnes&&!agnes.CanAdvance(ActiveBeatId,ActiveLineId))' '            else if(GetComponent<Draft3AgnesLaterScenicStage>() is Draft3AgnesLaterScenicStage later&&!later.CanAdvance(ActiveBeatId,ActiveLineId))footerLabel.text="Watch the scene   |   Walk away to pause";
+            else if(GetComponent<Draft3AgnesSpurStage>() is Draft3AgnesSpurStage agnes&&!agnes.CanAdvance(ActiveBeatId,ActiveLineId))';
+$writes[$p]=$s;
+$p='Assets\Scripts\AdventureRegressionSuite.cs';$s=[IO.File]::ReadAllText((Join-Path (Get-Location) $p)).Replace("`r`n","`n");$s=ReplaceExactly $s 'static Test[] Tests=>Get("Mode")=="draft3-pip-locations"?' 'static Test[] Tests=>Get("Mode")=="draft3-agnes-later"?new[]{new Test("CastleStart","Tools/Scene Map/Smoke Test Agnes Later Physical Story","DRAFT3 AGNES LATER SMOKE TEST",250),new Test("CastleStart","Tools/Scene Map/Smoke Test Agnes Later Aim Story","DRAFT3 AGNES LATER AIM SMOKE TEST",250)}:Get("Mode")=="draft3-pip-locations"?';$s=ReplaceExactly $s '    static void StartStrictPipLocations()=>Start("draft3-pip-locations");' '    static void StartStrictPipLocations()=>Start("draft3-pip-locations");
+    [MenuItem("Tools/Draft 3 Opening/Run Later Agnes Physical Source")]
+    static void StartLaterAgnesSource()=>Start("draft3-agnes-later");';$writes[$p]=$s;
+$newFiles=@('Draft3AgnesLaterVisit','Draft3AgnesLaterAuthoring','Draft3AgnesLaterScenicStage','Draft3AgnesPaperHat','Draft3AgnesShortcutPresence','Draft3AgnesTollbooth','Draft3AgnesMoatArrival','Draft3AgnesLaterSmokeTest'); foreach($n in $newFiles){if(Test-Path -LiteralPath ("Assets\Scripts\"+$n+".cs")){throw "Already integrated $n"};if(!(Test-Path -LiteralPath ("Docs\"+$n+".cs.stage"))){throw "Missing stage $n"}};
+$catalogPath='Assets\Resources\ConversationCatalog.json';$originalText=[IO.File]::ReadAllText((Join-Path (Get-Location) $catalogPath));$oldCatalog=$originalText|ConvertFrom-Json;$newCatalog=[IO.File]::ReadAllText((Join-Path (Get-Location) 'Docs\Draft3AgnesLaterSourceTracks.json.stage'))|ConvertFrom-Json;$oldCount=$oldCatalog.tracks.Count;foreach($track in $newCatalog.tracks){if($oldCatalog.tracks.id -contains $track.id){throw "Duplicate track $($track.id)"}};$oldJson=@($oldCatalog.tracks|ForEach-Object {$_|ConvertTo-Json -Depth 30 -Compress});$oldCatalog.tracks=@($oldCatalog.tracks)+@($newCatalog.tracks);$merged=$oldCatalog|ConvertTo-Json -Depth 30;$test=$merged|ConvertFrom-Json;if($test.tracks.Count -ne $oldCount+$newCatalog.tracks.Count){throw 'Bad merged track count'};for($i=0;$i -lt $oldCount;$i++){if(($test.tracks[$i]|ConvertTo-Json -Depth 30 -Compress) -cne $oldJson[$i]){throw "Original dialogue changed $i"}};$writes[$catalogPath]=$merged;
+$backup=Join-Path 'Backups' ('Draft3AgnesLaterIntegration-'+(Get-Date -Format 'yyyyMMdd-HHmmss'));New-Item -ItemType Directory -Path $backup|Out-Null;foreach($p in $writes.Keys){Copy-Item -LiteralPath $p -Destination (Join-Path $backup (Split-Path -Leaf $p))};foreach($p in $writes.Keys){[IO.File]::WriteAllText((Join-Path (Get-Location) $p),$writes[$p],$utf)};foreach($n in $newFiles){Copy-Item -LiteralPath ("Docs\"+$n+".cs.stage") -Destination ("Assets\Scripts\"+$n+".cs")};Write-Output ('Integrated staged source 11/12/G4/G5 files; original tracks byte-semantically verified; backup '+$backup+'. No scenes authored yet. Compile and run actual author menu in Edit Mode only.');

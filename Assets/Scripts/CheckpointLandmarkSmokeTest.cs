@@ -19,8 +19,7 @@ public static class CheckpointLandmarkSmokeTest
     static JonCharacterController Hero()=>UnityEngine.Object.FindAnyObjectByType<JonCharacterController>();
     static Checkpoint FindTarget()=>SceneManager.GetActiveScene().GetRootGameObjects()
         .SelectMany(g=>g.GetComponentsInChildren<Checkpoint>(true))
-        .Where(c=>c.RestoresHealth==rest && c.GetComponent<CheckpointBeaconVisual>()!=null&&(scene!="HarvestStampingGallery"||c.name=="Cutoff landing rest"))
-        .OrderBy(c=>c.transform.position.x).First();
+        .Single(c=>CampaignCheckpointAudit.Enabled(c)&&c.RestoresHealth==rest&&c.GetComponent<CheckpointBeaconVisual>()!=null);
     [MenuItem("Tools/Room Design/Smoke Test Checkpoint Landmarks")]
     static void Begin()
     {
@@ -43,13 +42,13 @@ public static class CheckpointLandmarkSmokeTest
                     target=FindTarget();var visual=target.GetComponent<CheckpointBeaconVisual>();
                     Check(visual.Ready&&visual.IsRest==rest&&visual.VisibleRole.StartsWith(rest?"REST":"RECOVERY"),"correct visible role");
                     Check(target.GetComponent<SpriteRenderer>().sprite==null&&!target.GetComponent<SpriteRenderer>().enabled,"root has no star");
-                    Place(target.transform.position.x+(scene=="HarvestStampingGallery"?5.5f:-5.5f),scene=="HarvestStampingGallery"?40.74f:rest?2.74f:2.25f);
+                    Place(target.transform.position.x-5.5f,target.FixedRespawnAnchor!=null?target.FixedRespawnAnchor.position.y:2.74f);
                     PlayerData.RemoveHP(1);Advance(1.15);break;
                 case 1:
                     Check(Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP-1,"injured hero safely grounded");
-                    Keys(scene=="HarvestStampingGallery"?Key.A:Key.D);Advance(.05);break;
+                    Keys(Key.D);Advance(.05);break;
                 case 2:
-                    if(!target.GetComponent<CheckpointBeaconVisual>().IsCurrentCheckpoint&&(scene=="HarvestStampingGallery"?Hero().transform.position.x>target.transform.position.x-1.4f:Hero().transform.position.x<target.transform.position.x+1.4f)){next=now+.04;break;}
+                    if(!target.GetComponent<CheckpointBeaconVisual>().IsCurrentCheckpoint&&Hero().transform.position.x<target.transform.position.x+1.4f){next=now+.04;break;}
                     Keys();Advance(.5);break;
                 case 3:
                     var marker=target.GetComponent<CheckpointBeaconVisual>();

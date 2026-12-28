@@ -15,6 +15,8 @@ public static class SkyArchiveSmokeTest
     private static Keyboard keyboard;
     private static PogoableObject jelly;
     private static float initialPogoY;
+    private static double pogoDeadline;
+    private static bool pogoSent;
 
     [MenuItem("Tools/Opening Chapter/Smoke Test Sky Archive")]
     private static void StartTest()
@@ -56,15 +58,25 @@ public static class SkyArchiveSmokeTest
                     MovePlayer(jelly.transform.position.x, jelly.transform.position.y + 2.9f);
                     initialPogoY = Player().transform.position.y;
                     Debug.Log($"Pogo setup: player={Player().transform.position}, grounded={Player().isGrounded}, jelly={jelly.transform.position}, move={InputSystem.actions.FindAction("Move").ReadValue<Vector2>()}");
-                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Q));
-                    InputSystem.Update();
-                    Advance(0.2);
+                    // Sample the real impulse while it is rising rather than
+                    // relying on a fixed wall-clock delay that can skip the apex.
+                    Time.timeScale=.35f;
+                    pogoDeadline=EditorApplication.timeSinceStartup+4;
+                    pogoSent=false;InputSystem.QueueStateEvent(keyboard,new KeyboardState());InputSystem.Update();
+                    Advance(0.008);
                     break;
                 case 2:
-                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                    if(!pogoSent)
+                    {
+                        if(Player().isGrounded){if(EditorApplication.timeSinceStartup>pogoDeadline)throw new InvalidOperationException("Initial real physics never left ground");nextStep=EditorApplication.timeSinceStartup+.008;break;}
+                        InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.Q));InputSystem.Update();pogoSent=true;nextStep=EditorApplication.timeSinceStartup+.008;break;
+                    }
+                    if(jelly.hp>0||Player().transform.position.y<=initialPogoY+.4f||Player().GetComponent<Rigidbody2D>().linearVelocity.y<=0)
+                    {if(EditorApplication.timeSinceStartup>pogoDeadline)throw new InvalidOperationException("No actual rising jelly bounce: player="+Player().transform.position+", hp="+jelly.hp+", vy="+Player().GetComponent<Rigidbody2D>().linearVelocity.y);nextStep=EditorApplication.timeSinceStartup+.008;break;}
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());InputSystem.Update();Time.timeScale=1;
                     Debug.Log($"Pogo outcome: starting Y={initialPogoY}, player={Player().transform.position}, vy={Player().GetComponent<Rigidbody2D>().linearVelocity.y}, jelly hp={jelly.hp}, Q pressed={keyboard.qKey.isPressed}, move={InputSystem.actions.FindAction("Move").ReadValue<Vector2>()}");
                     Assert(Player().transform.position.y > initialPogoY + 0.4f &&
-                        Player().GetComponent<Rigidbody2D>().linearVelocity.y > 0,
+                        Player().GetComponent<Rigidbody2D>().linearVelocity.y > 0 && jelly.hp==0,
                         "Real keyboard Pogo action bounces off the jelly");
                     Advance(1.2);
                     break;
@@ -170,7 +182,7 @@ public static class SkyArchiveSmokeTest
         if (keyboard != null && keyboard.added)
             InputSystem.RemoveDevice(keyboard);
         keyboard = null;
-        running = false;
+        running = false;Time.timeScale=1;
     }
 }
 #endif

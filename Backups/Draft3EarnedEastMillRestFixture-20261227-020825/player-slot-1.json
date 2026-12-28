@@ -1,0 +1,192 @@
+{
+    "version": 7,
+    "slotNumber": 1,
+    "savedAtUtc": "2026-12-27T07:08:21.9337588Z",
+    "coins": 138,
+    "energy": 20,
+    "hp": 3,
+    "hasCheckpointRespawnPosition": true,
+    "checkpointRespawnSceneName": "GarrisonEastMillRoof",
+    "checkpointRespawnPosition": {
+        "x": -49.5,
+        "y": 2.739999771118164,
+        "z": 0.0
+    },
+    "inventoryItems": [
+        {
+            "itemName": "DashPickup",
+            "count": 1
+        },
+        {
+            "itemName": "QuietAcreReturnPermit",
+            "count": 1
+        },
+        {
+            "itemName": "WallJumpPickup",
+            "count": 1
+        }
+    ],
+    "completedGauntletKeys": [
+        "Assets/Scenes/Castle3.unity/Gauntlet Room@center(-38.03,7.44)/size(29.57,12.40)",
+        "Assets/Scenes/Castle3.unity/Gauntlet Room[20]",
+        "Assets/Scenes/CastleStart.unity/Gauntlet Room@center(64.48,9.45)/size(16.86,10.70)",
+        "Assets/Scenes/CastleStart.unity/Gauntlet Room[18]",
+        "Castle3/Gauntlet Room@center(-38.03,7.44)/size(29.57,12.40)",
+        "Castle3/Gauntlet Room[20]",
+        "CastleStart/Gauntlet Room@center(64.48,9.45)/size(16.86,10.70)",
+        "CastleStart/Gauntlet Room[18]",
+        "castle3-first-stack"
+    ],
+    "triggeredDiscoverableVisibilityKeys": [
+        "conversation:agnes-near-bank:agnes-spur:complete",
+        "conversation:king-contract:the-employer:complete",
+        "conversation:king-contract:the-employer:line:01",
+        "conversation:king-contract:the-employer:line:02",
+        "conversation:king-contract:the-employer:line:03",
+        "conversation:king-contract:the-employer:line:04",
+        "conversation:king-contract:the-employer:line:05",
+        "conversation:king-contract:the-employer:line:06",
+        "conversation:king-contract:the-employer:line:07",
+        "conversation:king-contract:the-employer:line:08",
+        "conversation:king-contract:the-employer:line:09",
+        "conversation:king-contract:the-employer:line:10",
+        "conversation:king-contract:the-employer:line:11",
+        "conversation:king-contract:the-employer:line:12",
+        "conversation:king-contract:the-employer:line:13",
+        "conversation:king-contract:the-employer:line:14",
+        "conversation:king-contract:the-employer:line:15",
+        "conversation:king-contract:the-employer:line:16",
+        "conversation:king-contract:the-employer:line:17",
+        "conversation:king-contract:the-employer:line:18",
+        "conversation:king-contract:the-employer:line:19",
+        "conversation:king-contract:the-employer:line:20",
+        "conversation:king-contract:the-employer:line:21",
+        "conversation:king-contract:the-employer:line:22",
+        "conversation:king-contract:the-employer:line:23",
+        "conversation:pip-quiet-acre:the-quiet-acre:complete",
+        "conversation:pip-quiet-acre:the-quiet-acre:line:01",
+        "conversation:pip-quiet-acre:the-quiet-acre:line:02",
+        "conversation:pip-quiet-acre:the-quiet-acre:line:03",
+        "conversation:pip-quiet-acre:the-quiet-acre:line:04",
+        "conversation:pip-quiet-acre:the-quiet-acre:line:05",
+        "conversation:pip-quiet-acre:the-quiet-acre:line:06",
+        "draft3-main-route-v1",
+        "draft3-opening-cinematic-complete",
+        "king-contract-signed",
+        "story-journal:glaze-briefing",
+        "story-journal:king-contract-letter",
+        "story-journal:quiet-acre-missing-fallen"
+    ],
+    "collectedHealthPickupIds": [],
+    "collectedCoinPickupIds": [
+        "castle-arrival-coin-01",
+        "castle-arrival-coin-02",
+        "castle-arrival-coin-03",
+        "castlestart-former-dash-cache-01",
+        "east-mill-west",
+        "garrison-battlement-trench",
+        "quiet-acre-east",
+        "quiet-acre-west"
+    ],
+    "visitedSceneNames": [
+        "Castle2",
+        "Castle3",
+        "Castle6",
+        "CastleGarrisonBattlements",
+        "CastleMillAnnex",
+        "CastleStart",
+        "GarrisonEastMillRoof",
+        "GarrisonQuietAcre"
+    ],
+    "legacyUnassignedHealthCredits": 0,
+    "bestiaryEntries": [
+        {
+            "speciesId": "beetle",
+            "defeated": 7
+        },
+        {
+            "speciesId": "ground-crow",
+            "defeated": 1
+        },
+        {
+            "speciesId": "pancake-warrior",
+            "defeated": 23
+        },
+        {
+            "speciesId": "pancake-thrower",
+            "defeated": 9
+        },
+        {
+            "speciesId": "pancake-jetpack",
+            "defeated": 4
+        },
+        {
+            "speciesId": "stack-warrior",
+            "defeated": 1
+        },
+        {
+            "speciesId": "brindle-drop-captain",
+            "defeated": 0
+        }
+    ],
+    "bestiaryBossEncounters": [
+        "stack-warrior:Castle3"
+    ],
+    "exploredMapCellIds": [
+        "Castle2|-2|0",
+        "Castle2|-2|1",
+        "Castle2|-3|0",
+        "Castle2|-3|1",
+        "Castle2|-4|0",
+        "Castle2|-5|0",
+        "Castle3|-2|0",
+        "Castle3|-3|0",
+        "Castle3|-4|0",
+        "Castle3|-5|0",
+        "Castle6|-1|0",
+        "Castle6|-2|0",
+        "Castle6|-3|0",
+        "Castle6|-4|0",
+        "Castle6|-5|0",
+        "CastleGarrisonBattlements|-1|0",
+        "CastleGarrisonBattlements|-2|0",
+        "CastleGarrisonBattlements|-3|-1",
+        "CastleGarrisonBattlements|-3|0",
+        "CastleGarrisonBattlements|-4|0",
+        "CastleGarrisonBattlements|-5|0",
+        "CastleGarrisonBattlements|0|0",
+        "CastleGarrisonBattlements|1|0",
+        "CastleGarrisonBattlements|2|0",
+        "CastleMillAnnex|-2|0",
+        "CastleMillAnnex|-3|0",
+        "CastleMillAnnex|-4|0",
+        "CastleStart|-1|0",
+        "CastleStart|-1|1",
+        "CastleStart|-2|0",
+        "CastleStart|-2|1",
+        "CastleStart|-3|0",
+        "CastleStart|-4|0",
+        "CastleStart|-5|0",
+        "CastleStart|0|0",
+        "CastleStart|0|1",
+        "CastleStart|1|0",
+        "CastleStart|1|1",
+        "CastleStart|2|0",
+        "CastleStart|2|1",
+        "CastleStart|3|0",
+        "GarrisonEastMillRoof|-3|0",
+        "GarrisonEastMillRoof|-4|-1",
+        "GarrisonEastMillRoof|-4|0",
+        "GarrisonQuietAcre|-1|-1",
+        "GarrisonQuietAcre|-1|0",
+        "GarrisonQuietAcre|-2|0",
+        "GarrisonQuietAcre|-3|-1",
+        "GarrisonQuietAcre|-3|0",
+        "GarrisonQuietAcre|-4|0",
+        "GarrisonQuietAcre|-5|0",
+        "GarrisonQuietAcre|0|0",
+        "GarrisonQuietAcre|1|-1",
+        "GarrisonQuietAcre|1|0",
+        "GarrisonQuietAcre|1|1"
+    ]
+}

@@ -49,6 +49,7 @@ public static class StoryJournal
         new Entry("brindle-watch-timetable","Both sides of the watch","East Mill Roof","The captain’s watch carries a timetable with the same East Mill appointment on both sides. He asked Robin to clear his landing and kept count of his thirteen men."),
         new Entry("quiet-acre-missing-fallen","The empty field","Quiet Acre","Pip remembers two fallen Pancakes and can point out an arrow, but the battlefield has been cleared. There is no trace of the soldier at the end of it."),
         new Entry("clean-plate-under-road","A clean plate","Quiet Acre","An anonymous Collector recognized the tune Robin remembers from his mother. The white-covered cart disappeared beneath the road, leaving a brass pull ring."),
+        new Entry("civil-interval-receipt","One replacement","White Cart Road","Brindle was offered one replacement from a punishment company, not a named release for Kit. He returned Julian\u0027s warrant after Robin opened the grate with Millhand."),
         new Entry("julian-grave-warrant","Julian","Donut Garrison","The King paid upkeep for Julian's grave for nine years; it has become a tennis court. He signed a warrant authorizing Robin to open one grave and asked him to keep looking for his boy.")
     };
     public static IReadOnlyList<Entry> Entries => entries;
@@ -151,7 +152,7 @@ public static class StoryJournalOverlay
             VisualElement row = new VisualElement { name = "clue-" + clue.id, pickingMode = PickingMode.Ignore };
             row.style.marginBottom = 6;
             row.style.flexShrink = 0;
-            var title=Text(clue.title + "  |  " + clue.location, 16, new Color(.89f,.84f,.70f), true);title.style.flexShrink=0;row.Add(title);
+            var title=Text(clue.title + "  |  " + (Draft3StoryRoute.Enabled&&clue.id=="miller-wrapper-packing"?"East Mill Roof":clue.location), 16, new Color(.89f,.84f,.70f), true);title.style.flexShrink=0;row.Add(title);
             var note=Text(clue.note, 14, new Color(.77f,.83f,.79f));note.style.marginTop=2;note.style.flexShrink=0;row.Add(note);
             AddRowSeparator(row);
             list.Add(row);

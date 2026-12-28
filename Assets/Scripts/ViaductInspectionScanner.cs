@@ -59,7 +59,7 @@ public sealed class ViaductInspectionScanner : MonoBehaviour
                 if(!HitThisSweep&&p.x>=Mathf.Min(previous,BeamX)-.7f&&p.x<=Mathf.Max(previous,BeamX)+.7f&&p.y>=BeamBottom+.2f&&p.y<=emitterY)
                 {
                     int before=PlayerData.HP;PlayerData.RemoveHP(1);
-                    if(PlayerData.HP<before)HitThisSweep=true;
+                    if(PlayerData.HP<before||PlayerData.LastCombatHitShielded)HitThisSweep=true;
                 }
                 if(Mathf.Abs(BeamX-(direction>0?right:left))<.01f){direction=-direction;Phase=SweepPhase.Rest;phaseTime=0;RefreshBeam(false);}
                 break;

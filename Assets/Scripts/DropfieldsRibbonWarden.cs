@@ -16,6 +16,7 @@ public sealed class DropfieldsRibbonWarden:EnemyBase
     {
         base.Awake();rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;home=rb2d.position;groundMask=LayerMask.GetMask("Ground");contactDamage=0;
         art=GetComponentInChildren<SpriteRenderer>();if(art!=null){originalScale=art.transform.localScale;originalColor=art.color;}
+        FloatingCreatureMotion.Install(this,art);
     }
     protected override void TryDamagePlayer(GameObject o){}
     protected override void OnDisable(){ClearLine();base.OnDisable();}
@@ -52,7 +53,7 @@ public sealed class DropfieldsRibbonWarden:EnemyBase
         rb2d.MovePosition(to);
         if(hero==null||HasDamagedThisSwoop)return;Vector2 p=hero.transform.position,delta=to-from;float t=delta.sqrMagnitude>.00001f?Mathf.Clamp01(Vector2.Dot(p-from,delta)/delta.sqrMagnitude):0;Vector2 nearest=from+delta*t;
         if(Vector2.Distance(nearest,p)<1f&&!Physics2D.Linecast(nearest,p,groundMask).collider)
-        {int before=PlayerData.HP;PlayerData.RemoveHP(1);if(PlayerData.HP<before){HasDamagedThisSwoop=true;hero.GetComponent<Rigidbody2D>()?.AddForce(new Vector2(Mathf.Sign(LockedDestination.x-LockedOrigin.x)*2.6f,2f),ForceMode2D.Impulse);}}
+        {int before=PlayerData.HP;PlayerData.RemoveHP(1);if(PlayerData.LastCombatHitShielded)HasDamagedThisSwoop=true;else if(PlayerData.HP<before){HasDamagedThisSwoop=true;hero.GetComponent<Rigidbody2D>()?.AddForce(new Vector2(Mathf.Sign(LockedDestination.x-LockedOrigin.x)*2.6f,2f),ForceMode2D.Impulse);}}
     }
     void DrawLine(Color color,float width)
     {
@@ -61,3 +62,4 @@ public sealed class DropfieldsRibbonWarden:EnemyBase
     }
     void ClearLine(){if(warning!=null){warning.gameObject.SetActive(false);Destroy(warning.gameObject);warning=null;}if(warningMaterial!=null){Destroy(warningMaterial);warningMaterial=null;}}
 }
+

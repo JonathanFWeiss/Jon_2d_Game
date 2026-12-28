@@ -44,6 +44,7 @@ public sealed class PancakeKingFlight : EnemyBase
         art = GetComponentInChildren<SpriteRenderer>();
         artColor = art != null ? art.color : Color.white;
         if (art != null) { art.sortingLayerName = "Hero"; art.sortingOrder = -1; }
+        SlimeFlightMotion.Install(this,art);CacheHitFlashRenderers();
         rb2d.bodyType = RigidbodyType2D.Kinematic;
         rb2d.linearVelocity = Vector2.zero;
         origin = new Vector2(rb2d.position.x, hoverY);
@@ -210,7 +211,8 @@ public sealed class PancakeKingFlight : EnemyBase
             if (Mathf.Abs(p.x - x) > LaneWidth * .5f + .27f) continue;
             int before = PlayerData.HP;
             PlayerData.RemoveHP(1);
-            if (PlayerData.HP < before)
+            if(PlayerData.LastCombatHitShielded&&Stage==EncounterStage.Exhaust)exhaustHit=true;
+            else if (PlayerData.HP < before)
             {
                 // A fatal hit invokes retry reset synchronously; don't reapply post-death state.
                 if (Stage != EncounterStage.Exhaust) return;
@@ -238,7 +240,7 @@ public sealed class PancakeKingFlight : EnemyBase
             item.transform.SetParent(column.transform, false);
             item.transform.localPosition = i == 0 ? new Vector3(0,-.46f) : new Vector3((i-2)*.27f,0);
             item.transform.localScale = i == 0 ? new Vector3(1,.05f,1) : new Vector3(i == 2 ? .19f : .08f,.94f,1);
-            var r = item.AddComponent<SpriteRenderer>();r.sprite=square;r.sortingLayerName="Foreground";r.sortingOrder=5;
+            var r = item.AddComponent<SpriteRenderer>();r.sprite=i==0?square:OriginalAttackArt.FlameStreak();r.sortingLayerName="Foreground";r.sortingOrder=5;if(i>0)item.AddComponent<ExhaustStreakMotion>();
         }
         visuals.Add(column);
     }
@@ -277,7 +279,7 @@ public sealed class PancakeKingFlight : EnemyBase
             lens.transform.SetParent(frame.transform,false);
             lens.transform.localPosition=new Vector3(0,.03f,0);
             lens.transform.localScale=new Vector3(.68f,.55f,1);
-            var r=lens.AddComponent<SpriteRenderer>();r.sprite=square;r.sortingLayerName="Foreground";r.sortingOrder=3;lampLenses[i]=r;
+            var r=lens.AddComponent<SpriteRenderer>();r.sprite=OriginalAttackArt.LampGlass();r.sortingLayerName="Foreground";r.sortingOrder=3;lampLenses[i]=r;
         }
     }
     private void SetLampColor(int index,Color color)

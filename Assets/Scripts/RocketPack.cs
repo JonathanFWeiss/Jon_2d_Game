@@ -115,6 +115,9 @@ public class RocketPack : FlyingEnemy
     public Color rocketTrailColor = new Color(1f, 0.65f, 0.22f, 0.65f);
 
     private RocketPackState currentState;
+    public bool VisualAiming => currentState == RocketPackState.AimAtPlayer;
+    public bool VisualCharging => currentState == RocketPackState.Charge;
+    public float VisualAimProgress => Mathf.Clamp01((Time.time-stateStartTime)/Mathf.Max(.01f,aimDuration));
     private Transform playerTransform;
     private Collider2D bodyCollider;
     private float stateStartTime;
@@ -146,6 +149,8 @@ public class RocketPack : FlyingEnemy
         SetupRocketTrailParticles();
         InitializeMasks();
         EnterIdle();
+        SlimeFlightMotion.Install(this);
+        CacheHitFlashRenderers(); // Include the new original-art render child.
     }
 
     protected override void FixedUpdate()

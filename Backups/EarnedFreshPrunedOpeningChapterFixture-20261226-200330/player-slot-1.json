@@ -1,0 +1,183 @@
+{
+    "version": 7,
+    "slotNumber": 1,
+    "savedAtUtc": "2026-12-27T01:03:27.5152775Z",
+    "coins": 86,
+    "energy": 20,
+    "hp": 3,
+    "hasCheckpointRespawnPosition": true,
+    "checkpointRespawnSceneName": "Castle12",
+    "checkpointRespawnPosition": {
+        "x": -74.75989532470703,
+        "y": 2.737748622894287,
+        "z": 0.0
+    },
+    "inventoryItems": [
+        {
+            "itemName": "DashPickup",
+            "count": 1
+        },
+        {
+            "itemName": "FreightPermit",
+            "count": 1
+        },
+        {
+            "itemName": "TransitSeal",
+            "count": 1
+        },
+        {
+            "itemName": "WallJumpPickup",
+            "count": 1
+        }
+    ],
+    "completedGauntletKeys": [
+        "Assets/Scenes/Castle11.unity/Customs inspection gauntlet@center(-52.00,6.80)/size(29.00,9.50)",
+        "Assets/Scenes/Castle11.unity/Transit Customs[13]/Customs inspection gauntlet[8]",
+        "Assets/Scenes/Castle3.unity/Gauntlet Room@center(-38.03,7.44)/size(29.57,12.40)",
+        "Assets/Scenes/Castle3.unity/Gauntlet Room[20]",
+        "Assets/Scenes/CastleStart.unity/Gauntlet Room@center(64.48,9.45)/size(16.86,10.70)",
+        "Assets/Scenes/CastleStart.unity/Gauntlet Room[18]",
+        "Castle11/Customs inspection gauntlet@center(-52.00,6.80)/size(29.00,9.50)",
+        "Castle11/Transit Customs[13]/Customs inspection gauntlet[8]",
+        "Castle3/Gauntlet Room@center(-38.03,7.44)/size(29.57,12.40)",
+        "Castle3/Gauntlet Room[20]",
+        "CastleStart/Gauntlet Room@center(64.48,9.45)/size(16.86,10.70)",
+        "CastleStart/Gauntlet Room[18]",
+        "castle11-transit-customs",
+        "castle3-first-stack"
+    ],
+    "triggeredDiscoverableVisibilityKeys": [
+        "conversation:king-contract:the-employer:complete",
+        "conversation:king-contract:the-employer:line:01",
+        "conversation:king-contract:the-employer:line:02",
+        "conversation:king-contract:the-employer:line:03",
+        "conversation:king-contract:the-employer:line:04",
+        "conversation:king-contract:the-employer:line:05",
+        "conversation:king-contract:the-employer:line:06",
+        "conversation:king-contract:the-employer:line:07",
+        "conversation:king-contract:the-employer:line:08",
+        "conversation:king-contract:the-employer:line:09",
+        "conversation:king-contract:the-employer:line:10",
+        "conversation:king-contract:the-employer:line:11",
+        "conversation:king-contract:the-employer:line:12",
+        "conversation:king-contract:the-employer:line:13",
+        "conversation:king-contract:the-employer:line:14",
+        "conversation:king-contract:the-employer:line:15",
+        "conversation:king-contract:the-employer:line:16",
+        "conversation:king-contract:the-employer:line:17",
+        "conversation:king-contract:the-employer:line:18",
+        "conversation:king-contract:the-employer:line:19",
+        "conversation:king-contract:the-employer:line:20",
+        "conversation:king-contract:the-employer:line:21",
+        "conversation:king-contract:the-employer:line:22",
+        "conversation:king-contract:the-employer:line:23",
+        "king-contract-signed",
+        "story-journal:customs-warrant",
+        "story-journal:depot-manifest",
+        "story-journal:glaze-briefing",
+        "story-journal:king-contract-letter",
+        "story-journal:marn-account",
+        "story-journal:tower-dispatch"
+    ],
+    "collectedHealthPickupIds": [],
+    "collectedCoinPickupIds": [
+        "castle-arrival-coin-01",
+        "castle-arrival-coin-02",
+        "castle-arrival-coin-03",
+        "castle10-lift-cache-01",
+        "castle4-signal-cache-01",
+        "castlestart-former-dash-cache-01"
+    ],
+    "visitedSceneNames": [
+        "Castle10",
+        "Castle11",
+        "Castle12",
+        "Castle2",
+        "Castle3",
+        "Castle4",
+        "Castle6",
+        "Castle9",
+        "CastleStart"
+    ],
+    "legacyUnassignedHealthCredits": 0,
+    "bestiaryEntries": [
+        {
+            "speciesId": "ground-crow",
+            "defeated": 1
+        },
+        {
+            "speciesId": "pancake-warrior",
+            "defeated": 12
+        },
+        {
+            "speciesId": "pancake-thrower",
+            "defeated": 10
+        },
+        {
+            "speciesId": "pancake-shouter",
+            "defeated": 1
+        },
+        {
+            "speciesId": "pancake-jetpack",
+            "defeated": 5
+        },
+        {
+            "speciesId": "stack-warrior",
+            "defeated": 1
+        }
+    ],
+    "bestiaryBossEncounters": [
+        "stack-warrior:Castle3"
+    ],
+    "exploredMapCellIds": [
+        "Castle10|-3|1",
+        "Castle10|-4|0",
+        "Castle10|-4|1",
+        "Castle11|-2|0",
+        "Castle11|-3|0",
+        "Castle11|-4|0",
+        "Castle12|-4|0",
+        "Castle2|-2|0",
+        "Castle2|-2|1",
+        "Castle2|-3|0",
+        "Castle2|-3|1",
+        "Castle2|-4|0",
+        "Castle2|-5|0",
+        "Castle3|-1|0",
+        "Castle3|-2|0",
+        "Castle3|-3|0",
+        "Castle3|-4|0",
+        "Castle4|-1|0",
+        "Castle4|-1|1",
+        "Castle4|-1|2",
+        "Castle4|-2|0",
+        "Castle4|-2|1",
+        "Castle4|-3|0",
+        "Castle4|-4|0",
+        "Castle4|0|2",
+        "Castle6|-2|0",
+        "Castle6|-3|0",
+        "Castle6|-4|0",
+        "Castle6|-5|0",
+        "Castle9|-1|0",
+        "Castle9|-1|1",
+        "Castle9|-2|0",
+        "Castle9|-3|0",
+        "Castle9|-4|0",
+        "Castle9|0|1",
+        "CastleStart|-1|0",
+        "CastleStart|-1|1",
+        "CastleStart|-2|0",
+        "CastleStart|-2|1",
+        "CastleStart|-3|0",
+        "CastleStart|-4|0",
+        "CastleStart|-5|0",
+        "CastleStart|0|0",
+        "CastleStart|0|1",
+        "CastleStart|1|0",
+        "CastleStart|1|1",
+        "CastleStart|2|0",
+        "CastleStart|2|1",
+        "CastleStart|3|0"
+    ]
+}

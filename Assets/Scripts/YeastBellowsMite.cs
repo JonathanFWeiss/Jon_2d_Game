@@ -19,6 +19,7 @@ public sealed class YeastBellowsMite : EnemyBase
     {
         base.Awake();rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;homeX=rb2d.position.x;groundMask=LayerMask.GetMask("Ground");
         art=GetComponentInChildren<SpriteRenderer>();if(art!=null){normalScale=art.transform.localScale;normalColor=art.color;}Phase=MitePhase.Rest;contactDamage=1;contactDamageCooldown=1.1f;
+        RegionalCreatureMotion.Install(this,art);
     }
     protected override void Update()
     {
@@ -49,3 +50,4 @@ public sealed class YeastBellowsMite : EnemyBase
     private void Appearance(float x,float y,Color color){if(art==null)return;art.transform.localScale=new Vector3(normalScale.x*x,normalScale.y*y,normalScale.z);art.color=color;}
     protected override void TryDamagePlayer(GameObject hitObject){if(Phase==MitePhase.Lunge)base.TryDamagePlayer(hitObject);}
 }
+

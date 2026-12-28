@@ -27,6 +27,7 @@ public class SyrupBallProjectile : EnemyBase
         this.contactDamage = contactDamageAmount;
         contactPushbackImpulse = contactPushback;
         ownerRoot = owner;
+        ProjectileFlightArt.Install(this, owner == null || owner.GetComponent<Thrower>() == null, Mathf.Max(0.25f, lifetime));
 
         if (playerLayerMask.value != 0)
         {
@@ -103,13 +104,14 @@ public class SyrupBallProjectile : EnemyBase
         {
             hasHit = true;
             Debug.Log($"{gameObject.name} hit non-player object {GetDebugObjectName(hitObject)} and will be destroyed.");
+            GetComponent<ProjectileFlightArt>()?.Contact();
             Destroy(gameObject);
         }
     }
 
     protected override void TryDamagePlayer(GameObject hitObject)
     {
-        if (isDead || hasHit || hitObject == null || IsOwnerObject(hitObject))
+        if (!isActiveAndEnabled || isDead || hasHit || hitObject == null || IsOwnerObject(hitObject))
             return;
 
         GameObject rootObject = hitObject.transform.root.gameObject;
@@ -126,7 +128,8 @@ public class SyrupBallProjectile : EnemyBase
             PlayerData.RemoveHP(contactDamage);
         }
 
-        ApplyContactPushback(hitObject, rootObject);
+        if(contactDamage<=0||!PlayerData.LastCombatHitShielded)ApplyContactPushback(hitObject, rootObject);
+        GetComponent<ProjectileFlightArt>()?.Contact();
         Destroy(gameObject);
     }
 

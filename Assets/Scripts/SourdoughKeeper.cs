@@ -38,8 +38,9 @@ public sealed class SourdoughKeeper : EnemyBase
 
     protected override void Awake()
     {
-        base.Awake();initialHealth=Mathf.Max(1,hp);rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.linearVelocity=Vector2.zero;
+        base.Awake();ThemedBossAttackArt.First(ThemedBossAttackArt.Kind.CultureWave);initialHealth=Mathf.Max(1,hp);rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.linearVelocity=Vector2.zero;
         contactDamage=0;art=GetComponentInChildren<SpriteRenderer>();if(art!=null){baseScale=art.transform.localScale;baseColor=art.color;}
+        RegionalBossBodyMotion.Install(this,art,RegionalBossBodyMotion.Kind.Keeper);
         Stage=KeeperStage.Awaiting;SetGates(false);
         if(PlayerData.HasInventoryItem(PassageItem)||PlayerData.HasCompletedGauntlet(new[]{CompletionKey}))
         {
@@ -95,10 +96,10 @@ public sealed class SourdoughKeeper : EnemyBase
             var o=new GameObject("Moving culture pulse");o.transform.SetParent(transform,true);
             o.transform.position=new Vector3(transform.position.x+dir*3.5f,floorY,0);
             // Low, stepped crest reads as a moving ground hazard (not a static target zone).
-            Bar(o,new Vector3(-dir*.58f,.16f,0),new Vector2(1.55f,.28f),new Color(.96f,.44f,.17f,.96f));
-            Bar(o,new Vector3(0,.48f,0),new Vector2(.85f,.82f),new Color(1,.73f,.28f,.97f));
-            Bar(o,new Vector3(dir*.19f,.98f,0),new Vector2(.38f,.43f),new Color(1,.94f,.54f,.98f));
-            Bar(o,new Vector3(-dir*.38f,.72f,0),new Vector2(.24f,.36f),new Color(1,.82f,.35f,.82f));
+            ThemedBossAttackArt.Attach(o,ThemedBossAttackArt.Kind.CultureWave,new Vector3(2.25f,1.55f,1),new Vector3(0,.70f,0),5,dir<0,14);
+            // Active shape is the original hand-pixelated culture crest above.
+            // Existing physical pulse envelope and movement are unchanged.
+            
             waves.Add(new Wave{obj=o,direction=dir});
         }
     }
@@ -116,7 +117,7 @@ public sealed class SourdoughKeeper : EnemyBase
                 {
                     int before=PlayerData.HP;PlayerData.RemoveHP(1);
                     if(Stage!=KeeperStage.Spread)return;
-                    if(PlayerData.HP<before){w.hit=true;hero.GetComponent<Rigidbody2D>()?.AddForce(new Vector2(w.direction*2.9f,2.4f),ForceMode2D.Impulse);}
+                    if(PlayerData.LastCombatHitShielded)w.hit=true;else if(PlayerData.HP<before){w.hit=true;hero.GetComponent<Rigidbody2D>()?.AddForce(new Vector2(w.direction*2.9f,2.4f),ForceMode2D.Impulse);}
                 }
             }
             if(p.x<leftLimit+.45f||p.x>rightLimit-.45f){w.obj.SetActive(false);Destroy(w.obj);waves.RemoveAt(i);}

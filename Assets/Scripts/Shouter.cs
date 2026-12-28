@@ -25,6 +25,11 @@ public class Shouter : GroundStationaryEnemy
 
     private float shoutTimer = 0f;
     private bool isShouting = false;
+    public bool VisualShouting=>isShouting;
+    public bool VisualWindActive=>activeWind!=null;
+    public float VisualBreath=>isShouting?0f:Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(Mathf.Max(0f,shoutInterval-.55f),shoutInterval,shoutTimer));
+    public float VisualShoutProgress=>isShouting?Mathf.Clamp01(shoutTimer/Mathf.Max(.01f,shoutDuration)):0f;
+    public float VisualRecovery=>isShouting?0f:1f-Mathf.Clamp01(shoutTimer/.3f);
     private Animator anim;
     private GameObject activeWind;
     private readonly HashSet<Rigidbody2D> pushedPlayerBodies = new HashSet<Rigidbody2D>();
@@ -34,6 +39,8 @@ public class Shouter : GroundStationaryEnemy
         base.Awake();
         Debug.Log("Shouter Awake");
         anim = GetComponent<Animator>();
+        ShouterMotion.Install(this);
+        RegionalAttackArt.Warm(RegionalAttackArt.Kind.ShoutWind);
     }
 
     protected override void FixedUpdate()
@@ -69,6 +76,13 @@ public class Shouter : GroundStationaryEnemy
         if (Wind != null && activeWind == null)
         {
             activeWind = Instantiate(Wind, GetShoutOrigin(), Quaternion.identity, transform);
+            // This is a renderer-only child of the existing wind prefab. Both
+            // directions correspond to the actual radial force, not a new attack.
+            float diameter=Mathf.Max(.01f,shoutRadius*2);
+            var scale=activeWind.transform.lossyScale;
+            var windArt=RegionalAttackArt.Attach(activeWind.transform,RegionalAttackArt.Kind.ShoutWind,
+                new Vector3(diameter/Mathf.Max(.001f,Mathf.Abs(scale.x)),diameter/Mathf.Max(.001f,Mathf.Abs(scale.y)),1),Vector3.zero,8,12);
+            windArt.GetComponent<SpriteRenderer>().sortingLayerName="Ground Structure";
         }
     }
     private void DeactivateShout()

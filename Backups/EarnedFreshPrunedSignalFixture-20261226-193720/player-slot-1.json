@@ -1,0 +1,136 @@
+{
+    "version": 7,
+    "slotNumber": 1,
+    "savedAtUtc": "2026-12-27T00:37:16.8172707Z",
+    "coins": 56,
+    "energy": 20,
+    "hp": 3,
+    "hasCheckpointRespawnPosition": true,
+    "checkpointRespawnSceneName": "Castle4",
+    "checkpointRespawnPosition": {
+        "x": -75.75991821289063,
+        "y": 2.737739324569702,
+        "z": 0.0
+    },
+    "inventoryItems": [
+        {
+            "itemName": "DashPickup",
+            "count": 1
+        },
+        {
+            "itemName": "WallJumpPickup",
+            "count": 1
+        }
+    ],
+    "completedGauntletKeys": [
+        "Assets/Scenes/Castle3.unity/Gauntlet Room@center(-38.03,7.44)/size(29.57,12.40)",
+        "Assets/Scenes/Castle3.unity/Gauntlet Room[20]",
+        "Assets/Scenes/CastleStart.unity/Gauntlet Room@center(64.48,9.45)/size(16.86,10.70)",
+        "Assets/Scenes/CastleStart.unity/Gauntlet Room[18]",
+        "Castle3/Gauntlet Room@center(-38.03,7.44)/size(29.57,12.40)",
+        "Castle3/Gauntlet Room[20]",
+        "CastleStart/Gauntlet Room@center(64.48,9.45)/size(16.86,10.70)",
+        "CastleStart/Gauntlet Room[18]",
+        "castle3-first-stack"
+    ],
+    "triggeredDiscoverableVisibilityKeys": [
+        "conversation:king-contract:the-employer:complete",
+        "conversation:king-contract:the-employer:line:01",
+        "conversation:king-contract:the-employer:line:02",
+        "conversation:king-contract:the-employer:line:03",
+        "conversation:king-contract:the-employer:line:04",
+        "conversation:king-contract:the-employer:line:05",
+        "conversation:king-contract:the-employer:line:06",
+        "conversation:king-contract:the-employer:line:07",
+        "conversation:king-contract:the-employer:line:08",
+        "conversation:king-contract:the-employer:line:09",
+        "conversation:king-contract:the-employer:line:10",
+        "conversation:king-contract:the-employer:line:11",
+        "conversation:king-contract:the-employer:line:12",
+        "conversation:king-contract:the-employer:line:13",
+        "conversation:king-contract:the-employer:line:14",
+        "conversation:king-contract:the-employer:line:15",
+        "conversation:king-contract:the-employer:line:16",
+        "conversation:king-contract:the-employer:line:17",
+        "conversation:king-contract:the-employer:line:18",
+        "conversation:king-contract:the-employer:line:19",
+        "conversation:king-contract:the-employer:line:20",
+        "conversation:king-contract:the-employer:line:21",
+        "conversation:king-contract:the-employer:line:22",
+        "conversation:king-contract:the-employer:line:23",
+        "king-contract-signed",
+        "story-journal:glaze-briefing",
+        "story-journal:king-contract-letter",
+        "story-journal:tower-dispatch"
+    ],
+    "collectedHealthPickupIds": [],
+    "collectedCoinPickupIds": [
+        "castle-arrival-coin-01",
+        "castle-arrival-coin-02",
+        "castle-arrival-coin-03",
+        "castle4-signal-cache-01",
+        "castlestart-former-dash-cache-01"
+    ],
+    "visitedSceneNames": [
+        "Castle2",
+        "Castle3",
+        "Castle4",
+        "Castle6",
+        "CastleStart"
+    ],
+    "legacyUnassignedHealthCredits": 0,
+    "bestiaryEntries": [
+        {
+            "speciesId": "pancake-warrior",
+            "defeated": 6
+        },
+        {
+            "speciesId": "pancake-thrower",
+            "defeated": 6
+        },
+        {
+            "speciesId": "pancake-jetpack",
+            "defeated": 3
+        },
+        {
+            "speciesId": "stack-warrior",
+            "defeated": 1
+        }
+    ],
+    "bestiaryBossEncounters": [
+        "stack-warrior:Castle3"
+    ],
+    "exploredMapCellIds": [
+        "Castle2|-2|0",
+        "Castle2|-2|1",
+        "Castle2|-3|0",
+        "Castle2|-3|1",
+        "Castle2|-4|0",
+        "Castle2|-5|0",
+        "Castle3|-1|0",
+        "Castle3|-2|0",
+        "Castle3|-3|0",
+        "Castle3|-4|0",
+        "Castle4|-2|0",
+        "Castle4|-3|0",
+        "Castle4|-4|0",
+        "Castle6|-2|0",
+        "Castle6|-3|0",
+        "Castle6|-4|0",
+        "Castle6|-5|0",
+        "CastleStart|-1|0",
+        "CastleStart|-1|1",
+        "CastleStart|-2|0",
+        "CastleStart|-2|1",
+        "CastleStart|-3|0",
+        "CastleStart|-4|0",
+        "CastleStart|-5|0",
+        "CastleStart|0|0",
+        "CastleStart|0|1",
+        "CastleStart|1|0",
+        "CastleStart|1|1",
+        "CastleStart|2|0",
+        "CastleStart|2|1",
+        "CastleStart|3|0"
+    ]
+}

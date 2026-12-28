@@ -38,7 +38,7 @@ public sealed class BrindleDropCaptain:EnemyBase
     protected override void Awake()
     {
         base.Awake();initialHealth=Mathf.Max(1,hp);rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;contactDamage=0;
-        body=GetComponent<Collider2D>();home=rb2d.position;groundMask=LayerMask.GetMask("Ground");if(art==null)art=GetComponentInChildren<SpriteRenderer>();if(art!=null)originalColor=art.color;
+        body=GetComponent<Collider2D>();home=rb2d.position;groundMask=LayerMask.GetMask("Ground");if(art==null)art=GetComponentInChildren<SpriteRenderer>();if(art!=null)originalColor=art.color;RegionalBossBodyMotion.Install(this,art,RegionalBossBodyMotion.Kind.Brindle);
         for(int i=2;i<=7;i++)if(PlayerData.HasTriggeredDiscoverableVisibility("brindle-attempt-"+i))Attempt=i;
         if(Completed){PlayerData.TryGrantUniqueInventoryItem(DuelItem);hp=0;Yield(false);return;}ResetWaiting();
     }
@@ -68,7 +68,7 @@ public sealed class BrindleDropCaptain:EnemyBase
             !Physics2D.Linecast(new Vector2(MarkX,Mathf.Max(GroundCenter,next.y)),h,groundMask).collider)
         {
             int before=PlayerData.HP;fatalDropCandidate=before==1;PlayerData.RemoveHP(1);
-            if(Stage!=DuelStage.Dropping)return;fatalDropCandidate=false;if(PlayerData.HP<before)DropDamaged=true;
+            if(Stage!=DuelStage.Dropping)return;fatalDropCandidate=false;if(PlayerData.HP<before||PlayerData.LastCombatHitShielded)DropDamaged=true;
         }
         previousY=next.y;
         if(next.y<=GroundCenter+.015f)

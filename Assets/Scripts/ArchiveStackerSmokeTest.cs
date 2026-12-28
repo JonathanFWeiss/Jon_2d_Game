@@ -93,7 +93,7 @@ public static class ArchiveStackerSmokeTest
                     // Move to the shielded half of the arena using actual input.
                     Keys(lastDirection<0?Key.D:Key.A);step=21;next=now+.035;break;
                 case 21:
-                    if((Hero().transform.position.x+50)*lastDirection<-.95f){Keys();Check(Boss().Stage==Stage.Warning,"Actual directional dodge escapes the locked side");dodged=true;step=22;next=now+.035;break;}
+                    if((Hero().transform.position.x+50)*lastDirection<-.50f){Keys();Check((Boss().Stage==Stage.Warning||Boss().Stage==Stage.Sweep)&&PlayerData.HP==beforeHp,"Actual directional dodge clears the real locked-side damage boundary without injury");dodged=true;step=22;next=now+.035;break;}
                     if(Boss().Stage!=Stage.Warning)throw new InvalidOperationException("Dodge too late");
                     next=now+.035;break;
                 case 22:

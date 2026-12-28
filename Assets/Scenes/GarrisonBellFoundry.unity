@@ -1070,6 +1070,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Carriage boarding rest
       objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -4746,6 +4750,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Mold loft rest
       objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -5229,6 +5237,10 @@ PrefabInstance:
     - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
       propertyPath: m_Name
       value: Foundry high arrival rest
+      objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8857,6 +8869,10 @@ PrefabInstance:
     - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
       propertyPath: m_Name
       value: Battlements return rest
+      objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -25431,6 +25447,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Casting gallery rest
       objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -28071,6 +28091,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Casting floor rest
       objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -28282,6 +28306,10 @@ PrefabInstance:
     - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
       propertyPath: m_Name
       value: Far foundry rest
+      objectReference: {fileID: 0}
+    - target: {fileID: 9139538667676608138, guid: bb8b333e12237b6468a4facc3cc3775f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -15,7 +15,7 @@ public sealed class CastleSluiceShell:EnemyBase
     protected override void Awake()
     {
         base.Awake(); rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;contactDamage=0;home=rb2d.position;ground=LayerMask.GetMask("Ground");
-        art=GetComponentInChildren<SpriteRenderer>();if(art!=null){idleScale=art.transform.localScale;normalColor=art.color;}
+        art=GetComponentInChildren<SpriteRenderer>();if(art!=null){idleScale=art.transform.localScale;normalColor=art.color;}RegionalArmorMotion.Install(this,art);CacheHitFlashRenderers();
     }
     protected override void TryDamagePlayer(GameObject obj){}
     protected override void OnDisable(){ClearLine();base.OnDisable();}
@@ -57,7 +57,7 @@ public sealed class CastleSluiceShell:EnemyBase
         Vector2 from=rb2d.position,to=Vector2.Lerp(LockedStart,LockedEnd,Mathf.Clamp01((Time.time-phaseStart)/shoveSeconds));rb2d.MovePosition(to);
         if(hero==null||HurtThisShove)return;Vector2 p=hero.transform.position,d=to-from;float t=d.sqrMagnitude>.00001f?Mathf.Clamp01(Vector2.Dot(p-from,d)/d.sqrMagnitude):0;Vector2 nearest=from+d*t;
         if(Mathf.Abs(p.y-nearest.y)<1.15f&&Mathf.Abs(p.x-nearest.x)<1.55f&&!Physics2D.Linecast(nearest,p,ground).collider)
-        {int before=PlayerData.HP;PlayerData.RemoveHP(1);if(PlayerData.HP<before){HurtThisShove=true;hero.GetComponent<Rigidbody2D>()?.AddForce(new Vector2(facingDirection*2.3f,2.3f),ForceMode2D.Impulse);}}
+        {int before=PlayerData.HP;PlayerData.RemoveHP(1);if(PlayerData.LastCombatHitShielded)HurtThisShove=true;else if(PlayerData.HP<before){HurtThisShove=true;hero.GetComponent<Rigidbody2D>()?.AddForce(new Vector2(facingDirection*2.3f,2.3f),ForceMode2D.Impulse);}}
     }
     void DrawLine()
     {

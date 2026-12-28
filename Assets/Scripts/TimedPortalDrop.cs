@@ -68,7 +68,7 @@ public sealed class TimedPortalDrop : MonoBehaviour
         Vector2 p=player.transform.position,o=orb.transform.position;
         if(Vector2.Distance(p,o)>hitRadius+ .75f)return;
         int before=PlayerData.HP;PlayerData.RemoveHP(1);
-        if(PlayerData.HP<before){hit=true;var body=player.GetComponent<Rigidbody2D>();if(body!=null)body.AddForce(new Vector2(p.x>=o.x?2.3f:-2.3f,1.8f),ForceMode2D.Impulse);}
+        if(PlayerData.LastCombatHitShielded)hit=true;else if(PlayerData.HP<before){hit=true;var body=player.GetComponent<Rigidbody2D>();if(body!=null)body.AddForce(new Vector2(p.x>=o.x?2.3f:-2.3f,1.8f),ForceMode2D.Impulse);}
     }
     private void Refresh(){
         if(portal==null||orb==null||marker==null)return;

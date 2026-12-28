@@ -35,7 +35,13 @@ public static class RoomFootprintSmokeTest
                     shape=RoomMapAtlas.Get(Hall);var office=RoomMapAtlas.Get(Office);
                     var reachable=SceneMapDataLoader.Load().GetReachableSceneNames();
                     Check(RoomMapAtlas.Count==reachable.Count&&reachable.All(s=>RoomMapAtlas.Get(s)!=null)&&shape.cells.Count==13&&office.cells.Count==3&&shape.Width>office.Width*2.8f,"Baked every reachable room; actual Hall and extended Office differ in size");
-                    Check(shape.landmarks.Count==6&&shape.ledges.Count==25,"Hall data contains actual ledges and door/beacon locations");
+                    var activeRest=All<Checkpoint>().Where(c=>c.isActiveAndEnabled&&c.GetComponent<Collider2D>().enabled).ToArray();
+                    var realDoors=All<RoomTransition>().Where(d=>d.isActiveAndEnabled&&!string.IsNullOrWhiteSpace(d.sceneToLoad)).ToArray();
+                    var chartRest=shape.landmarks.Where(l=>l.kind=="rest"||l.kind=="recovery").ToArray();
+                    var chartDoors=shape.landmarks.Where(l=>l.kind=="door").ToArray();
+                    Check(shape.landmarks.Count==3&&shape.ledges.Count==25&&activeRest.Length==1&&activeRest[0].RestoresHealth&&chartRest.Length==1&&chartRest[0].kind=="rest"&&Vector2.Distance(chartRest[0].position,activeRest[0].FixedRespawnAnchor.position)<.01f,"Hall data contains 25 actual ledges and exactly the sole retained rest");
+                    Check(realDoors.Length==2&&chartDoors.Length==realDoors.Length&&realDoors.All(d=>chartDoors.Any(m=>Vector2.Distance(m.position,d.transform.position)<.01f)),"Both actual Hall doors are still mapped; retired checkpoints are not");
+                    Check(reachable.All(s=>RoomMapAtlas.Get(s).landmarks.Count(l=>l.kind=="rest"||l.kind=="recovery")<=1)&&reachable.Sum(s=>RoomMapAtlas.Get(s).landmarks.Count(l=>l.kind=="rest"||l.kind=="recovery"))==68,"All 70 room charts show no more than one checkpoint; 68 total");
                     foreach(var z in All<EncounterActivationZone>())z.gameObject.SetActive(false);
                     foreach(var e in All<EnemyBase>())e.gameObject.SetActive(false);
                     foreach(var p in All<TimedStampPress>())p.enabled=false;
@@ -50,6 +56,7 @@ public static class RoomFootprintSmokeTest
                                         var pos=hero.transform.position;var dx=targets[segment]-pos.x;bool belt=segment==5;
                     if(!arrived){if(Mathf.Abs(dx)<(belt?.48f:.27f)){Keys();arrived=true;settle=now+(belt?.24:1.05);}else if(segment%2==1)Keys(dx>0?Key.D:Key.A,Key.Space);else Keys(dx>0?Key.D:Key.A);next=now+.035;break;}
                     if(now<settle){next=now+.035;break;}
+                    if(belt&&!hero.isGrounded&&now<settle+.65&&Mathf.Abs(pos.x-targets[segment])<1.8f&&Mathf.Abs(pos.y-heights[segment])<1.2f){next=now+.02;break;}
                     Check(Mathf.Abs(pos.x-targets[segment])<(belt?1.8f:.95f)&&Mathf.Abs(pos.y-heights[segment])<.9f&&hero.isGrounded,"Actual traversal segment "+segment+" landed "+pos);
                     segment++;arrived=false;if(segment<targets.Length){next=now+.07;break;}
                     Keys();Advance(.6);break;

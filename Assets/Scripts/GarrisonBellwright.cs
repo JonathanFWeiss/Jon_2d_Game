@@ -32,7 +32,7 @@ public sealed class GarrisonBellwright:EnemyBase
 
     protected override void Awake()
     {
-        base.Awake();initialHealth=Mathf.Max(1,hp);rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;contactDamage=0;ground=LayerMask.GetMask("Ground");art=GetComponentInChildren<SpriteRenderer>();if(art!=null)original=art.color;
+        base.Awake();ThemedBossAttackArt.First(ThemedBossAttackArt.Kind.Bell);initialHealth=Mathf.Max(1,hp);rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;contactDamage=0;ground=LayerMask.GetMask("Ground");art=GetComponentInChildren<SpriteRenderer>();if(art!=null)original=art.color;RegionalBossBodyMotion.Install(this,art,RegionalBossBodyMotion.Kind.Bellwright);
         if(PlayerData.HasInventoryItem(PassageItem)||PlayerData.HasCompletedGauntlet(new[]{CompletionKey}))
         {PlayerData.TryGrantUniqueInventoryItem(PassageItem);Stage=BellwrightStage.Defeated;Gates(false,false);RefreshPegs();gameObject.SetActive(false);return;}
         Stage=BellwrightStage.Waiting;Gates(false,true);RefreshPegs();
@@ -56,8 +56,8 @@ public sealed class GarrisonBellwright:EnemyBase
         if(Stage==BellwrightStage.ArcWarning&&Time.time>=deadline)LaunchArc();
         else if(Stage==BellwrightStage.ArcSwing)
         {
-            float progress=Mathf.Clamp01((Time.time-phaseStart)/swingSeconds);PendulumPosition=Arc(progress);if(ball!=null)ball.transform.position=PendulumPosition;cord?.SetPosition(0,LockedPivot);cord?.SetPosition(1,PendulumPosition);
-            if(!ArcDamaged){Vector2 h=hero.transform.position,d=PendulumPosition-lastPendulum;float f=d.sqrMagnitude>.00001f?Mathf.Clamp01(Vector2.Dot(h-lastPendulum,d)/d.sqrMagnitude):0;Vector2 nearest=lastPendulum+d*f;if(Vector2.Distance(h,nearest)<1.50f&&!Physics2D.Linecast(nearest,h,ground).collider){int before=PlayerData.HP;PlayerData.RemoveHP(1);if(Stage!=BellwrightStage.ArcSwing)return;if(PlayerData.HP<before)ArcDamaged=true;}}
+            float progress=Mathf.Clamp01((Time.time-phaseStart)/swingSeconds);PendulumPosition=Arc(progress);if(ball!=null){ball.transform.position=PendulumPosition;var arm=PendulumPosition-LockedPivot;ball.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(arm.x,-arm.y)*Mathf.Rad2Deg);}cord?.SetPosition(0,LockedPivot);cord?.SetPosition(1,PendulumPosition);
+            if(!ArcDamaged){Vector2 h=hero.transform.position,d=PendulumPosition-lastPendulum;float f=d.sqrMagnitude>.00001f?Mathf.Clamp01(Vector2.Dot(h-lastPendulum,d)/d.sqrMagnitude):0;Vector2 nearest=lastPendulum+d*f;if(Vector2.Distance(h,nearest)<1.50f&&!Physics2D.Linecast(nearest,h,ground).collider){int before=PlayerData.HP;PlayerData.RemoveHP(1);if(Stage!=BellwrightStage.ArcSwing)return;if(PlayerData.HP<before||PlayerData.LastCombatHitShielded)ArcDamaged=true;}}
             lastPendulum=PendulumPosition;if(progress>=1){ClearArc();if(arcsRemaining>0)LockArc(-LockedDirection);else BeginTuning();}
         }
         else if((Stage==BellwrightStage.TuneWindow||Stage==BellwrightStage.Exposed)&&Time.time>=deadline)BeginCycle();
@@ -73,7 +73,7 @@ public sealed class GarrisonBellwright:EnemyBase
     void LaunchArc()
     {
         Stage=BellwrightStage.ArcSwing;phaseStart=Time.time;ArcsLaunched++;arcsRemaining--;ArcDamaged=false;PendulumPosition=lastPendulum=Arc(0);if(path!=null)path.startColor=path.endColor=new Color(1,.72f,.30f,.25f);cord=MakeLine("Pendulum chain",.21f,new Color(.78f,.59f,.37f));cord.positionCount=2;
-        ball=new GameObject("Physical swinging bell weight");ball.transform.SetParent(effects.transform);ball.transform.position=PendulumPosition;ball.transform.rotation=Quaternion.Euler(0,0,45);ball.transform.localScale=Vector3.one*1.8f;if(pixel==null)pixel=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,Texture2D.whiteTexture.width,Texture2D.whiteTexture.height),new Vector2(.5f,.5f),Texture2D.whiteTexture.width);var sr=ball.AddComponent<SpriteRenderer>();sr.sprite=pixel;sr.color=new Color(.95f,.58f,.28f);sr.sortingLayerName="Foreground";sr.sortingOrder=8;
+        ball=new GameObject("Physical swinging bell weight");ball.transform.SetParent(effects.transform);ball.transform.position=PendulumPosition;ball.transform.localScale=Vector3.one*2.65f;var arm=PendulumPosition-LockedPivot;ball.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(arm.x,-arm.y)*Mathf.Rad2Deg);ThemedBossAttackArt.Attach(ball,ThemedBossAttackArt.Kind.Bell,Vector3.one,Vector3.zero,8,false,13);
     }
     void BeginTuning(){Stage=BellwrightStage.TuneWindow;RequiredPeg=0;RemainingPegs=Enraged?2:1;deadline=Time.time+tuningSeconds;if(art!=null)art.color=new Color(.88f,.73f,.51f);RefreshPegs();}
     public void RefreshPegs(){if(pegs==null)return;for(int i=0;i<pegs.Length;i++)if(pegs[i]!=null)pegs[i].Present(Stage==BellwrightStage.TuneWindow,Stage==BellwrightStage.TuneWindow&&RequiredPeg==i,pegs[i].hp==0,Stage==BellwrightStage.Defeated);}

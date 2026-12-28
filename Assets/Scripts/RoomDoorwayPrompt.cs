@@ -45,11 +45,12 @@ public sealed class RoomDoorwayPrompt
         }
 
         EnsurePanel(document);
-        string required = nearest.RequiredInventoryItem;
-        bool locked = !string.IsNullOrEmpty(required) && !PlayerData.HasInventoryItem(required);
+        string required = nearest.EffectiveRequiredItem;
+        bool locked = nearest.RouteLocked;
+        string storyBlock=nearest.StoryBlockReason;
         destinationLabel.text = SceneMapOverlay.GetDisplaySceneName(nearest.sceneToLoad);
         instructionLabel.text = locked
-            ? "Locked: " + GetRequirementName(required) + " required"
+            ? (!string.IsNullOrEmpty(storyBlock)?"Next: "+storyBlock:"Locked: " + GetRequirementName(required) + " required")
             : nearest.RequiresInteraction ? "E / Y (north): enter" : "Walk through to enter";
         instructionLabel.style.color = locked ? new Color(1f, 0.68f, 0.33f) : new Color(0.73f, 0.89f, 0.79f);
         panel.style.display = DisplayStyle.Flex;

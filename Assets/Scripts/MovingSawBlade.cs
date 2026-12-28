@@ -56,6 +56,7 @@ public class MovingSawBlade : EnemyBase
         coinDropCount = 0;
         ConfigureRigidbody();
         CacheWaypointPositions();
+        if(gameObject.scene.name=="Castle3"&&name=="Sawblade")CreateReturnLesson();
 
         currentWaypointIndex = GetFirstValidWaypointIndex();
 
@@ -68,6 +69,18 @@ public class MovingSawBlade : EnemyBase
         }
     }
 
+    // One original readable sign for the mandatory reverse passage. No
+    // change to hazard hitbox, damage, movement, collision or reset.
+    void CreateReturnLesson()
+    {
+        var ob=new GameObject("First Stack returning saw lesson");
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(ob,gameObject.scene);
+        ob.transform.position=new Vector3(-66.5f,7.3f,0);
+        var label=ob.AddComponent<TMPro.TextMeshPro>();
+        label.text="<color=#F3C77A><b>OVER THE BLADE</b></color>\n<size=78%>Hold jump, then down-strike to bounce.\nQ / down + attack.</size>";
+        label.fontSize=3.7f;label.alignment=TMPro.TextAlignmentOptions.Center;label.rectTransform.sizeDelta=new Vector2(12,2.3f);label.color=new Color(.9f,.9f,.84f);
+        var renderer=label.GetComponent<MeshRenderer>();renderer.sortingLayerName="Ground Structure";renderer.sortingOrder=6;
+    }
     private void Reset()
     {
         ConfigureRigidbody();
@@ -361,3 +374,4 @@ public class MovingSawBlade : EnemyBase
         passengerRigidbodies.Remove(collision.rigidbody);
     }
 }
+

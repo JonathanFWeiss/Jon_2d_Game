@@ -36,9 +36,9 @@ public static class RailheadGameplaySmokeTest
     };
     private static Keyboard keyboard;
     private static Gamepad pad;
-    private static int step,idx;
+    private static int step,idx,hpBeforeReturn;
     private static double next,deadline,segmentDeadline,settle;
-    private static bool running,arrived;
+    private static bool running,arrived,correcting;
     private static Segment[] route;
     private static EnemyBase watched;
     [MenuItem("Tools/Scene Map/Smoke Test Expanded Railhead")]
@@ -94,7 +94,7 @@ public static class RailheadGameplaySmokeTest
                 case 6:StartRoute(MainRoute);Advance(.05);break;
                 case 7:
                     Check(Player().transform.position.x>6f&&Player().isGrounded,"Continuous actual-input lower route and mandatory bulkhead reached far bank");
-                    Check(Find("Railhead far rest beacon")!=null,"Far recovery checkpoint exists");
+                    Check(All<Checkpoint>().Count(CampaignCheckpointAudit.Enabled)==1&&All<Checkpoint>().Single(CampaignCheckpointAudit.Enabled).name=="Railhead rest beacon"&&!All<Checkpoint>().Any(c=>c.name=="Railhead far rest beacon"&&CampaignCheckpointAudit.Enabled(c)),"Far bank traversed with only the retained entry checkpoint; retired far beacon cannot save or heal");
                     Place(-65f,4.8f);Advance(.6);break;
                 case 8:StartRoute(HighRoute);Advance(.05);break;
                 case 9:
@@ -106,12 +106,14 @@ public static class RailheadGameplaySmokeTest
                 case 13:
                     Check(SceneManager.GetActiveScene().name=="SyrupworksPressureLock","Existing east room link reaches Pressure Lock");
                     Place(-83.84f,2.75f);Advance(.6);break;
-                case 14:Keys(Key.E);Advance(.3);break;
+                case 14:hpBeforeReturn=PlayerData.HP;Keys(Key.E);Advance(.3);break;
                 case 15:Keys();Advance(2.5);break;
                 case 16:
                     Check(SceneManager.GetActiveScene().name=="SyrupworksRailhead"&&Mathf.Abs(Player().transform.position.x-7.5f)<1.8f,"East return safely arrives on expanded railhead's far bank");
                     Check(PlayerData.HasCollectedCoinPickup("syrupworks-railhead-high-cache")&&(Find("High gantry cache")==null||!Find("High gantry cache").activeInHierarchy),"High cache stays collected on revisit");
-                    Check(!Find("Freight exit patrol").activeInHierarchy,"Far entry does not awaken distant patrol");
+                    var exitPatrol=Find("Freight exit patrol");var exitBody=exitPatrol.GetComponent<Collider2D>();var heroBody=Player().GetComponent<Collider2D>();
+                    Check(exitPatrol.activeInHierarchy&&Player().isGrounded&&PlayerData.HP==hpBeforeReturn&&!exitBody.bounds.Intersects(heroBody.bounds),"Nearby prewarmed exit patrol is active but actual return remains grounded and unharmed.");
+                    Check(!Find("Railhead ground patrol").activeInHierarchy&&!Find("Trench watch").activeInHierarchy,"Truly distant western encounters remain dormant on far arrival.");
                     Debug.Log("EXPANDED RAILHEAD SMOKE TEST PASSED: isolated real combat, continuous main and high platform routes, reward and return.");
                     Stop();EditorApplication.ExitPlaymode();break;
             }
@@ -120,7 +122,7 @@ public static class RailheadGameplaySmokeTest
     }
     private static void StartRoute(Segment[] segments)
     {
-        route=segments;idx=0;arrived=false;segmentDeadline=0;settle=0;
+        route=segments;idx=0;arrived=false;correcting=false;segmentDeadline=0;settle=0;
     }
     private static void TickRoute(double now)
     {
@@ -130,7 +132,7 @@ public static class RailheadGameplaySmokeTest
         if(!arrived)
         {
             float dx=current.x-pos.x;
-            if(Mathf.Abs(dx)<.28f){Keys();arrived=true;settle=now+.85;}
+            if(Mathf.Abs(dx)<.28f){Keys();InputSystem.Update();arrived=true;settle=now+.85;}
             else
             {
                 Key direction=dx>0?Key.D:Key.A;
@@ -138,9 +140,16 @@ public static class RailheadGameplaySmokeTest
             }
             next=now+.035;return;
         }
-        if(now<settle){next=now+.05;return;}
+        if(now<settle){next=now+.025;return;}
+        float correction=current.x-pos.x;
+        if(correcting||hero.isGrounded&&Mathf.Abs(pos.y-current.y)<.85f&&Mathf.Abs(correction)>=.8f&&Mathf.Abs(correction)<2.5f)
+        {
+            Check(hero.isGrounded&&Mathf.Abs(pos.y-current.y)<.85f&&Mathf.Abs(correction)<2.5f,"Same actual shelf during directional correction");
+            if(Mathf.Abs(correction)<.28f){Keys();InputSystem.Update();correcting=false;settle=now+.18;next=now+.012;return;}
+            correcting=true;Keys(correction>0?Key.D:Key.A);InputSystem.Update();next=now+.008;return;
+        }
         Check(Mathf.Abs(pos.x-current.x)<.8f&&Mathf.Abs(pos.y-current.y)<.85f&&hero.isGrounded,"Real input landed at "+pos+" expected ("+current.x+","+current.y+")");
-        idx++;segmentDeadline=0;arrived=false;
+        idx++;segmentDeadline=0;arrived=false;correcting=false;
         if(idx>=route.Length){route=null;next=now+.3;return;}
         next=now+.08;
     }

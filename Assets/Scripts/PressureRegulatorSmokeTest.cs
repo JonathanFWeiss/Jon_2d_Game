@@ -116,10 +116,16 @@ public static class PressureRegulatorSmokeTest
                 case 18: Keys();Advance(2.4);break;
                 case 19:
                     Check(SceneManager.GetActiveScene().name=="SyrupworksServiceTunnel"&&Mathf.Abs(Player().transform.position.x+79.2f)<2,"Pump override unlocks safe Service Tunnel arrival");
-                    Place(-63f,2.75f);Advance(.7);break;
+                    // The upgraded peaceful hub places the notice at (-68,10.65).
+                    // Start on the existing upper catwalk, then actually jump toward it.
+                    Place(-59.3f,8.64f);Advance(.5);break;
                 case 20:
-                    Check(StoryJournal.IsRecorded("saint-orras-seal"),"Consignment clue is recorded");
-                    Place(-83.84f,3f);Advance(.4);break;
+                    Check(Player().isGrounded&&Mathf.Abs(Player().transform.position.y-8.64f)<.4f,"Existing upper Service Tunnel gallery is a genuine landing");
+                    Keys(Key.A,Key.Space);step=200;next=EditorApplication.timeSinceStartup+.58;break;
+                case 200: Keys();step=201;next=EditorApplication.timeSinceStartup+.2;break;
+                case 201:
+                    Check(StoryJournal.IsRecorded("saint-orras-seal"),"Consignment clue is recorded by actual westward jump from existing gallery: "+Player().transform.position);
+                    Place(-83.84f,3f);step=21;next=EditorApplication.timeSinceStartup+.4;break;
                 case 21: Keys(Key.E);Advance(.35);break;
                 case 22: Keys();Advance(2.4);break;
                 case 23:
@@ -155,3 +161,4 @@ public static class PressureRegulatorSmokeTest
     private static void Stop(){EditorApplication.update-=Tick;EditorApplication.playModeStateChanged-=OnPlayMode;if(attackAction!=null)attackAction.performed-=MarkAttack;attackAction=null;if(gamepad!=null&&gamepad.added)InputSystem.RemoveDevice(gamepad);gamepad=null;if(keyboard!=null&&keyboard.added)InputSystem.RemoveDevice(keyboard);keyboard=null;running=false;}
 }
 #endif
+

@@ -19,6 +19,9 @@ public class RoomTransition : MonoBehaviour
     [SerializeField] private string requiredInventoryItem;
     public string RequiredInventoryItem => string.IsNullOrWhiteSpace(requiredInventoryItem)
         ? string.Empty : requiredInventoryItem.Trim();
+    public string EffectiveRequiredItem=>Draft3StoryRoute.EffectiveInventoryItem(gameObject.scene.name,sceneToLoad,RequiredInventoryItem);
+    public string StoryBlockReason=>Draft3OpeningCinematic.InProgress&&gameObject.scene.name=="CastleStart"?"Wait for the welcoming party to clear":Draft3StoryRoute.StoryBlock(gameObject.scene.name,sceneToLoad);
+    public bool RouteLocked=>!string.IsNullOrEmpty(StoryBlockReason)||Draft3StoryRoute.IsLocked(gameObject.scene.name,sceneToLoad,RequiredInventoryItem);
     public bool RequiresInteraction => requireInteraction;
     public bool IsTransitioning => isTransitioning;
     private bool isTransitioning;
@@ -122,10 +125,9 @@ public class RoomTransition : MonoBehaviour
             return false;
         }
 
-        if (!string.IsNullOrWhiteSpace(requiredInventoryItem) &&
-            !PlayerData.HasInventoryItem(requiredInventoryItem.Trim()))
+        if (RouteLocked)
         {
-            Debug.Log($"Doorway '{name}' requires {requiredInventoryItem}.", this);
+            Debug.Log($"Doorway '{name}' requires {(!string.IsNullOrEmpty(StoryBlockReason)?StoryBlockReason:EffectiveRequiredItem)}.", this);
             return false;
         }
 

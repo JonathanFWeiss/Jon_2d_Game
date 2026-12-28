@@ -75,6 +75,8 @@ public class StickyCrawlerEnemy : EnemyBase
         }
 
         ApplySurfaceRotation(true);
+        SlimeFlightMotion.Install(this);
+        CacheHitFlashRenderers(); // Include the new original-art render child.
     }
 
     private void OnValidate()

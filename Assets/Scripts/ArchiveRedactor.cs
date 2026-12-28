@@ -35,8 +35,8 @@ public sealed class ArchiveRedactor : EnemyBase
 
     protected override void Awake()
     {
-        base.Awake();initialHealth=Mathf.Max(1,hp);home=transform.position;rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.linearVelocity=Vector2.zero;contactDamage=0;
-        body=GetComponentInChildren<SpriteRenderer>();if(body!=null)baseColor=body.color;
+        base.Awake();ThemedBossAttackArt.First(ThemedBossAttackArt.Kind.InkRibbon);initialHealth=Mathf.Max(1,hp);home=transform.position;rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.linearVelocity=Vector2.zero;contactDamage=0;
+        body=GetComponentInChildren<SpriteRenderer>();if(body!=null)baseColor=body.color;RegionalBossBodyMotion.Install(this,body,RegionalBossBodyMotion.Kind.Redactor);
         if(PlayerData.HasInventoryItem(PassageItem)||PlayerData.HasCompletedGauntlet(new[]{CompletionKey}))
         {PlayerData.TryGrantUniqueInventoryItem(PassageItem);Stage=RedactionStage.Defeated;Gates(false,false);gameObject.SetActive(false);return;}
         Stage=RedactionStage.Waiting;Gates(false,true);
@@ -87,13 +87,13 @@ public sealed class ArchiveRedactor : EnemyBase
     {
         ClearInk();Stage=high?RedactionStage.HighSweep:RedactionStage.LowSweep;if(high)HighSweeps++;else LowSweeps++;SweepDamaged=false;
         ink=new GameObject(high?"Physical raised ink ribbon":"Physical floor ink ribbon");ink.transform.position=new Vector3(SweepX,high?floorY+4.4f:floorY+1.05f,0);
-        Bar(ink.transform,Vector3.zero,new Vector2(1.5f,2.0f),new Color(.44f,.20f,.63f,.88f));Bar(ink.transform,new Vector3(SweepDirection*.65f,0),new Vector2(.22f,2.1f),new Color(1,.69f,.43f));Bar(ink.transform,new Vector3(-SweepDirection*.44f,0),new Vector2(.18f,1.82f),new Color(.77f,.54f,.91f,.76f));
+        ThemedBossAttackArt.Attach(ink,ThemedBossAttackArt.Kind.InkRibbon,new Vector3(2.10f,2.25f,1),Vector3.zero,8,SweepDirection<0,15);
     }
     void AdvanceSweep(bool high)
     {
         float old=SweepX;SweepX+=SweepDirection*sweepSpeed*Time.deltaTime;if(ink!=null)ink.transform.position=new Vector3(SweepX,ink.transform.position.y,0);
         var h=hero.transform.position;bool inHeight=high?h.y>floorY+3.2f&&h.y<floorY+6.1f:h.y<floorY+2.45f&&h.y>floorY;
-        if(!SweepDamaged&&inHeight&&h.x>=Mathf.Min(old,SweepX)-1.05f&&h.x<=Mathf.Max(old,SweepX)+1.05f){int before=PlayerData.HP;PlayerData.RemoveHP(1);if(Stage!=RedactionStage.LowSweep&&Stage!=RedactionStage.HighSweep)return;if(PlayerData.HP<before)SweepDamaged=true;}
+        if(!SweepDamaged&&inHeight&&h.x>=Mathf.Min(old,SweepX)-1.05f&&h.x<=Mathf.Max(old,SweepX)+1.05f){int before=PlayerData.HP;PlayerData.RemoveHP(1);if(Stage!=RedactionStage.LowSweep&&Stage!=RedactionStage.HighSweep)return;if(PlayerData.HP<before||PlayerData.LastCombatHitShielded)SweepDamaged=true;}
         if(SweepDirection>0?SweepX>=rightLimit:SweepX<=leftLimit){ClearInk();if(!high&&Enraged)BeginWarning(true);else MakeImpressions();}
     }
     void MakeImpressions()

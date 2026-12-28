@@ -18,6 +18,7 @@ public sealed class GarrisonCisternSkater:EnemyBase
         base.Awake();rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;homeX=rb2d.position.x;homeY=rb2d.position.y;
         art=GetComponentInChildren<SpriteRenderer>();if(art!=null){baseScale=art.transform.localScale;baseColor=art.color;}
         Phase=SkaterPhase.Float;contactDamage=1;contactDamageCooldown=1.1f;contactPushbackImpulse=new Vector2(3.4f,2.0f);
+        RegionalCreatureMotion.Install(this,art);
     }
     protected override void Update()
     {
@@ -53,3 +54,4 @@ public sealed class GarrisonCisternSkater:EnemyBase
     private void Appearance(float x,float y,Color c){if(art==null)return;art.transform.localScale=new Vector3(baseScale.x*x,baseScale.y*y,baseScale.z);art.color=c;}
     protected override void TryDamagePlayer(GameObject hitObject){if(Phase==SkaterPhase.Leap)base.TryDamagePlayer(hitObject);}
 }
+

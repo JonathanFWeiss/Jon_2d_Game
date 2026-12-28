@@ -14,7 +14,7 @@ public sealed class GarrisonBelfryTicker : EnemyBase
     public float alertRange=5.6f,warningSeconds=1.22f,swingSeconds=.72f,recoverSeconds=2.8f;
     Vector2 home,previous;float stageStart;int ground;JonCharacterController hero;SpriteRenderer art;Color normal;Vector3 idleScale;
     GameObject effects,ball;LineRenderer path,cord;Material material;static Sprite pixel;
-    protected override void Awake(){base.Awake();rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;home=rb2d.position;contactDamage=0;ground=LayerMask.GetMask("Ground");art=GetComponentInChildren<SpriteRenderer>();if(art!=null){idleScale=art.transform.localScale;normal=art.color;}}
+    protected override void Awake(){base.Awake();rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;home=rb2d.position;contactDamage=0;ground=LayerMask.GetMask("Ground");art=GetComponentInChildren<SpriteRenderer>();if(art!=null){idleScale=art.transform.localScale;normal=art.color;}RegionalArmorMotion.Install(this,art);CacheHitFlashRenderers();}
     protected override void FixedUpdate(){}
     protected override void TryDamagePlayer(GameObject hit){}
     protected override void OnDisable(){Clear();base.OnDisable();}
@@ -36,11 +36,11 @@ public sealed class GarrisonBelfryTicker : EnemyBase
         }
         else if(Phase==TickerPhase.Swing)
         {
-            float progress=Mathf.Clamp01(t/swingSeconds);ClapperPosition=Arc(progress);if(ball!=null)ball.transform.position=ClapperPosition;cord?.SetPosition(0,LockedOrigin+Vector2.up*.70f);cord?.SetPosition(1,ClapperPosition);
+            float progress=Mathf.Clamp01(t/swingSeconds);ClapperPosition=Arc(progress);if(ball!=null){ball.transform.position=ClapperPosition;AlignClapper();}cord?.SetPosition(0,LockedOrigin+Vector2.up*.70f);cord?.SetPosition(1,ClapperPosition);
             if(!ClapperDamaged)
             {
                 Vector2 p=hero.transform.position,d=ClapperPosition-previous;float along=d.sqrMagnitude>.00001f?Mathf.Clamp01(Vector2.Dot(p-previous,d)/d.sqrMagnitude):0;Vector2 nearest=previous+d*along;
-                if(Vector2.Distance(p,nearest)<1.12f&&!Physics2D.Linecast(nearest,p,ground).collider){int before=PlayerData.HP;PlayerData.RemoveHP(1);if(PlayerData.HP<before){ClapperDamaged=true;hero.GetComponent<Rigidbody2D>()?.AddForce(new Vector2(LockedDirection*2.1f,1.9f),ForceMode2D.Impulse);}}
+                if(Vector2.Distance(p,nearest)<1.12f&&!Physics2D.Linecast(nearest,p,ground).collider){int before=PlayerData.HP;PlayerData.RemoveHP(1);if(PlayerData.LastCombatHitShielded)ClapperDamaged=true;else if(PlayerData.HP<before){ClapperDamaged=true;hero.GetComponent<Rigidbody2D>()?.AddForce(new Vector2(LockedDirection*2.1f,1.9f),ForceMode2D.Impulse);}}
             }
             previous=ClapperPosition;
             if(progress>=1){Clear();Phase=TickerPhase.Recover;stageStart=Time.time;if(art!=null){art.color=new Color(.68f,.89f,.79f);art.transform.localScale=new Vector3(idleScale.x*1.03f,idleScale.y*.85f,idleScale.z);}}
@@ -54,8 +54,42 @@ public sealed class GarrisonBelfryTicker : EnemyBase
     void StartClapper()
     {
         if(path!=null){path.startColor=path.endColor=new Color(1,.68f,.21f,.23f);}cord=Line("Clapper cord",.10f,new Color(.89f,.64f,.31f));cord.positionCount=2;ClapperPosition=previous=Arc(0);
-        if(pixel==null)pixel=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,Texture2D.whiteTexture.width,Texture2D.whiteTexture.height),new Vector2(.5f,.5f),Texture2D.whiteTexture.width);
-        ball=new GameObject("Moving clapper");ball.transform.SetParent(effects.transform,true);ball.transform.position=ClapperPosition;ball.transform.localScale=Vector3.one*.68f;ball.transform.rotation=Quaternion.Euler(0,0,45);var sr=ball.AddComponent<SpriteRenderer>();sr.sprite=pixel;sr.color=new Color(1,.72f,.28f);sr.sortingLayerName="Foreground";sr.sortingOrder=8;
+        if(pixel==null)pixel=ClapperArt();
+        ball=new GameObject("Moving clapper");ball.transform.SetParent(effects.transform,true);ball.transform.position=ClapperPosition;ball.transform.localScale=Vector3.one*.90f;AlignClapper();var sr=ball.AddComponent<SpriteRenderer>();sr.sprite=pixel;sr.color=Color.white;sr.sortingLayerName="Foreground";sr.sortingOrder=8;
     }
+    void AlignClapper()
+    {
+        // The bronze cap points along the real cord, without moving the
+        // sweep position or altering the existing distance damage check.
+        Vector2 towardPivot=LockedOrigin+Vector2.up*.70f-ClapperPosition;
+        if(ball!=null&&towardPivot.sqrMagnitude>.001f)ball.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(towardPivot.y,towardPivot.x)*Mathf.Rad2Deg-90);
+    }
+    // Original miniature copper clapper, confined to the existing visual
+    // object. The committed arc, sweep radius and hit timing are unchanged.
+    static Sprite ClapperArt()
+    {
+        const int n=28;var texture=new Texture2D(n,n,TextureFormat.RGBA32,false){name="Original bronze alarm clapper",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+        var pixels=new Color32[n*n];
+        for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+        {
+            float dx=x-13.5f,dy=y-12.5f,r=Mathf.Sqrt(dx*dx+dy*dy);
+            if(r>12.3f&&!(Mathf.Abs(dx)<4.2f&&y>=22&&y<=26))continue;
+            Color32 c;
+            if(y>=22&&Mathf.Abs(dx)<4.2f)c=new Color32(145,90,34,255);
+            else if(r>11.0f)c=new Color32(96,54,26,255);
+            else if(r>9.4f)c=new Color32(241,178,65,255);
+            else
+            {
+                float light=Mathf.Clamp01(.57f+(-dx+dy)*.035f);
+                c=Color.Lerp(new Color32(125,66,24,255),new Color32(248,185,72,255),light);
+                if(Mathf.Abs(dy+2)<1.3f)c=Color.Lerp(c,new Color32(255,222,139,255),.40f);
+                if(dx<-2&&dx>-7&&dy>3&&dy<7)c=new Color32(255,216,125,255);
+            }
+            pixels[y*n+x]=c;
+        }
+        texture.SetPixels32(pixels);texture.Apply(false,true);
+        var sprite=Sprite.Create(texture,new Rect(0,0,n,n),new Vector2(.5f,.5f),n);sprite.name="Original bronze alarm clapper";return sprite;
+    }
+
     void Clear(){if(effects!=null){effects.SetActive(false);Destroy(effects);}effects=ball=null;path=cord=null;if(material!=null){Destroy(material);material=null;}}
 }

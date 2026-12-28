@@ -27,7 +27,11 @@ public static class FreshTitleCampaignSmokeTest
     static bool Active=>Get("Stage")!="";
     static FreshTitleCampaignSmokeTest(){EditorApplication.update+=Tick;EditorApplication.playModeStateChanged+=PlayState;}
     [MenuItem("Tools/Adventure QA/Run Isolated Fresh Title and Garrison Save Loop")]
-    static void Start()=>Begin(false);
+    static void Start(){Set("OpeningSwat","");Begin(false);}
+    [MenuItem("Tools/Draft 3 Opening/Run Isolated Sword Deflection")]
+    static void StartOpeningSwat(){Set("OpeningSwat","yes");Begin(false);}
+    [MenuItem("Tools/Draft 3 Opening/Run Isolated Missed Ball and Contract")]
+    static void StartOpeningMiss()=>Start();
     [MenuItem("Tools/Adventure QA/Run Isolated Fresh Opening Combat Walk")]
     static void StartCombat()=>Begin(true);
     [MenuItem("Tools/Adventure QA/Run Isolated Fresh Opening Movement Progression")]
@@ -64,7 +68,7 @@ public static class FreshTitleCampaignSmokeTest
                 if(SceneManager.GetActiveScene().name!="MainMenu")throw new InvalidOperationException("Fresh title fixture did not open MainMenu.");
                 if(FindMenu()==null||EventSystem.current==null)return;
                 if(PlayerSaveSystem.HasActiveSlot||Enumerable.Range(1,4).Any(PlayerSaveSystem.SlotExists))throw new InvalidOperationException("New isolated slot root not empty.");
-                routine=Trial().GetEnumerator();next=EditorApplication.timeSinceStartup+.8;deadline=next+(Get("Movement")=="yes"?600:Get("Combat")=="yes"?420:240);Set("Stage","run");
+                routine=Trial().GetEnumerator();next=EditorApplication.timeSinceStartup+.8;deadline=next+(Get("Movement")=="yes"?900:Get("Combat")=="yes"?420:240);Set("Stage","run");
             }
             if(EditorApplication.timeSinceStartup<next)return;
             if(EditorApplication.timeSinceStartup>deadline||routine==null)throw new InvalidOperationException("Fresh title fixture timeout.");
@@ -86,13 +90,13 @@ public static class FreshTitleCampaignSmokeTest
     }
     static void Finish()
     {
-        string root=Get("Root"),original=Get("Original"),result=Get("Result");bool combat=Get("Combat")=="yes",movement=Get("Movement")=="yes";Set("Movement","");Set("Combat","");
+        string root=Get("Root"),original=Get("Original"),result=Get("Result");bool combat=Get("Combat")=="yes",movement=Get("Movement")=="yes";Set("Movement","");Set("Combat","");Set("OpeningSwat","");
         if(SessionState.GetString(RootKey,"")==root)SessionState.SetString(RootKey,"");
         Set("Stage","");Set("Root","");
         if(!string.IsNullOrEmpty(original)&&!SceneManager.GetActiveScene().isDirty)EditorSceneManager.OpenScene(original,OpenSceneMode.Single);
         string report=Path.Combine("Docs",(movement?"QA-FreshOpeningMovement-":combat?"QA-FreshOpeningCombat-":"QA-FreshTitle-")+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".md");
         Directory.CreateDirectory("Docs");
-        File.WriteAllText(report,(movement?"# Fresh enemy-on opening movement progression\n\n":combat?"# Fresh enemy-on opening combat walk\n\n":"# Fresh title to Garrison save loop\n\n")+result+"\n\nAttempted one disposable slot only; personal slots untouched. A pass certifies actual game menu, movement, coin, Garrison, checkpoint, original contract and save/reload."+(combat?" Also certifies uninterrupted actual input return across initial spike, recruit sword combat, Bestiary and first recovery beacon; no enemy/terrain fixture changes.":"")+(movement?" Includes actual physical acquisition of Wall Jump only, ordinary jumps onto the former Double Jump shelf, explicit absence of Double Jump in CastleStart, and actual menu save/reload preserving that restricted ability set.":"")+" See editor log for each explicit assertion.\n");
+        File.WriteAllText(report,(movement?"# Fresh enemy-on opening movement progression\n\n":combat?"# Fresh enemy-on opening combat walk\n\n":"# Fresh title to Garrison save loop\n\n")+result+"\n\nAttempted one disposable slot only; personal slots untouched. A pass certifies actual game menu, movement, coin, Garrison, checkpoint, original contract and save/reload."+(combat?" Also certifies uninterrupted actual input return across initial spike, recruit sword combat, Bestiary and former recovery shelf with no extra checkpoint; no enemy/terrain fixture changes.":"")+(movement?" Includes actual physical acquisition of Wall Jump only, ordinary jumps onto the former Double Jump shelf, explicit absence of Double Jump in CastleStart, and continuous enemy-on three-carrier crossing to the sole eastern REST, and actual menu save/reload preserving that restricted ability set.":"")+" See editor log for each explicit assertion.\n");
         string label=movement?"FRESH OPENING MOVEMENT PROGRESSION SMOKE TEST":combat?"FRESH OPENING COMBAT WALK SMOKE TEST":"FRESH TITLE CAMPAIGN SAVE LOOP SMOKE TEST";if(result=="PASSED")Debug.Log(label+" PASSED: "+report);else Debug.LogError(label+" "+result+" "+report);
     }
     static MainMenu FindMenu()=>UnityEngine.Object.FindAnyObjectByType<MainMenu>();
@@ -111,8 +115,15 @@ public static class FreshTitleCampaignSmokeTest
     static IEnumerable<double> Walk(float x)
     {
         double end=EditorApplication.timeSinceStartup+16;
-        while(Mathf.Abs(Hero().transform.position.x-x)>.25f){if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual opening walking timeout "+x);Keys(Hero().transform.position.x<x?Key.D:Key.A);yield return .035;}
-        Keys();yield return .5;Check(Hero().isGrounded&&Mathf.Abs(Hero().transform.position.x-x)<.8f,"Actual grounded walking to "+x);
+        for(int correction=0;correction<4;correction++)
+        {
+            while(Mathf.Abs(Hero().transform.position.x-x)>.25f)
+            {if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Actual opening walking timeout "+x+" at "+Hero().transform.position);Keys(Hero().transform.position.x<x?Key.D:Key.A);yield return .025;}
+            Keys();yield return .35;
+            while(!Hero().isGrounded&&!Hero().isDead&&EditorApplication.timeSinceStartup<end)yield return .045;
+            if(Hero().isGrounded&&!Hero().isDead&&Mathf.Abs(Hero().transform.position.x-x)<.8f){Check(true,"Actual grounded walking to "+x+" at "+Hero().transform.position);yield break;}
+        }
+        Check(false,"Actual grounded walking to "+x+" at "+Hero().transform.position+" grounded="+Hero().isGrounded);
     }
     static IEnumerable<double> Interact(){Keys(Key.E);yield return .22;Keys();yield return .22;}
     static void Keys(params Key[] keys)=>InputSystem.QueueStateEvent(kb,new KeyboardState(keys));
@@ -128,9 +139,10 @@ public static class FreshTitleCampaignSmokeTest
         {
             var p=Hero().transform.position;
             if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Garrison return walking timeout at "+p);
-            if(entrance.RequiresInteraction&&Mathf.Abs(p.x-entrance.transform.position.x)<.65f)
-            {Keys();foreach(var w in Interact())yield return w;}
-            else{Keys(Key.A);yield return .035;}
+            float dx=entrance.transform.position.x-p.x;
+            if(entrance.RequiresInteraction&&Mathf.Abs(dx)<.9f)
+            {Keys();InputSystem.Update();yield return .03;foreach(var w in Interact())yield return w;}
+            else{Keys(dx<0?Key.A:Key.D);InputSystem.Update();yield return .008;}
         }
         Keys();foreach(var w in NextScene("CastleStart"))yield return w;
         Check(StoryJournal.IsRecorded("king-contract-letter")&&!Hero().CanDash&&!Hero().CanDoubleJump&&!Hero().CanWallJump,"Actual contract return; base kit and earlier coin retained.");
@@ -167,10 +179,10 @@ public static class FreshTitleCampaignSmokeTest
         var anchorData=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(anchorData);
         var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
         var hero=Hero();
-        Check(!hero.isDead&&hero.isGrounded&&PlayerData.HP>0&&anchorData.hasCheckpointRespawnPosition&&anchorData.checkpointRespawnSceneName=="CastleStart"&&
-            Mathf.Abs(anchorData.checkpointRespawnPosition.x+46)<2&&disk.hasCheckpointRespawnPosition&&disk.checkpointRespawnSceneName=="CastleStart"&&
-            Vector3.Distance(disk.checkpointRespawnPosition,anchorData.checkpointRespawnPosition)<.05f,
-            "Actual live climb reaches and auto-saves the first recovery beacon; HP="+PlayerData.HP+", anchor="+anchorData.checkpointRespawnPosition);
+        Check(!hero.isDead&&hero.isGrounded&&PlayerData.HP>0&&anchorData.hasCheckpointRespawnPosition&&anchorData.checkpointRespawnSceneName=="Castle6"&&
+            disk.hasCheckpointRespawnPosition&&disk.checkpointRespawnSceneName=="Castle6"&&Vector3.Distance(disk.checkpointRespawnPosition,anchorData.checkpointRespawnPosition)<.05f&&
+            UnityEngine.Object.FindObjectsByType<Checkpoint>().Count(CampaignCheckpointAudit.Enabled)==1,
+            "Actual live climb reaches the former first recovery shelf without overwriting the earlier Garrison checkpoint; HP="+PlayerData.HP+", anchor="+anchorData.checkpointRespawnPosition);
     }
     static IEnumerable<double> CombatLegJump(float x,float y)
     {
@@ -191,9 +203,25 @@ public static class FreshTitleCampaignSmokeTest
             "Actual jump from "+start+" to "+dest+", target="+x+","+y+"; HP="+PlayerData.HP);
     }
 
+    public static IEnumerable<double> StrictEarnedShelfBridge(Keyboard actualKeyboard,string root)
+    {
+        Check(!Active&&root==PlayerSaveSystem.SaveDirectoryPath&&root==SessionState.GetString(RootKey,"")&&
+            Path.GetFileName(root).StartsWith("BreakfastWar-Draft3EarnedAcreQA-",StringComparison.Ordinal)&&PlayerSaveSystem.ActiveSlotNumber==1&&
+            Draft3StoryRoute.Enabled&&PlayerData.HasTriggeredDiscoverableVisibility(Draft3StoryRoute.Acre)&&
+            Hero().CanWallJump&&!Hero().CanDash&&!Hero().CanDoubleJump,"Actual strict earned route uses the original tighter shelf jumps, no state changes.");
+        var previous=kb;kb=actualKeyboard;
+        try{
+            foreach(var w in Walk(-44.8f))yield return w;
+            foreach(var w in CombatLegJump(-39.25f,9.74f))yield return w;
+            // Original successful route used a precise toe position before the long gap.
+            foreach(var w in Walk(-38.35f))yield return w;
+            foreach(var w in CombatLegJump(-32.5f,9.74f))yield return w;
+            foreach(var w in Walk(-32f))yield return w;
+        }finally{kb=previous;}
+    }
     static IEnumerable<double> TraverseMovementLeg()
     {
-        Check(Hero().isGrounded&&Mathf.Abs(Hero().transform.position.x+46)<.9f&&StoryJournal.IsRecorded("king-contract-letter"),"Actual uninterrupted movement trial begins at earned first recovery.");
+        Check(Hero().isGrounded&&Mathf.Abs(Hero().transform.position.x+46)<.9f&&StoryJournal.IsRecorded("king-contract-letter"),"Actual uninterrupted movement trial begins on the former recovery shelf.");
         foreach(var w in Walk(-44.8f))yield return w;
         Check(Hero().CanWallJump&&PlayerData.GetInventoryItemCount(PlayerData.WallJumpPickupItemName)==1&&!Hero().CanDoubleJump,
             "Actual walk collects the original visible Wall Jump exactly once; Double Jump is still unearned.");
@@ -204,6 +232,8 @@ public static class FreshTitleCampaignSmokeTest
         Check(Hero().CanWallJump&&!Hero().CanDoubleJump&&!PlayerData.HasInventoryItem(PlayerData.DoubleJumpPickupItemName)&&
             UnityEngine.Object.FindAnyObjectByType<DoubleJumpPickup>()==null,
             "Former opening Double Jump shelf is reachable by ordinary jumps but no longer awards the later ability.");
+        string folder=Path.Combine("Docs","FreshPrunedOpeningQA-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"));Directory.CreateDirectory(folder);
+        foreach(var w in EarnedOpeningContinuationQA.FreshPrunedCrossing(kb,pad,Get("Root"),folder))yield return w;
         int earnedCoins=PlayerData.Coins;
         // Actual player menu save and reload, not an inventory fixture.
         Keys(Key.P);yield return .3;Keys();yield return .15;
@@ -217,11 +247,69 @@ public static class FreshTitleCampaignSmokeTest
         foreach(var w in NextScene("CastleStart"))yield return w;
         Check(PlayerSaveSystem.ActiveSlotNumber==1&&Hero().CanWallJump&&!Hero().CanDoubleJump&&
             PlayerData.GetInventoryItemCount(PlayerData.WallJumpPickupItemName)==1&&!PlayerData.HasInventoryItem(PlayerData.DoubleJumpPickupItemName)&&
-            StoryJournal.IsRecorded("king-contract-letter")&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)>=1&&PlayerData.Coins==earnedCoins&&Mathf.Abs(Hero().transform.position.x+46)<1.3f,
-            "Actual menu reload retains Wall Jump, no premature Double Jump, contract, Bestiary kill and first recovery.");
+            StoryJournal.IsRecorded("king-contract-letter")&&BestiaryProgress.Defeated(BestiaryCatalog.WarriorId)>=1&&PlayerData.Coins==earnedCoins&&Mathf.Abs(Hero().transform.position.x-54.2f)<1.3f,
+            "Actual menu reload retains Wall Jump, no premature Double Jump, contract, Bestiary kill and the sole eastern rest.");
         Check(UnityEngine.Object.FindAnyObjectByType<WallJumpPickup>()==null&&UnityEngine.Object.FindAnyObjectByType<DoubleJumpPickup>()==null,"Owned wall reward not recreated; no opening Double Jump exists.");
     }
 
+    static IEnumerable<double> OpeningCinematic(string folder)
+    {
+        var stop=EditorApplication.timeSinceStartup+18;
+        Draft3OpeningCinematic cinema=null;
+        while((cinema=UnityEngine.Object.FindAnyObjectByType<Draft3OpeningCinematic>())==null||!Draft3OpeningCinematic.InputLocked)
+        {if(EditorApplication.timeSinceStartup>stop)throw new InvalidOperationException("Actual title did not start the Draft 3 opening.");yield return .05;}
+        Check(Time.timeScale==0&&cinema.Stage==0&&PlayerData.HasTriggeredDiscoverableVisibility(Draft3OpeningCinematic.Pending),"Opening begins on black with the pending marker, real control locked.");
+        Check(UnityEngine.Object.FindObjectsByType<RoomTransition>(FindObjectsSortMode.None).All(d=>d.RouteLocked),"All approach doorways are protected until the intro finishes.");
+        int coins=PlayerData.Coins,energy=PlayerData.Energy,hp=PlayerData.HP;
+        for(int stage=0;stage<=10;stage++)
+        {
+            Check(cinema.Stage==stage,"Actual current opening beat "+stage+": "+Draft3OpeningCinematic.Speakers[stage]+" "+Draft3OpeningCinematic.Lines[stage]);
+            if(stage==0||stage==1||stage==2||stage==3||stage==6||stage==7||stage==9)ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Opening-"+stage.ToString("00")+".png"));
+            yield return stage==3?1.56:stage==7?.66:.30;
+            if(stage==3||stage==7)ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Opening-settled-"+stage.ToString("00")+".png"));
+            if(stage%2==0)foreach(var w in Interact())yield return w;
+            else foreach(var w in Pad(GamepadButton.North))yield return w;
+        }
+        Check(cinema.Stage==11,"All eleven source lines were advanced once with real E/Y input.");
+        yield return 1.2;ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Opening-drops.png"));
+        stop=EditorApplication.timeSinceStartup+7;
+        while(cinema!=null&&cinema.Stage<12){if(EditorApplication.timeSinceStartup>stop)throw new InvalidOperationException("Drop sequence timed out.");yield return .015;}
+        Check(cinema!=null&&cinema.DropCount==40&&cinema.RealAirborneHandoff&&!Draft3OpeningCinematic.InputLocked&&Time.timeScale>0,"40 staggered drops, real airborne handoff, normal physics and control restored.");
+        if(Get("OpeningSwat")=="yes")
+        {
+            // Real attack via the project's normal input action, while airborne.
+            var h=Hero();
+            var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+            var center=typeof(JonCharacterController).GetMethod("GetAttackCenter",flags);
+            var box=(Vector2)typeof(JonCharacterController).GetField("attackBoxSize",flags).GetValue(h);
+            var mask=(LayerMask)typeof(JonCharacterController).GetField("attackLayerMask",flags).GetValue(h);
+            double attemptDeadline=EditorApplication.timeSinceStartup+1.0;
+            bool witnessed=false;int sample=0;
+            while(EditorApplication.timeSinceStartup<attemptDeadline)
+            {
+                var projectile=UnityEngine.Object.FindAnyObjectByType<Draft3OpeningBall>();
+                var actualCenter=(Vector2)center.Invoke(h,null);
+                if(projectile==null)break;
+                if(sample++%5==0)Debug.Log("Opening QA sword sample: hero="+h.transform.position+" center="+actualCenter+" projectile="+projectile.transform.position+" mask="+mask.value+" layer="+projectile.gameObject.layer);
+                if(Physics2D.OverlapBoxAll(actualCenter,box,0f,mask).Any(c=>c.GetComponent<Draft3OpeningBall>()==projectile)){witnessed=true;break;}
+                yield return .018;
+            }
+            Check(witnessed,"Real projectile entered the existing sword hit box before the attack.");
+            var attack=InputSystem.actions.FindAction("Attack");attack.Disable();attack.Enable();
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));InputSystem.Update();yield return .22;
+            InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .10;
+            Check(cinema.Deflected,"Actual sword overlap deflects the last spiked ball.");
+        }
+        stop=EditorApplication.timeSinceStartup+5;while(cinema!=null&&!cinema.ImpactSeen){if(EditorApplication.timeSinceStartup>stop)throw new InvalidOperationException("Actual title landing impact not observed.");yield return .04;}Check(cinema!=null&&cinema.ImpactSeen,"The title is triggered by the actual grounded impact.");yield return .1;ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Opening-title.png"));foreach(var w in Interact())yield return w;Check(UnityEngine.Object.FindObjectsByType<PersistentConversation>(FindObjectsSortMode.None).All(n=>n.ActiveBeatId==null)&&SceneManager.GetActiveScene().name=="CastleStart","A real E press during the closing shot cannot start Agnes dialogue or leave early.");
+        stop=EditorApplication.timeSinceStartup+10;
+        while(cinema!=null&&cinema.Stage<13){if(EditorApplication.timeSinceStartup>stop)throw new InvalidOperationException("Closing subtitle timed out.");yield return .05;}
+        Check(cinema!=null&&cinema.Stage==13,"Source closing bridge line and paper/arrow staging.");
+        yield return 1.05;ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Opening-paper.png"));
+        if(Get("OpeningSwat")!="yes")Check(!cinema.Deflected,"Optional missed-ball branch does not assert a deflection.");
+        while(UnityEngine.Object.FindAnyObjectByType<Draft3OpeningCinematic>()!=null){if(EditorApplication.timeSinceStartup>stop)throw new InvalidOperationException("Opening did not complete.");yield return .08;}
+        Check(PlayerData.HasTriggeredDiscoverableVisibility(Draft3OpeningCinematic.Complete)&&!PlayerData.HasTriggeredDiscoverableVisibility(Draft3OpeningCinematic.Pending)
+            &&PlayerData.Coins==coins&&PlayerData.Energy==energy&&PlayerData.HP==hp,"Opening completed exactly once with no changes to HP, coins or energy.");
+    }
     static IEnumerable<double> Trial()
     {
         Debug.Log("Fresh title QA: selected before fixture input devices: "+Selected());
@@ -236,8 +324,11 @@ public static class FreshTitleCampaignSmokeTest
         foreach(var w in Choose(n=>n=="PlayButton","Play"))yield return w;
         foreach(var w in Choose(n=>n.StartsWith("New Game",StringComparison.Ordinal),"New Game"))yield return w;
         foreach(var w in Choose(n=>n.StartsWith("Slot 1: New Game",StringComparison.Ordinal),"empty slot 1"))yield return w;
+        foreach(var w in OpeningCinematic(visualFolder))yield return w;
         foreach(var w in NextScene("CastleStart"))yield return w;
         Check(PlayerSaveSystem.ActiveSlotNumber==1&&PlayerSaveSystem.SlotExists(1)&&PlayerData.HP==3&&!PlayerData.HasInventoryItem(PlayerData.DashPickupItemName),"Actual title creates one empty slot and base kit.");
+        Check(Draft3StoryRoute.Enabled&&UnityEngine.Object.FindObjectsByType<RoomTransition>(FindObjectsSortMode.None).Single(d=>d.sceneToLoad=="Castle2").RouteLocked,"New Game enables strict Draft 3 route and blocks contract bypass.");
+        var agnes=ConversationCatalog.Get("agnes-near-bank");Check(ConversationProgress.IsComplete(agnes,agnes.beats.Single(b=>b.id=="agnes-spur"))&&ConversationProgress.NextAvailable(agnes)==null,"Opening did not repeat the spur exchange; optional source 09 name beat waits for the signed contract.");
         foreach(var w in Walk(-79f))yield return w;
         foreach(var w in Walk(-76.3f))yield return w;
         Check(PlayerData.HasCollectedCoinPickup("castle-arrival-coin-01")&&PlayerData.Coins>0,"Actual arrival coin was earned by walking.");
@@ -257,6 +348,7 @@ public static class FreshTitleCampaignSmokeTest
         foreach(var line in employer.lines){Check(king.ActiveLineId==line.id,"Actual original contract line "+line.id);foreach(var w in Interact())yield return w;}
         int coins=PlayerData.Coins;
         Check(StoryJournal.IsRecorded("king-contract-letter")&&!PlayerData.HasInventoryItem(PlayerData.DashPickupItemName),"Actual signed contract without fixture upgrades.");
+        Check(ConversationProgress.NextAvailable(agnes)?.id=="agnes-name","Source 09 optional name beat becomes eligible after actual contract.");
         Keys(Key.P);yield return .3;Keys();yield return .15;
         var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
         Check(Time.timeScale==0&&button!=null,"Actual pause Save & Quit control is available.");
@@ -268,6 +360,7 @@ public static class FreshTitleCampaignSmokeTest
         foreach(var w in Choose(n=>n.StartsWith("Slot 1"+Environment.NewLine,StringComparison.Ordinal)||n.StartsWith("Slot 1\n",StringComparison.Ordinal),"saved slot 1"))yield return w;
         foreach(var w in NextScene("Castle6"))yield return w;
         Check(PlayerSaveSystem.ActiveSlotNumber==1&&PlayerData.Coins==coins&&PlayerData.HasCollectedCoinPickup("castle-arrival-coin-01")&&StoryJournal.IsRecorded("king-contract-letter")&&Mathf.Abs(Hero().transform.position.x-anchor.x)<1.5f,"Actual menu load restores earned coin, clue and saved physical checkpoint.");
+        Check(Draft3StoryRoute.Enabled&&PlayerData.HasTriggeredDiscoverableVisibility(Draft3StoryRoute.Contract)&&PlayerData.HasTriggeredDiscoverableVisibility(Draft3OpeningCinematic.Complete)&&!PlayerData.HasTriggeredDiscoverableVisibility(Draft3OpeningCinematic.Pending)&&!UnityEngine.Object.FindObjectsByType<RoomTransition>(FindObjectsSortMode.None).Single(d=>d.sceneToLoad=="CastleGarrisonBattlements").RouteLocked&&UnityEngine.Object.FindObjectsByType<RoomTransition>(FindObjectsSortMode.None).Single(d=>d.sceneToLoad=="CastleMillAnnex").RouteLocked,"Disk reload retains strict route, signed contract opens Battlements, Mill Annex remains locked.");
         foreach(var w in Walk(-39.3f))yield return w;foreach(var w in Interact())yield return w;
         Check(GameObject.Find("King of Donuts employer").GetComponent<PersistentConversation>().ActiveBeatId==null,"Actual reloaded contract cannot repeat or grant separate unavailable wage.");
         if(Get("Combat")=="yes")foreach(var w in TraverseOpeningLeg())yield return w;

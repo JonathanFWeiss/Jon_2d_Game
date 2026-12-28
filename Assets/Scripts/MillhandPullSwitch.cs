@@ -65,6 +65,7 @@ public sealed class MillhandPullSwitch : MonoBehaviour
     {
         lastAbility=HasAbility;lastPulled=IsPulled;
         if(statusLabel==null)return;
+        if(Draft3StoryRoute.Enabled&&grantedRouteItem==AnnexLatchItemName&&!HasAbility){statusLabel.text="<color=#F3C77A><b>MILL ANNEX</b></color>\n<size=80%>Rescue Bess beyond the First Stack. Return with Dash.</size>";return;}
         statusLabel.text=$"<color=#{(IsPulled?"A0E2BA":"F3C77A")}><b>{controlName}</b></color>\n<size=80%>"+
             (IsPulled?"Chain released.":HasAbility?"E / north button: pull with Millhand.":"Millhand glove required.")+"</size>";
     }

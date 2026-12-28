@@ -32,8 +32,13 @@ public sealed class PersistentConversation : MonoBehaviour
 
     private void OnEnable()
     {
+        if(Draft3StoryRoute.Enabled&&conversationId=="miller-equipment"){gameObject.SetActive(false);return;}
         if(!Active.Contains(this))Active.Add(this);
         track=ConversationCatalog.Get(conversationId);
+        if(Draft3StoryRoute.Enabled&&conversationId=="king-contract"&&gameObject.scene.name=="Castle6"&&GetComponent<Draft3KingWageStaging>()==null)gameObject.AddComponent<Draft3KingWageStaging>();
+        if(conversationId=="pip-quiet-acre"&&gameObject.scene.name=="GarrisonQuietAcre"&&GetComponent<Draft3QuietAcreStaging>()==null)gameObject.AddComponent<Draft3QuietAcreStaging>();
+        if(conversationId=="pip-correspondence"&&GetComponent<Draft3PipLetterStage>()==null)gameObject.AddComponent<Draft3PipLetterStage>();
+        if(conversationId=="agnes-near-bank"&&gameObject.scene.name=="CastleStart"&&GetComponent<Draft3AgnesSpurStage>()==null)gameObject.AddComponent<Draft3AgnesSpurStage>();
         activeBeat=null;completedThisVisit=false;lineIndex=0;choiceIndex=0;completionMessage=null;
         SubscribeChoice();
     }
@@ -46,7 +51,7 @@ public sealed class PersistentConversation : MonoBehaviour
 
     private void Update()
     {
-        if(track==null)return;
+        if(Draft3OpeningCinematic.InProgress){Hide();return;}if(track==null)return;
         if(choiceAction==null||choiceAction.bindings.Count==0||!choiceAction.enabled||(choiceAction.controls.Count==0&&(Keyboard.current!=null||Gamepad.current!=null)))SubscribeChoice();
         if(player==null&&Time.unscaledTime>=nextSearch)
         {
@@ -55,6 +60,13 @@ public sealed class PersistentConversation : MonoBehaviour
         bool near=player!=null&&HasFocus(player.transform.position);
         if(!near||PlayerData.HP<=0)
         {
+            if(PlayerData.HP>0&&conversationId=="pip-correspondence"&&ActiveBeatId=="pip-reply"&&ActiveLineId=="05")
+            {
+                var pip=GetComponent<Draft3PipLetterStage>();
+                if(pip!=null&&pip.LingerReady)ConversationProgress.Advance(track,activeBeat,lineIndex);
+                else ConversationProgress.SkipPipLinger(track,activeBeat);
+                completedThisVisit=ConversationProgress.IsComplete(track,activeBeat);
+            }
             activeBeat=null;Hide();return;
         }
         if(Time.timeScale<=0){Hide();return;}
@@ -75,6 +87,22 @@ public sealed class PersistentConversation : MonoBehaviour
         else if(activeBeat!=null&&pressed)
         {
             consumedInteractFrame=Time.frameCount;
+            var staged=GetComponent<Draft3MillerStaging>();
+            if(staged!=null&&!staged.CanAdvance(ActiveBeatId,ActiveLineId))return;
+            var watchStage=GetComponent<Draft3WatchStaging>();
+            if(watchStage!=null&&!watchStage.CanAdvance(ActiveBeatId,ActiveLineId))return;
+            var collectorStage=GetComponent<Draft3CollectorStaging>();
+            if(collectorStage!=null&&!collectorStage.CanAdvance(ActiveBeatId,ActiveLineId))return;
+            var wageStage=GetComponent<Draft3KingWageStaging>();
+            if(wageStage!=null&&!wageStage.CanAdvance(ActiveBeatId,ActiveLineId))return;
+            var pipStage=GetComponent<Draft3PipLetterStage>();
+            if(pipStage!=null&&!pipStage.CanAdvance(ActiveBeatId,ActiveLineId))return;
+            var laterAgnes=GetComponent<Draft3AgnesLaterScenicStage>();
+            if(laterAgnes!=null&&!laterAgnes.CanAdvance(ActiveBeatId,ActiveLineId))return;
+            var agnesStage=GetComponent<Draft3AgnesSpurStage>();
+            if(agnesStage!=null&&!agnesStage.CanAdvance(ActiveBeatId,ActiveLineId))return;
+            var civilStage=GetComponent<Draft3CivilScenicActions>();
+            if(civilStage!=null&&!civilStage.CanAdvance(ActiveBeatId,ActiveLineId))return;
             if(!ConversationProgress.Advance(track,activeBeat,lineIndex,choiceIndex))return;
             choiceIndex=0;
             if(ConversationProgress.IsComplete(track,activeBeat))
@@ -86,6 +114,7 @@ public sealed class PersistentConversation : MonoBehaviour
             else lineIndex=ConversationProgress.FirstUnread(track,activeBeat);
         }
 
+        if(GetComponent<Draft3PipLetterStage>() is Draft3PipLetterStage pipLinger&&pipLinger.HideLinger(ActiveBeatId,ActiveLineId)){Hide();return;}
         EnsurePanel();
         if(activeBeat!=null&&lineIndex>=0&&lineIndex<activeBeat.lines.Length)
         {
@@ -102,6 +131,14 @@ public sealed class PersistentConversation : MonoBehaviour
                 for(int i=0;i<line.choices.Length;i++)options+=(i==0?"":"   |   ")+(i==choiceIndex?"> ":"  ")+line.choices[i].label;
                 footerLabel.text=options+"\nTab / LB: choose   E / north: confirm   |   Walk away to pause";
             }
+            else if(GetComponent<Draft3MillerStaging>() is Draft3MillerStaging scene&&!scene.CanAdvance(ActiveBeatId,ActiveLineId))footerLabel.text="Watch the scene   |   Walk away to pause";
+            else if(GetComponent<Draft3WatchStaging>() is Draft3WatchStaging watch&&!watch.CanAdvance(ActiveBeatId,ActiveLineId))footerLabel.text="Watch the scene   |   Walk away to pause";
+            else if(GetComponent<Draft3CollectorStaging>() is Draft3CollectorStaging collector&&!collector.CanAdvance(ActiveBeatId,ActiveLineId))footerLabel.text="Watch the scene   |   Walk away to pause";
+            else if(GetComponent<Draft3KingWageStaging>() is Draft3KingWageStaging wage&&!wage.CanAdvance(ActiveBeatId,ActiveLineId))footerLabel.text="Watch the scene   |   Walk away to pause";
+            else if(GetComponent<Draft3PipLetterStage>() is Draft3PipLetterStage pip&&!pip.CanAdvance(ActiveBeatId,ActiveLineId))footerLabel.text="Watch the scene   |   Walk away to pause";
+            else if(GetComponent<Draft3AgnesLaterScenicStage>() is Draft3AgnesLaterScenicStage later&&!later.CanAdvance(ActiveBeatId,ActiveLineId))footerLabel.text="Watch the scene   |   Walk away to pause";
+            else if(GetComponent<Draft3AgnesSpurStage>() is Draft3AgnesSpurStage agnes&&!agnes.CanAdvance(ActiveBeatId,ActiveLineId))footerLabel.text="Watch the scene   |   Walk away to pause";
+            else if(GetComponent<Draft3CivilScenicActions>() is Draft3CivilScenicActions civil&&!civil.CanAdvance(ActiveBeatId,ActiveLineId))footerLabel.text="Watch the scene   |   Walk away to pause";
             else footerLabel.text=$"E / north button: {action}   {lineIndex+1} / {activeBeat.lines.Length}   |   Walk away to pause";
             footerLabel.style.display=DisplayStyle.Flex;
             card.style.width=Length.Percent(78);
@@ -121,11 +158,13 @@ public sealed class PersistentConversation : MonoBehaviour
 
     public static bool HasVisibleFocus(Vector2 position)
     {
+        if(Draft3OpeningCinematic.InProgress)return false;
         foreach(var npc in Active)if(npc!=null&&npc.isActiveAndEnabled&&npc.HasFocus(position))return true;
         return false;
     }
     public static bool ClaimsInteract(Vector2 position)
     {
+        if(Draft3OpeningCinematic.InProgress)return false;
         if(consumedInteractFrame==Time.frameCount)return true;
         foreach(var npc in Active)
             if(npc!=null&&npc.isActiveAndEnabled&&npc.HasFocus(position)&&
@@ -133,8 +172,16 @@ public sealed class PersistentConversation : MonoBehaviour
         return false;
     }
 
-    private bool CanBegin(ConversationBeat beat)=>beat!=null&&(!completedThisVisit||beat.allowSameVisit);
-    private bool Visible=>track!=null&&(string.IsNullOrWhiteSpace(requiredVisibilityFlag)||PlayerData.HasTriggeredDiscoverableVisibility(requiredVisibilityFlag));
+    public void ConfigureInactive(string id,float radius)
+    {
+        if(gameObject.activeInHierarchy)throw new System.InvalidOperationException("Configure a created conversation before activation.");
+        conversationId=id;interactionRadius=radius;autoStartWhenNear=false;
+    }
+    private bool StrictPip=>Draft3StoryRoute.Enabled&&conversationId==Draft3PipLocations.Track;
+    private bool CanBegin(ConversationBeat beat)=>beat!=null&&(!completedThisVisit||beat.allowSameVisit)&&
+        (!StrictPip||Draft3PipLocations.Fits(gameObject.scene.name,beat.id));
+    private bool Visible=>track!=null&&(string.IsNullOrWhiteSpace(requiredVisibilityFlag)||PlayerData.HasTriggeredDiscoverableVisibility(requiredVisibilityFlag))&&
+        (!StrictPip||(activeBeat!=null?Draft3PipLocations.Fits(gameObject.scene.name,activeBeat.id):CanBegin(ConversationProgress.NextAvailable(track))));
     private void SubscribeChoice()
     {
         if(choiceAction!=null){choiceAction.performed-=SelectNextChoice;choiceAction.Dispose();}
@@ -149,7 +196,7 @@ public sealed class PersistentConversation : MonoBehaviour
     private bool timePausedOrNotNear()=>Time.timeScale<=0||player==null||PlayerData.HP<=0||!HasFocus(player.transform.position);
     private bool HasFocus(Vector2 position)
     {
-        if(!Visible)return false;
+        if(!Visible||StrictPip&&!Draft3PipLocations.FloorApproach(gameObject.scene.name,transform.position,position))return false;
         float distance=((Vector2)transform.position-position).sqrMagnitude;
         if(distance>interactionRadius*interactionRadius)return false;
         foreach(var other in Active)
@@ -187,3 +234,8 @@ public sealed class PersistentConversation : MonoBehaviour
         panel.Add(card);document.rootVisualElement.Add(panel);
     }
 }
+
+
+
+
+

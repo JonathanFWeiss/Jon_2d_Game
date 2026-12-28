@@ -35,8 +35,9 @@ public sealed class ArchiveStackerBoss : EnemyBase
     public bool HasMillhand=>PlayerData.HasInventoryItem(MillhandPullSwitch.AbilityItemName);
     protected override void Awake()
     {
-        base.Awake();initialHealth=Mathf.Max(1,hp);rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.linearVelocity=Vector2.zero;
+        base.Awake();ThemedBossAttackArt.First(ThemedBossAttackArt.Kind.Fork);initialHealth=Mathf.Max(1,hp);rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.linearVelocity=Vector2.zero;
         art=GetComponentInChildren<SpriteRenderer>();artColor=art!=null?art.color:Color.white;
+        RegionalBossBodyMotion.Install(this,art,RegionalBossBodyMotion.Kind.Stacker);
         rackOrigins=new Vector3[racks?.Length??0];for(int i=0;i<rackOrigins.Length;i++)if(racks[i]!=null)rackOrigins[i]=racks[i].localPosition;
         Stage=EncounterStage.Awaiting;SetGates(false);RefreshRacks();if(completionReward!=null)completionReward.SetActive(false);
         if(PlayerData.HasCompletedGauntlet(new[]{CompletionKey})||PlayerData.HasInventoryItem(MarginLensPickup.ItemName)){Stage=EncounterStage.Defeated;if(completionReward!=null)completionReward.SetActive(true);gameObject.SetActive(false);}
@@ -84,14 +85,14 @@ public sealed class ArchiveStackerBoss : EnemyBase
         var border=new GameObject("Fork floor mark");border.transform.SetParent(obj.transform,false);border.transform.localPosition=new Vector3(0,-.46f,0);border.transform.localScale=new Vector3(1,.07f,1);var r=border.AddComponent<SpriteRenderer>();r.sprite=solid;r.sortingLayerName="Foreground";r.sortingOrder=4;r.color=new Color(1,.68f,.28f,.92f);
         RefreshRacks();
     }
-    private void BeginSweep(){Stage=EncounterStage.Sweep;hit=false;deadline=Time.time+sweepSeconds;if(lane!=null)lane.color=new Color(1f,.18f,.10f,.62f);if(art!=null)art.color=artColor*new Color(1f,.45f,.24f);TrySweepHit();}
+    private void BeginSweep(){Stage=EncounterStage.Sweep;hit=false;deadline=Time.time+sweepSeconds;if(lane!=null){lane.color=new Color(1f,.18f,.10f,.22f);ThemedBossAttackArt.Attach(lane.gameObject,ThemedBossAttackArt.Kind.Fork,Vector3.one,Vector3.zero,5,direction<0,14);}if(art!=null)art.color=artColor*new Color(1f,.45f,.24f);TrySweepHit();}
     private void TrySweepHit()
     {
         if(hit||player==null||PlayerData.HP<=0)return;
         Vector2 pos=player.transform.position;float dx=(pos.x-transform.position.x)*direction;
         if(dx<-.1f||dx>attackRange+.2f||pos.y<floorY-.2f||pos.y>floorY+attackHeight)return;
         int before=PlayerData.HP;PlayerData.RemoveHP(1);
-        if(PlayerData.HP<before&&Stage==EncounterStage.Sweep){hit=true;player.GetComponent<Rigidbody2D>()?.AddForce(new Vector2(direction*3.7f,2.2f),ForceMode2D.Impulse);}
+        if(PlayerData.LastCombatHitShielded&&Stage==EncounterStage.Sweep)hit=true;else if(PlayerData.HP<before&&Stage==EncounterStage.Sweep){hit=true;player.GetComponent<Rigidbody2D>()?.AddForce(new Vector2(direction*3.7f,2.2f),ForceMode2D.Impulse);}
     }
     private void BeginReload()
     {

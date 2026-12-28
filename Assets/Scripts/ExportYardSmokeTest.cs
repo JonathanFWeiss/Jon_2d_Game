@@ -78,7 +78,20 @@ public static class ExportYardSmokeTest
         while(npc.ActiveBeatId!=null){var line=beat.lines.Single(l=>l.id==npc.ActiveLineId);Check(Doc().rootVisualElement.Q<Label>("ConversationLine")?.text==line.text,"Exact presented "+id+" / "+line.id);count++;foreach(var w in Press())yield return w;}
         Check(count==beat.lines.Length&&ConversationProgress.IsComplete(track,beat),"Full actual exchange "+id+" ("+count+" lines)");
     }
-    static IEnumerable<double> Walk(float x){double end=EditorApplication.timeSinceStartup+12;while(Mathf.Abs(Hero().transform.position.x-x)>.28f){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Walk timed out toward "+x);Keys(Hero().transform.position.x<x?Key.D:Key.A);yield return .035;}Keys();yield return .35;Check(Mathf.Abs(Hero().transform.position.x-x)<.8f&&Hero().isGrounded,"Actual walking reached "+x);}
+    static IEnumerable<double> Walk(float x)
+    {
+        double end=EditorApplication.timeSinceStartup+12;float y=Hero().transform.position.y;
+        while(true)
+        {
+            while(Mathf.Abs(Hero().transform.position.x-x)>.28f)
+            {if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Walk timed out toward "+x+", actual="+Hero().transform.position);Keys(Hero().transform.position.x<x?Key.D:Key.A);InputSystem.Update();yield return .008;}
+            Keys();InputSystem.Update();yield return .2;
+            var p=Hero().transform.position;
+            if(Mathf.Abs(p.x-x)<.8f&&Hero().isGrounded)break;
+            Check(Hero().isGrounded&&Mathf.Abs(p.y-y)<.85f&&Mathf.Abs(p.x-x)<2.5f&&EditorApplication.timeSinceStartup<end,"Same original grounded shelf during actual small directional correction toward "+x);
+        }
+        Check(Mathf.Abs(Hero().transform.position.x-x)<.8f&&Hero().isGrounded,"Actual walking reached "+x);
+    }
     static IEnumerable<double> Press(){Keys(Key.E);yield return .22;Keys();yield return .15;}
     static void Place(float x,float y){var h=Hero();var rb=h.GetComponent<Rigidbody2D>();h.transform.position=new Vector3(x,y,0);rb.position=h.transform.position;rb.linearVelocity=Vector2.zero;Physics2D.SyncTransforms();}
     static void Keys(params Key[] keys)=>InputSystem.QueueStateEvent(kb,new KeyboardState(keys));private static void Check(bool ok,string text){if(!ok)throw new InvalidOperationException(text);Debug.Log("Yard QA: "+text);}

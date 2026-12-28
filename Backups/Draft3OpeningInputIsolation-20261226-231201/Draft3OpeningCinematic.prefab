@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1937915904631761829
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 21893592130216143}
+  - component: {fileID: 1836982031567286053}
+  m_Layer: 0
+  m_Name: Draft3OpeningCinematic
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &21893592130216143
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937915904631761829}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1836982031567286053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937915904631761829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27209ad1b6d61fc4391221e5d00a993e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Draft3OpeningCinematic
+  bridge: {fileID: 21300000, guid: 4b50b8b1f6474f84bd4485cdfd1a45d3, type: 3}
+  pip: {fileID: 21300000, guid: 646ff04d5c1f444fbfc19260a85d52fe, type: 3}
+  robin: {fileID: 21300000, guid: 3c69512709e124e4898fdf5007347cd0, type: 3}
+  robinLift: {fileID: 21300000, guid: c59a920f8cb985d49812dcbfcd93df75, type: 3}
+  captain: {fileID: -1868494915, guid: d1f864718f3db204a8f55176386fc227, type: 3}
+  thrower: {fileID: 8005423554311179781, guid: 440c5fed48ac4244a8efff5ed438427c, type: 3}
+  ball: {fileID: 9214856027798896042, guid: aa73cde27bf73824e82cf7cf28238eab, type: 3}
+  backdrop: {fileID: 21300000, guid: 755af90d4fda30640b772e67daa94576, type: 3}
+  gate: {fileID: 21300000, guid: 94592ff37b44447b8b79dd0c70f9357b, type: 3}

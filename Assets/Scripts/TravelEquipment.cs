@@ -29,6 +29,7 @@ public static class TravelEquipment
     {
         var goods=Offers.Where(o=>Owned(o.Id)).Select(o=>o.Name+"  •  "+o.Effect).ToList();
         if(PlayerData.HasCollectedHealthPickup(GarrisonSupplyPost.HarnessRewardId))goods.Insert(0,"Reinforced Harness  •  +1 max heart");
+        goods.AddRange(BossRewardUpgrades.Manifest());
         return goods.Count==0?"No optional equipment purchased yet.":string.Join("\n",goods);
     }
 }

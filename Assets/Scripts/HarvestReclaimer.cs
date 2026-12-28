@@ -40,8 +40,9 @@ public sealed class HarvestReclaimer:EnemyBase
 
     protected override void Awake()
     {
-        base.Awake();initialHealth=Mathf.Max(1,hp);rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.linearVelocity=Vector2.zero;contactDamage=0;
+        base.Awake();ThemedBossAttackArt.First(ThemedBossAttackArt.Kind.Counterweight);initialHealth=Mathf.Max(1,hp);rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.linearVelocity=Vector2.zero;contactDamage=0;
         art=GetComponentInChildren<SpriteRenderer>();if(art!=null){baseColor=art.color;baseScale=art.transform.localScale;}
+        RegionalBossBodyMotion.Install(this,art,RegionalBossBodyMotion.Kind.Reclaimer);
         if(PlayerData.HasInventoryItem(PassageItem)||PlayerData.HasCompletedGauntlet(new[]{CompletionKey}))
         {PlayerData.TryGrantUniqueInventoryItem(PassageItem);Stage=ReclaimerStage.Defeated;Gates(false,false);RefreshBrakes();gameObject.SetActive(false);return;}
         Stage=ReclaimerStage.Waiting;Gates(false,true);RefreshBrakes();
@@ -70,7 +71,7 @@ public sealed class HarvestReclaimer:EnemyBase
             Vector3 p=mass.transform.position;float oldY=p.y;p.y=Mathf.Max(floorY+1.05f,p.y-fallSpeed*Time.deltaTime);mass.transform.position=p;
             var h=hero.transform.position;
             if(!HasDamagedDrop&&Mathf.Abs(h.x-LockedX)<1.65f&&h.y>=p.y-1.1f&&h.y<=oldY+1.5f)
-            {int before=PlayerData.HP;PlayerData.RemoveHP(1);if(Stage!=ReclaimerStage.Falling)return;if(PlayerData.HP<before)HasDamagedDrop=true;}
+            {int before=PlayerData.HP;PlayerData.RemoveHP(1);if(Stage!=ReclaimerStage.Falling)return;if(PlayerData.HP<before||PlayerData.LastCombatHitShielded)HasDamagedDrop=true;}
             if(p.y<=floorY+1.06f)
             {
                 ClearDrop();if(dropsRemaining>0){Stage=ReclaimerStage.Warning;nextDrop=true;deadline=Time.time+.45f;}else BeginBrakeWindow();
@@ -100,7 +101,7 @@ public sealed class HarvestReclaimer:EnemyBase
     {
         ClearDrop();Stage=ReclaimerStage.Falling;dropsRemaining--;DropsLaunched++;HasDamagedDrop=false;
         mass=new GameObject("Physical falling counterweight");mass.transform.SetParent(transform,true);mass.transform.position=new Vector3(LockedX,floorY+12,0);
-        Bar(mass,new Vector3(0,0),new Vector2(3.0f,1.85f),new Color(.24f,.19f,.15f));Bar(mass,new Vector3(0,-.74f),new Vector2(2.9f,.35f),new Color(.85f,.57f,.26f));Bar(mass,new Vector3(0,.65f),new Vector2(2.6f,.20f),new Color(.97f,.73f,.36f));Bar(mass,new Vector3(0,2.7f),new Vector2(.17f,4.3f),new Color(.54f,.42f,.30f));
+        ThemedBossAttackArt.Attach(mass,ThemedBossAttackArt.Kind.Counterweight,new Vector3(3.15f,2.35f,1),Vector3.zero,8,false,14);Bar(mass,new Vector3(0,2.7f),new Vector2(.17f,4.3f),new Color(.54f,.42f,.30f));
         Appearance(new Color(1,.54f,.29f),1.04f);
     }
     void BeginBrakeWindow(){Stage=ReclaimerStage.BrakeWindow;RemainingBrakes=Enraged?2:1;RequiredBrake=(cycle-1)%2;deadline=Time.time+brakeSeconds;Appearance(new Color(.88f,.76f,.52f),1);RefreshBrakes();}

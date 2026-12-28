@@ -1,0 +1,228 @@
+{
+  "tracks": [
+    {
+      "id": "agnes-evening-out",
+      "displayName": "Agnes",
+      "beats": [
+        {
+          "id": "thursday-plans",
+          "grantFlag": "agnes-evening-plans-heard",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Agnes",
+              "text": "Between you and me and every blessed soul Pip's seen since breakfast, I've asked for Thursday evening off."
+            },
+            {
+              "id": "02",
+              "speaker": "Robin",
+              "text": "What happens Thursday?"
+            },
+            {
+              "id": "03",
+              "speaker": "Agnes",
+              "text": "Pictures. Lady inherits a lighthouse. There's a husband in it I've taken against already and I've only seen the poster."
+            },
+            {
+              "id": "04",
+              "speaker": "Pip",
+              "text": "She'll fit! She'll fit if we take the front off."
+            },
+            {
+              "id": "05",
+              "speaker": "Agnes",
+              "text": "The cinema?"
+            },
+            {
+              "id": "06",
+              "speaker": "Pip",
+              "text": "Yes! Oh, Agnes. Obviously the cinema."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agnes-thursday-hob",
+      "displayName": "Hob",
+      "beats": [
+        {
+          "id": "relief-bridge",
+          "requiredFlag": "agnes-service-span-down",
+          "grantFlag": "agnes-hob-relief-hired",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Robin",
+              "text": "Agnes?"
+            },
+            {
+              "id": "02",
+              "speaker": "Hob",
+              "text": "Down, usually."
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "You're a Pancake."
+            },
+            {
+              "id": "04",
+              "speaker": "Hob",
+              "text": "Would you mind going back and coming over properly? I get paid per crossing."
+            },
+            {
+              "id": "05",
+              "speaker": "Robin",
+              "text": "How's your aim?",
+              "requiredFlag": "conversation:pip-correspondence:pip-reply:complete"
+            },
+            {
+              "id": "06",
+              "speaker": "Hob",
+              "text": "I miss her every time now. On purpose. Twice yesterday by accident.",
+              "requiredFlag": "conversation:pip-correspondence:pip-reply:complete"
+            }
+          ],
+          "requiredFlags": [
+            "agnes-entered-empty-moat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agnes-thursday-return",
+      "displayName": "Agnes",
+      "beats": [
+        {
+          "id": "lighthouse-review",
+          "requiredFlag": "agnes-hob-relief-hired",
+          "grantFlag": "agnes-returned-from-pictures",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Robin",
+              "text": "Did she keep the lighthouse?"
+            },
+            {
+              "id": "02",
+              "speaker": "Agnes",
+              "text": "She put out the light and wrecked her husband on the rocks."
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "Good heavens."
+            },
+            {
+              "id": "04",
+              "speaker": "Agnes",
+              "text": "I'm going again Thursday."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agnes-front-of-house",
+      "displayName": "Agnes and Pip",
+      "beats": [
+        {
+          "id": "whole-row",
+          "requiredFlag": "agnes-returned-from-pictures",
+          "grantFlag": "agnes-front-of-house-complete",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Pip",
+              "text": "There's hundreds of them. You said you went on your own."
+            },
+            {
+              "id": "02",
+              "speaker": "Agnes",
+              "text": "These are the tickets for next Thursday."
+            },
+            {
+              "id": "03",
+              "speaker": "Pip",
+              "text": "You bought the whole row?"
+            },
+            {
+              "id": "04",
+              "speaker": "Agnes",
+              "text": "Well, I do sit rather far apart."
+            },
+            {
+              "id": "05",
+              "speaker": "Pip",
+              "text": "You could've told me. I'd have come."
+            },
+            {
+              "id": "06",
+              "speaker": "Agnes",
+              "text": "Philippa. Find the one with the little fold in the corner."
+            },
+            {
+              "id": "07",
+              "speaker": "Robin notices",
+              "text": "Pip finds the folded ticket and carefully puts it inside her hat.",
+              "actionLabel": "watch"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agnes-critic",
+      "displayName": "Agnes",
+      "beats": [
+        {
+          "id": "gazette-letter",
+          "requiredFlag": "agnes-front-of-house-complete",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Agnes",
+              "text": "I've had a letter printed in the Gazette. Page eight, under the ferrets. No, don't read it here. I'll know which bit you're on."
+            }
+          ]
+        },
+        {
+          "id": "gazette-column",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Agnes",
+              "text": "They've offered me a column. As if I'd write six hundred words a week for two tickets and an ice. I've said three."
+            }
+          ]
+        },
+        {
+          "id": "five-stars",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Pip",
+              "text": "She gives everything five stars. She says she knows how long it takes to make things."
+            },
+            {
+              "id": "02",
+              "speaker": "Agnes",
+              "text": "I gave that submarine picture two."
+            },
+            {
+              "id": "03",
+              "speaker": "Pip",
+              "text": "You were frightened."
+            },
+            {
+              "id": "04",
+              "speaker": "Agnes",
+              "text": "I know what depth does to a rivet."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

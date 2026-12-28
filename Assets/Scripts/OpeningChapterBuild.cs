@@ -21,6 +21,7 @@ public static class OpeningChapterBuild
         if(!SyrupTerrainAuthoring.ValidateSavedVisuals()||!SyrupTerrainAuthoring.ValidateHarvestSavedVisuals()||!SyrupTerrainAuthoring.ValidateYeastSavedVisuals()||!SyrupTerrainAuthoring.ValidateArchiveSavedVisuals()||!SyrupTerrainAuthoring.ValidateGarrisonSavedVisuals()||!SyrupTerrainAuthoring.ValidateDropfieldsSavedVisuals()||!SyrupTerrainAuthoring.ValidateExportSavedVisuals()||!SyrupTerrainAuthoring.ValidateSiegeSavedVisuals()){Debug.LogError("Build refuses stale original regional terrain visuals. Refresh the terrain authoring and validate before building.");return;}
         if(!LegacyTerrainAuthoring.ValidateSaved()||!LegacyOpeningArtAuthoring.ValidateSaved()||!LegacyRemainingArtAuthoring.ValidateSaved()){Debug.LogError("Build refuses stale shape-preserving original legacy terrain visuals.");return;}
         if(!OpeningPlayabilityGuard.ValidateSaved()){Debug.LogError("Build refuses stale opening playability authoring.");return;}
+        if(!CampaignCheckpointPruningAuthoring.ValidateSavedCap()){Debug.LogError("Build refuses extra active checkpoints or stale checkpoint migration/map data.");return;}
         if(!CampaignSafetyGuard.ValidateSaved()){Debug.LogError("Build refuses an unsealed campaign room or missing original hazard appearance.");return;}
         var enabled=EditorBuildSettings.scenes.Where(s=>s.enabled).Select(s=>s.path).ToArray();
         if(enabled.Length==0||Path.GetFileNameWithoutExtension(enabled[0])!="MainMenu"){Debug.LogError("Expected MainMenu as first enabled scene.");return;}
@@ -37,7 +38,7 @@ public static class OpeningChapterBuild
         string root=Path.GetFullPath(Path.Combine(Application.dataPath,"..","Builds"));string output=Path.Combine(root,"BreakfastWar-Opening-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         if(Directory.Exists(output)){Debug.LogError("Refusing to overwrite an existing QA build.");return;}
         Directory.CreateDirectory(output);
-        var options=new BuildPlayerOptions{scenes=scenes,locationPathName=Path.Combine(output,"BreakfastWar.exe"),target=BuildTarget.StandaloneWindows64,options=BuildOptions.DetailedBuildReport};
+        var options=new BuildPlayerOptions{scenes=scenes,locationPathName=Path.Combine(output,"BreakfastWar.exe"),target=BuildTarget.StandaloneWindows64,options=BuildOptions.DetailedBuildReport|BuildOptions.CleanBuildCache};
         BuildReport report=BuildPipeline.BuildPlayer(options);
         if(report.summary.result!=BuildResult.Succeeded){Debug.LogError($"OPENING QA BUILD FAILED: {report.summary.result}, {report.summary.totalErrors} errors. Output: {output}");return;}
         File.WriteAllLines(Path.Combine(output,"campaign-scenes.txt"),scenes);

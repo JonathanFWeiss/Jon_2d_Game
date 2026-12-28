@@ -559,20 +559,57 @@ public static class PlayerSaveSystem
                     older.hasCheckpointRespawnPosition=true;older.checkpointRespawnSceneName=row.scene;older.checkpointRespawnPosition=row.from;
                     File.WriteAllText(GetSlotPath(migrationSlot),JsonUtility.ToJson(older,true));
                     ExpectSaveTest(TryLoadFromSlot(migrationSlot,"CastleStart",out var migratedScene)&&migratedScene==row.scene&&PlayerData.Coins==173,"An actual prior-save file selects original room and retains coins.");
-                    var migrated=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(migrated);
-                    ExpectSaveTest(migrated.hasCheckpointRespawnPosition&&migrated.checkpointRespawnSceneName==row.scene&&Vector3.Distance(migrated.checkpointRespawnPosition,row.to)<.01f,"Exact old anchor resolves to authored new location: "+row.scene+" / "+row.marker);
+                    var expectedRetained=CampaignCheckpointPruningMigration.Resolve(row.scene,row.to);var migrated=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(migrated);
+                    ExpectSaveTest(migrated.hasCheckpointRespawnPosition&&migrated.checkpointRespawnSceneName==row.scene&&Vector3.Distance(migrated.checkpointRespawnPosition,expectedRetained)<.01f,"Exact old anchor resolves to authored new location: "+row.scene+" / "+row.marker);
                     ExpectSaveTest(TrySaveActiveSlot()&&TryLoadFromSlot(migrationSlot),"Migrated checkpoint saves and reloads without another move.");
                     var current=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(current);
-                    ExpectSaveTest(Vector3.Distance(current.checkpointRespawnPosition,row.to)<.01f&&PlayerData.Coins==173,"Migrated save round-trip stays at new beacon with unchanged balance.");
+                    ExpectSaveTest(Vector3.Distance(current.checkpointRespawnPosition,expectedRetained)<.01f&&PlayerData.Coins==173,"Migrated save round-trip stays at new beacon with unchanged balance.");
                     older.checkpointRespawnPosition=row.from+Vector3.right*.25f;File.WriteAllText(GetSlotPath(migrationSlot),JsonUtility.ToJson(older,true));
                     ExpectSaveTest(TryLoadFromSlot(migrationSlot),"Nearby unrelated exact save loads.");var nearby=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(nearby);
-                    ExpectSaveTest(Vector3.Distance(nearby.checkpointRespawnPosition,older.checkpointRespawnPosition)<.01f,"A nearby unrelated coordinate is NOT relocated.");
-                    older.checkpointRespawnSceneName="CastleStart";older.checkpointRespawnPosition=row.from;File.WriteAllText(GetSlotPath(migrationSlot),JsonUtility.ToJson(older,true));
+                    ExpectSaveTest(Vector3.Distance(nearby.checkpointRespawnPosition,CampaignCheckpointPruningMigration.Resolve(row.scene,older.checkpointRespawnPosition))<.01f,"A nearby unrelated coordinate is NOT relocated.");
+                    older.checkpointRespawnSceneName="ExportEndingSchool";older.checkpointRespawnPosition=row.from;File.WriteAllText(GetSlotPath(migrationSlot),JsonUtility.ToJson(older,true));
                     ExpectSaveTest(TryLoadFromSlot(migrationSlot),"Same coordinate in an unrelated scene loads.");var unrelated=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(unrelated);
-                    ExpectSaveTest(unrelated.checkpointRespawnSceneName=="CastleStart"&&Vector3.Distance(unrelated.checkpointRespawnPosition,row.from)<.01f,"Same coordinate in another scene is NOT relocated.");
+                    ExpectSaveTest(unrelated.checkpointRespawnSceneName=="ExportEndingSchool"&&Vector3.Distance(unrelated.checkpointRespawnPosition,row.from)<.01f,"Same coordinate in another scene is NOT relocated.");
                     relocatedChecks++;
                 }
                 Debug.Log("EXACT CHECKPOINT MIGRATION DISK TEST PASSED: "+relocatedChecks+" previous-save anchors, stable round-trips and unrelated positions preserved; no production saves used.");
+            }
+            var retired=CampaignCheckpointPruningMigration.Read()?.entries;
+            if(retired!=null&&retired.Length>0)
+            {
+                int checkedAnchors=0,variableChecks=0;
+                foreach(var row in retired)
+                {
+                    const int slot=3;
+                    var older=new PlayerSaveData{version=CurrentSaveVersion,slotNumber=slot,coins=173,hp=3,energy=4,hasCheckpointRespawnPosition=true,checkpointRespawnSceneName=row.scene,checkpointRespawnPosition=row.from};
+                    older.inventoryItems.Add(new PlayerInventorySaveItem{itemName=PlayerData.WallJumpPickupItemName,count=1});
+                    File.WriteAllText(GetSlotPath(slot),JsonUtility.ToJson(older,true));
+                    ExpectSaveTest(TryLoadFromSlot(slot,"CastleStart",out var loaded)&&loaded==row.scene&&PlayerData.Coins==173&&PlayerData.HasInventoryItem(PlayerData.WallJumpPickupItemName),"Retired checkpoint loads same room, balance and earned movement.");
+                    var migrated=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(migrated);
+                    ExpectSaveTest(migrated.hasCheckpointRespawnPosition&&migrated.checkpointRespawnSceneName==row.scene&&Vector3.Distance(migrated.checkpointRespawnPosition,row.to)<.01f,"Retired marker resolves to sole kept checkpoint: "+row.scene+" / "+row.marker);
+                    ExpectSaveTest(TrySaveActiveSlot()&&TryLoadFromSlot(slot),"Retained marker saves and loads.");
+                    var after=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(after);
+                    ExpectSaveTest(Vector3.Distance(after.checkpointRespawnPosition,row.to)<.01f&&PlayerData.Coins==173,"Retained anchor is stable across a second actual disk round-trip.");
+                    if(row.variable)
+                    {
+                        older.checkpointRespawnPosition=row.center+new Vector3(.4f,.7f,0);File.WriteAllText(GetSlotPath(slot),JsonUtility.ToJson(older,true));
+                        ExpectSaveTest(TryLoadFromSlot(slot),"Legacy variable-trigger saved position loads.");var variable=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(variable);
+                        ExpectSaveTest(Vector3.Distance(variable.checkpointRespawnPosition,row.to)<.01f,"Actual nearby recorded trigger position resolves to retained point.");variableChecks++;
+                    }
+                    older.checkpointRespawnSceneName="ExportEndingSchool";older.checkpointRespawnPosition=row.from;File.WriteAllText(GetSlotPath(slot),JsonUtility.ToJson(older,true));
+                    ExpectSaveTest(TryLoadFromSlot(slot),"Coordinate in room without removed markers loads.");var other=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(other);
+                    ExpectSaveTest(other.checkpointRespawnSceneName=="ExportEndingSchool"&&Vector3.Distance(other.checkpointRespawnPosition,row.from)<.01f,"Unrelated room coordinate unchanged.");
+                    checkedAnchors++;
+                }
+                // A genuine old early checkpoint before earning Wall Jump cannot
+                // move Robin to the remaining pre-gauntlet rest across the room.
+                var early=retired.First(e=>e.scene=="CastleStart"&&e.from.x<0);
+                var noWallJump=new PlayerSaveData{slotNumber=3,version=CurrentSaveVersion,coins=19,hp=3,hasCheckpointRespawnPosition=true,checkpointRespawnSceneName=early.scene,checkpointRespawnPosition=early.from};
+                File.WriteAllText(GetSlotPath(3),JsonUtility.ToJson(noWallJump,true));
+                ExpectSaveTest(TryLoadFromSlot(3,"CastleStart",out string start)&&start=="CastleStart"&&!PlayerData.HasInventoryItem(PlayerData.WallJumpPickupItemName)&&PlayerData.Coins==19,"Legacy pre-Wall-Jump save stays in opening without ability or currency change.");
+                var safe=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(safe);
+                ExpectSaveTest(!safe.hasCheckpointRespawnPosition,"Legacy early save restarts at original beginning, not beyond movement lesson.");
+                Debug.Log("CAMPAIGN PRUNING DISK MIGRATIONS PASSED: "+checkedAnchors+" removed checkpoint locations, "+variableChecks+" variable trigger samples, second disk round trips, unrelated coordinates and pre-Wall-Jump guard. No user saves.");
             }
             Debug.Log("Isolated Save Slots self-test PASSED: actual disk saves and loads, fresh and v2 fixtures, checkpoints, rewards, secrets, gauntlets, migration, and slot independence. Production slots were never used.");
         }

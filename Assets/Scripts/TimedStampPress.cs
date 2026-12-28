@@ -44,6 +44,6 @@ public sealed class TimedStampPress : MonoBehaviour
         Vector2 p=player.transform.position,basePos=transform.position;
         if(Mathf.Abs(p.x-basePos.x)>width*.5f+.18f||p.y<basePos.y-.1f||p.y>basePos.y+3.1f)return;
         int before=PlayerData.HP;PlayerData.RemoveHP(1);
-        if(PlayerData.HP<before){hit=true;var rb=player.GetComponent<Rigidbody2D>();if(rb!=null)rb.AddForce(new Vector2(p.x>=basePos.x?2.5f:-2.5f,1.5f),ForceMode2D.Impulse);}
+        if(PlayerData.LastCombatHitShielded)hit=true;else if(PlayerData.HP<before){hit=true;var rb=player.GetComponent<Rigidbody2D>();if(rb!=null)rb.AddForce(new Vector2(p.x>=basePos.x?2.5f:-2.5f,1.5f),ForceMode2D.Impulse);}
     }
 }

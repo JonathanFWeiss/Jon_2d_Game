@@ -92,6 +92,7 @@ public sealed class RoomFootprintView : VisualElement
             {
                 if(!Known(mark.position)||MarginLensReveal.IsHiddenRoute(mark.requiredItem))continue;
                 Color color=mark.kind=="rest"?RestColor:mark.kind=="recovery"?RecoveryColor:mark.kind=="current"?new Color(.69f,.56f,.98f):mark.kind=="wheel"?new Color(.99f,.78f,.47f):mark.kind=="dispatch"?(FieldDispatches.Claimed(mark.requiredItem)?new Color(.45f,.70f,.55f):FieldDispatches.State(mark.requiredItem)==FieldDispatches.Status.Ready?new Color(.72f,.99f,.62f):new Color(.97f,.63f,.36f)):mark.kind=="equipment"?(TravelEquipment.Owned(mark.requiredItem)?new Color(.45f,.88f,.67f):new Color(.79f,.68f,.97f)):mark.kind=="transit"||mark.kind=="burst"?(PlayerData.HasInventoryItem(mark.requiredItem)?new Color(.45f,.88f,.67f):GateColor):!string.IsNullOrWhiteSpace(mark.requiredItem)&&!PlayerData.HasInventoryItem(mark.requiredItem)?GateColor:DoorColor;
+                if(mark.kind=="door")color=Draft3StoryRoute.IsLocalDoorLocked(room.scene,mark.label,mark.requiredItem)?GateColor:DoorColor;
                 if(mark.kind=="spring")color=!string.IsNullOrEmpty(mark.requiredItem)&&PlayerData.HasTriggeredDiscoverableVisibility(mark.requiredItem)?new Color(.52f,.92f,.65f):new Color(.82f,.61f,.98f);
                 if(mark.kind=="air")color=string.IsNullOrEmpty(mark.requiredItem)||PlayerData.HasInventoryItem(mark.requiredItem)?new Color(.95f,.88f,.51f):GateColor;
                 var p=PointV(mark.position);float radius=detail?5.5f:2.8f;

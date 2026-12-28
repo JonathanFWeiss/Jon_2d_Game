@@ -290,7 +290,7 @@ public class EnemyBase : MonoBehaviour
 
     protected virtual void TryDamagePlayer(GameObject hitObject)
     {
-        if (RoomTransition.IsRoomTransitionInProgress || isDead || contactDamage <= 0 || hitObject == null)
+        if (!isActiveAndEnabled || RoomTransition.IsRoomTransitionInProgress || isDead || contactDamage <= 0 || hitObject == null)
             return;
 
         if (Time.time < lastContactDamageTime + contactDamageCooldown)
@@ -304,7 +304,7 @@ public class EnemyBase : MonoBehaviour
         lastContactDamageTime = Time.time;
         PlayerData.RemoveHP(contactDamage);
         Debug.Log($"{gameObject.name} dealt {contactDamage} contact damage to player. Player HP: {PlayerData.HP}");
-        ApplyContactPushback(hitObject, rootObject);
+        if(!PlayerData.LastCombatHitShielded)ApplyContactPushback(hitObject, rootObject);
     }
 
     protected virtual bool IsPlayerObject(GameObject obj)

@@ -11,6 +11,8 @@ public sealed class FirstStackCaptainRules : MonoBehaviour
     [SerializeField] float swingWindup=.55f;
     BossBase boss;TextMeshPro cue;int activeDamage;BossBase.BossBehaviorState seen=(BossBase.BossBehaviorState)(-1);
     bool lastLive;
+    public float VisualSwingWindup=>swingWindup;
+    void Start(){if(boss!=null)FirstStackCaptainMotion.Install(boss,this);}
     public bool ContactWindowLive=>boss!=null&&IsLive(boss.CurrentState,boss.CurrentStateElapsed);
     void Awake()
     {

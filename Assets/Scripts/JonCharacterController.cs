@@ -236,7 +236,14 @@ public class JonCharacterController : MonoBehaviour
     [SerializeField] private string spellCastAnimationState = "Spellcast";
     [SerializeField] private string deathAnimationState = "Death";
     private string currentAnimationState;
+    // Presentation-only transition tracking. Never writes movement, input,
+    // collision, attack state, player data or ability timing.
+    private bool landVisualPrimed,landWasGround;
+    private int landLastDirection;
+    private float landFallSpeed,landVisualUntil,nextLandLook;
+    private string landVisualState;
     private bool isSpellCasting;
+    public bool IsHealingSpellCasting=>isSpellCasting;
     private bool SpellCastRequested;
 
     [Header("Spell")]
@@ -496,6 +503,7 @@ public class JonCharacterController : MonoBehaviour
 
     private void OnDisable()
     {
+        BossRewardUpgrades.EndHealing(this);isSpellCasting=false;
         StopRunDustEffect();
         DetachFromLedgePassengerPlatform();
 
@@ -519,11 +527,40 @@ public class JonCharacterController : MonoBehaviour
             ? Mathf.Abs(rb.linearVelocity.x) / Mathf.Max(0.01f, swimSpeed)
             : Mathf.Abs(movementVector.x);
 
+        UpdateLandVisualTransitions(xSpeedAbs);
         SyncAnimatorParameters(xSpeedAbs);
         CrossFadeToAnimatorState(GetTargetAnimationState(xSpeedAbs));
 
     }
 
+
+    private void UpdateLandVisualTransitions(float input)
+    {
+        bool ground=isGrounded&&!isSwimming;int direction=input>idleWalkAnimationThreshold?(movementVector.x>0?1:-1):0;
+        bool free=!isDead&&!isGettingHit&&!isPogoing&&!isAttacking&&!isUpSlashing&&!isSpellCasting&&!isDashing&&!isLedgeGrabbing&&!isLedgePullingUp&&!isSwimming;
+        if(!landVisualPrimed){landVisualPrimed=true;landWasGround=ground;landLastDirection=direction;nextLandLook=Time.time+4.5f;return;}
+        if(!ground||!free)
+        {
+            landVisualUntil=0;nextLandLook=Time.time+4.5f;
+            if(!ground&&!isSwimming)landFallSpeed=Mathf.Min(landFallSpeed,rb.linearVelocity.y);
+            else if(isSwimming)landFallSpeed=0;
+        }
+        else
+        {
+            // Real contact first, then direction changes; no animation can
+            // keep movement or attack input from reaching the controller.
+            if(!landWasGround&&landFallSpeed<-.65f)SetLandVisual("LandBrace",.20f);
+            else if(landWasGround&&direction!=0&&landLastDirection!=0&&direction!=landLastDirection)SetLandVisual("TurnPlant",.167f);
+            else if(landWasGround&&direction!=0&&landLastDirection==0)SetLandVisual("StrideStart",.167f);
+            else if(landWasGround&&direction==0&&landLastDirection!=0)SetLandVisual("StrideBrake",.20f);
+            else if(direction==0&&landLastDirection==0&&Time.time>=nextLandLook&&Time.time>=landVisualUntil)
+            {SetLandVisual("IdleLook",1.0f);nextLandLook=Time.time+6f;}
+            landFallSpeed=0;
+            if(direction!=0||landLastDirection!=0)nextLandLook=Time.time+4.5f;
+        }
+        landWasGround=ground;landLastDirection=direction;
+    }
+    private void SetLandVisual(string state,float seconds){landVisualState=state;landVisualUntil=Time.time+seconds;}
 
     private void SyncAnimatorParameters(float xSpeedAbs)
     {
@@ -545,38 +582,58 @@ public class JonCharacterController : MonoBehaviour
     {
         if (isDead)
         {
-            return deathAnimationState;
+            return HasNativeAction("DeathHold") ? "DeathHold" : deathAnimationState;
         }
         if (isGettingHit)
         {
-            return takingDamageAnimationState;
+            return HasNativeAction("HurtRecoil") ? "HurtRecoil" : takingDamageAnimationState;
         }
 
         if (isPogoing)
         {
-            return pogoAnimationState;
+            return HasNativeAction("PogoCut") ? "PogoCut" : pogoAnimationState;
         }
 
         if (isAttacking)
         {
-            return attackAnimationState;
+            return HasNativeAction("SwordFollow") ? "SwordFollow" : attackAnimationState;
         }
 
         if (isUpSlashing)
         {
-            return upSlashAnimationState;
+            return HasNativeAction("UpwardCut") ? "UpwardCut" : upSlashAnimationState;
         }
 
 
 
         if (isLedgeGrabbing)
         {
-            return ledgeHangAnimationState;
+            return HasNativeAction("LedgeHold") ? "LedgeHold" : ledgeHangAnimationState;
         }
 
         if (isSpellCasting)
         {
-            return spellCastAnimationState;
+            return HasNativeAction("HealFocus") ? "HealFocus" : spellCastAnimationState;
+        }
+
+        // Visual-only native states follow existing action flags. The authored
+        // motion never controls a Rigidbody, collider or gameplay timer.
+        if (isLedgePullingUp && HasNativeAction("LedgeClimb")) return "LedgeClimb";
+        if (isDashing && !isSwimming)
+        {
+            string dashPose = isSecondWindBurst ? "SecondWindPose" : "DashPose";
+            if (HasNativeAction(dashPose)) return dashPose;
+        }
+        if (!isGrounded && !isSwimming && Time.time < wallJumpMovementLockUntil && HasNativeAction("WallKick")) return "WallKick";
+        if (isWallSliding && !isSwimming && HasNativeAction("WallSlide")) return "WallSlide";
+
+        // Swim visuals are chosen from actual swim movement; collision,
+        // swimming acceleration, abilities and attack precedence stay unchanged.
+        if (isSwimming)
+        {
+            float h=Mathf.Abs(currentSwimSpeed),v=Mathf.Abs(currentSwimVerticalSpeed);
+            string swim=isSwimSprinting?"SwimSprint":v>.25f&&v>h*.8f?(currentSwimVerticalSpeed>0?"SwimRise":"SwimDive"):h>.25f?"SwimStroke":"SwimTread";
+            if(animator!=null&&animator.HasState(0,Animator.StringToHash("Base Layer."+swim)))return swim;
         }
 
         if (!isGrounded)
@@ -594,6 +651,8 @@ public class JonCharacterController : MonoBehaviour
             return jumpStallAnimationState;
         }
 
+        if(!isSwimming&&isGrounded&&Time.time<landVisualUntil&&!string.IsNullOrEmpty(landVisualState)&&HasNativeAction(landVisualState))return landVisualState;
+
         if (xSpeedAbs > walkRunAnimationThreshold)
         {
             return runAnimationState;
@@ -606,6 +665,8 @@ public class JonCharacterController : MonoBehaviour
 
         return idleAnimationState;
     }
+
+    private bool HasNativeAction(string state) => animator != null && animator.HasState(0, Animator.StringToHash("Base Layer." + state));
 
     private void CrossFadeToAnimatorState(string animationState)
     {
@@ -784,6 +845,7 @@ public class JonCharacterController : MonoBehaviour
 
     public void Jump()
     {
+        if(Draft3OpeningCinematic.InputLocked)return;
         BufferJumpRequest();
         //        Debug.Log("Jump input buffered");
         jumpcutRequested = false; // Reset jump cut request when a new jump is initiated
@@ -1473,6 +1535,7 @@ public class JonCharacterController : MonoBehaviour
 
     public void Attack()
     {
+        if(Draft3OpeningCinematic.InputLocked)return;
         if (isAttacking || attackRequested || isPogoing || isUpSlashing || isLedgeGrabbing || isLedgePullingUp)
             return;
 
@@ -1484,6 +1547,7 @@ public class JonCharacterController : MonoBehaviour
 
     public void Pogo()
     {
+        if(Draft3OpeningCinematic.InputLocked)return;
         if (isAttacking || pogoRequested || isPogoing || isUpSlashing || isLedgeGrabbing || isLedgePullingUp)
             return;
         if (isGrounded)
@@ -1496,6 +1560,7 @@ public class JonCharacterController : MonoBehaviour
 
     public void UpSlash()
     {
+        if(Draft3OpeningCinematic.InputLocked)return;
         if (isAttacking || upSlashRequested || isPogoing || isUpSlashing || isLedgeGrabbing || isLedgePullingUp)
             return;
 
@@ -1525,9 +1590,12 @@ public class JonCharacterController : MonoBehaviour
             yield break;
 
         isSpellCasting = true;
+        BossRewardUpgrades.BeginHealing(this);
         Debug.Log("Casting spell...");
         yield return new WaitForSeconds(0.5f); // start the spell 
         isSpellCasting = false;
+        BossRewardUpgrades.EndHealing(this);
+        if(isDead||PlayerData.HP<=0)yield break;
         GameObject spell = Instantiate(SpellPrefab, rb.position, Quaternion.identity);
         PlayerData.RestoreFullHP(); //do the effect now
         PlayerData.RemoveEnergy(TravelEquipment.SpellCost(spellEnergyCost));
@@ -3053,7 +3121,7 @@ public class JonCharacterController : MonoBehaviour
 
             if (trackedHealthBeforeDamage && component is EnemyBase enemy && TryGetTrackedHealthValue(component, out int bestiaryHpAfter))
                 BestiaryProgress.ObservePlayerHit(enemy, healthBeforeDamage, bestiaryHpAfter);
-            if (!(component is BrindleChalkTile)) PlayerData.AddEnergy(energyGainPerSuccessfulHit);
+            if (!(component is BrindleChalkTile) && !(component is Draft3OpeningBall)) PlayerData.AddEnergy(energyGainPerSuccessfulHit);
             //            Debug.Log($"Energy gained. Total energy: {PlayerData.Energy}");
             return true;
         }

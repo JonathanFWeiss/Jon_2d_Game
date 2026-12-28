@@ -18,12 +18,13 @@ public static class AdventureLead
             if(item(ExportYardDecision.EndingB)) return "Follow the chosen passage from the Yard, sign the order and speak with the young soldier.";
             if(item(ExportYardDecision.EndingC)) return "Follow the chosen passage from the Yard, cover the pump shifts and speak with Quill.";
         }
+        string draft3=Draft3StoryRoute.Lead(item,flag,gauntlet);if(!string.IsNullOrEmpty(draft3))return draft3;
         if(!item(PlayerData.DashPickupItemName))
             return gauntlet("castle3-first-stack") ? "Collect the Dash reward in First Stack Keep." : "Follow the supply trail from the Outer Approach and Castle Crossroads to First Stack Keep.";
         if(!item(MillhandPullSwitch.AbilityItemName))
             return "Speak to the miller in First Stack Keep after the duel to acquire Millhand. Return to marked chains later.";
         if(!item(FreightPermitTerminal.PermitItemName))
-            return "Cross Signal Tower with Dash. Authorize the freight control in the Freight Depot.";
+            return flag(Draft3StoryRoute.RouteFlag)?"Enter the Freight Depot from White Cart Road. Authorize the freight control.":"Cross Signal Tower with Dash. Authorize the freight control in the Freight Depot.";
         if(!item(TransitSealPickup.ItemName))
             return "Ride the depot hoist and Cargo Lift, then clear Transit Customs to reach Neutral Station.";
         if(!item(SyrupworksSluiceControl.SluiceItemName))

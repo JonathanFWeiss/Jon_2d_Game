@@ -62,12 +62,12 @@ public static class YeastStarterVaultSmokeTest
         Place(-34.5f,2.74f);yield return .3;foreach(var w in Until(()=>boss.Stage==Stage.Coil,7,"Second cycle visibly coils"))yield return w;
         foreach(var w in Until(()=>PlayerData.HP<hp,5,"Actual moving crest hits stationary player"))yield return w;
         Check(PlayerData.HP==hp-1,"One moving pulse costs exactly one heart");
-        yield return 1.25;PlayerData.RemoveHP(PlayerData.HP-1);Check(PlayerData.HP==1,"Isolated death-retry fixture prepared at one heart");
+        yield return 1.25;if(PlayerData.HP>1)PlayerData.RemoveEnvironmentalHP(PlayerData.HP-1);Check(PlayerData.HP==1,"Isolated death-retry fixture prepared at one heart");
         Place(-34.5f,2.74f);yield return .25;
         foreach(var w in Until(()=>boss.Stage==Stage.Awaiting,14,"Actual next pulse causes death and resets arena"))yield return w;yield return 3.4;
         boss=Boss();Isolate();Check(boss!=null&&boss.Stage==Stage.Awaiting&&boss.hp==boss.InitialHealth&&boss.arenaGates.All(x=>!x.activeInHierarchy)&&PlayerData.HP==PlayerData.MaxHP&&Hero().transform.position.x<-44,"Actual death returns to pre-arena checkpoint with full guardian reset");
         Check(!PlayerData.HasInventoryItem(SourdoughKeeper.PassageItem)&&BestiaryProgress.Defeated(BestiaryCatalog.SourdoughKeeperId)==0,"Failed attempt grants no reward or defeat");
-        Place(-30.45f,2.74f);Keys(Key.D);yield return .08;Keys();foreach(var w in Attack())yield return w;
+        Place(-30.45f,2.74f);Keys(Key.D);InputSystem.Update();yield return .08;Keys();InputSystem.Update();foreach(var w in Face(boss.transform.position.x))yield return w;foreach(var w in Attack())yield return w;
         Check(boss.hp==boss.InitialHealth,"Actual sword input during armored coil does not damage keeper");
         bool secondPhase=false;
         for(int i=0;i<8;i++)
@@ -78,14 +78,14 @@ public static class YeastStarterVaultSmokeTest
                 foreach(var w in Until(()=>boss.Stage==Stage.Coil,9,"Enraged warning for two moving crests"))yield return w;
                 Place(-34.5f,2.74f);yield return .15;hp=PlayerData.HP;
                 foreach(var w in Until(()=>boss.Stage==Stage.Spread,4,"Enraged first crest launched"))yield return w;
-                Keys(Key.Space);yield return .60;Keys();yield return .36;
+                Keys(Key.Space);InputSystem.Update();foreach(var w in GameDelay(.60f))yield return w;Keys();InputSystem.Update();foreach(var w in GameDelay(.30f))yield return w;
                 foreach(var w in Until(()=>boss.PulsesLaunched==2,2,"Enraged second crest launched"))yield return w;
-                Keys(Key.Space);yield return .60;Keys();yield return .54;
+                foreach(var w in Until(()=>Hero().isGrounded,1,"Actual first jump settles before second jump"))yield return w;Keys(Key.Space);InputSystem.Update();foreach(var w in GameDelay(.60f))yield return w;Keys();InputSystem.Update();foreach(var w in GameDelay(.54f))yield return w;
                 Check(PlayerData.HP==hp,"Actual timed jumps clear both moving crests");
             }
             if(boss.Stage==Stage.Recover&&boss.StageRemaining<1.15f)foreach(var w in Until(()=>boss.Stage!=Stage.Recover,3,"Wait out nearly closed core"))yield return w;
             foreach(var w in Until(()=>boss.Stage==Stage.Recover,12,"Strike during genuine exposed core"))yield return w;
-            int old=boss.hp;Place(-30.45f,2.74f);Keys(Key.D);yield return .08;Keys();foreach(var w in Attack())yield return w;
+            int old=boss.hp;Place(-30.45f,2.74f);Keys(Key.D);InputSystem.Update();yield return .08;Keys();InputSystem.Update();foreach(var w in Face(boss.transform.position.x))yield return w;foreach(var w in Attack())yield return w;
             if(i<7)Check(boss!=null&&boss.hp==old-1,"Actual sword strike "+(i+1)+" lowers real boss health");
             else Check(boss==null||boss.hp==0,"Actual eighth sword strike defeats boss");
         }
@@ -132,14 +132,20 @@ public static class YeastStarterVaultSmokeTest
     static IEnumerable<double> Move(float x,float y,bool jump)
     {
         double end=EditorApplication.timeSinceStartup+8;var start=Hero().transform.position;bool started=false;
-        while(Mathf.Abs(Hero().transform.position.x-x)>.28f||(jump&&!started)){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Movement timeout toward "+x+","+y);if(Mathf.Abs(Hero().transform.position.x-x)<.28f){Keys(Key.Space);started=true;yield return .18;break;}var dir=Hero().transform.position.x<x?Key.D:Key.A;Keys(jump?new[]{dir,Key.Space}:new[]{dir});started=true;yield return .035;}
-        Keys();yield return Mathf.Abs(y-start.y)>9?2.5:1.05;var p=Hero().transform.position;Check(Mathf.Abs(p.x-x)<1&&Mathf.Abs(p.y-y)<.9f&&Hero().isGrounded,"Actual movement landed "+p+" expected "+x+","+y);
+        while(Mathf.Abs(Hero().transform.position.x-x)>.28f||(jump&&!started)){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Movement timeout toward "+x+","+y);if(Mathf.Abs(Hero().transform.position.x-x)<.28f){Keys(Key.Space);started=true;yield return .18;break;}var dir=Hero().transform.position.x<x?Key.D:Key.A;Keys(jump?new[]{dir,Key.Space}:new[]{dir});InputSystem.Update();started=true;yield return .02;}
+        Keys();InputSystem.Update();yield return Mathf.Abs(y-start.y)>8?2.7:1.05;double landing=EditorApplication.timeSinceStartup+2;while(!Hero().isGrounded&&EditorApplication.timeSinceStartup<landing)yield return .025;var p=Hero().transform.position;if(Hero().isGrounded&&Mathf.Abs(p.y-y)<.5f&&Mathf.Abs(p.x-x)>=1&&Mathf.Abs(p.x-x)<2.1f){double settle=EditorApplication.timeSinceStartup+2;while(Mathf.Abs(Hero().transform.position.x-x)>.28f){if(EditorApplication.timeSinceStartup>settle)throw new InvalidOperationException("Actual same-platform corrective motion timeout");Keys(Hero().transform.position.x<x?Key.D:Key.A);InputSystem.Update();yield return .02;}Keys();InputSystem.Update();yield return .15;p=Hero().transform.position;}Check(Mathf.Abs(p.x-x)<1&&Mathf.Abs(p.y-y)<.9f&&Hero().isGrounded,"Actual movement landed "+p+" expected "+x+","+y);
     }
     static IEnumerable<double> Press(){Keys(Key.E);yield return .22;Keys();yield return .15;}
-    static IEnumerable<double> Attack(){var a=InputSystem.actions.FindAction("Attack");a.Disable();a.Enable();InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));InputSystem.Update();yield return .24;InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .55;}
+    static IEnumerable<double> Attack(){var a=InputSystem.actions.FindAction("Attack");a.Disable();a.Enable();InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));InputSystem.Update();foreach(var w in AttackState(true))yield return w;InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();foreach(var w in AttackState(false))yield return w;}
+    static IEnumerable<double> GameDelay(float seconds){float until=Time.time+seconds;while(Time.time<until)yield return .015;}
     static IEnumerable<double> Until(Func<bool> condition,double timeout,string title){double end=EditorApplication.timeSinceStartup+timeout;while(!condition()){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException(title+" timed out");yield return .04;}Check(true,title);}
     static void Isolate(){foreach(var z in All<EncounterActivationZone>())z.gameObject.SetActive(false);foreach(var e in All<EnemyBase>().Where(e=>!(e is SourdoughKeeper)))e.gameObject.SetActive(false);}
     static void Place(float x,float y){var h=Hero();var rb=h.GetComponent<Rigidbody2D>();h.transform.position=new Vector3(x,y,0);rb.position=h.transform.position;rb.linearVelocity=Vector2.zero;Physics2D.SyncTransforms();}
+    static readonly System.Reflection.FieldInfo AttackFlag=typeof(JonCharacterController).GetField("isAttacking",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+    static bool ActualAttackActive()=>Hero()!=null&&(bool)AttackFlag.GetValue(Hero());
+    static IEnumerable<double> AttackState(bool active){double end=EditorApplication.timeSinceStartup+3;while(ActualAttackActive()!=active){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual sword state did not become "+active);yield return .016;}}
+    static IEnumerable<double> Face(float target)
+    {float dir=Mathf.Sign(target-Hero().transform.position.x);if(Mathf.Abs(target-Hero().transform.position.x)<.05f||Mathf.Sign(Hero().transform.localScale.x)==dir)yield break;Keys(dir>0?Key.D:Key.A);InputSystem.Update();double end=EditorApplication.timeSinceStartup+.6;while(Mathf.Sign(Hero().transform.localScale.x)!=dir){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual input failed to face target");yield return .016;}Keys();InputSystem.Update();yield return .08;}
     static void Keys(params Key[] keys)=>InputSystem.QueueStateEvent(kb,new KeyboardState(keys));
     static void Check(bool yes,string msg){if(!yes)throw new InvalidOperationException(msg);Debug.Log("Vault QA: "+msg);}
     static void OnPlay(PlayModeStateChange s){if(s==PlayModeStateChange.ExitingPlayMode)Stop();}

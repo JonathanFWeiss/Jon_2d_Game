@@ -1,0 +1,76 @@
+# Baked room geometry footprints
+
+All reachable rooms are inspected without modifying the underlying scenes. Exposed ground ledges, actual doors/entries, checkpoint positions, moving platforms and pogo targets identify playable screen-scale cells. The map is intentionally schematic, not a promise that every cell is reachable with current abilities. Only explored cells show inner ledges and landmarks.
+
+| Room | Camera W x H | Shape cells W x H | Footprint cells | Ledge runs | Landmarks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CastleStart | 171 x 30 | 10 x 3 | 21 | 48 | 7 |
+| Castle2 | 146 x 34 | 8 x 4 | 17 | 37 | 10 |
+| Castle6 | 118 x 16 | 7 x 1 | 7 | 9 | 9 |
+| Castle3 | 74 x 30 | 5 x 3 | 10 | 11 | 3 |
+| Castle5 | 68 x 84 | 4 x 7 | 24 | 86 | 5 |
+| Castle7 | 118 x 29 | 7 x 3 | 17 | 16 | 5 |
+| CastleBrokenAqueduct | 120 x 48 | 7 x 4 | 23 | 31 | 10 |
+| CastleGarrisonBattlements | 136 x 28 | 8 x 3 | 17 | 21 | 10 |
+| CastleMillAnnex | 63 x 16 | 4 x 1 | 4 | 5 | 3 |
+| DropfieldWindspan | 120 x 37 | 7 x 3 | 13 | 25 | 7 |
+| GarrisonBellFoundry | 120 x 49 | 7 x 4 | 19 | 28 | 10 |
+| GarrisonQuietAcre | 130 x 49 | 8 x 5 | 25 | 57 | 11 |
+| GarrisonRoofworks | 100 x 64 | 6 x 5 | 23 | 31 | 12 |
+| Castle4 | 108 x 34 | 6 x 3 | 17 | 23 | 5 |
+| Castle8 | 46 x 16 | 3 x 1 | 3 | 2 | 3 |
+| Castle9 | 108 x 31 | 6 x 2 | 12 | 15 | 6 |
+| CastleAshenParapets | 130 x 54 | 8 x 5 | 26 | 51 | 15 |
+| DropfieldRoyalDispatch | 71 x 20 | 5 x 2 | 7 | 5 | 3 |
+| GarrisonEastMillRoof | 136 x 53 | 8 x 5 | 30 | 56 | 12 |
+| GarrisonFloodedBarracks | 120 x 43 | 7 x 4 | 24 | 32 | 9 |
+| GarrisonWhiteCartRoad | 136 x 52 | 8 x 5 | 25 | 55 | 10 |
+| HarvestReceivingHall | 120 x 39 | 7 x 3 | 13 | 25 | 6 |
+| SyrupworksPressureLock | 71 x 35 | 5 x 3 | 12 | 14 | 6 |
+| YeastStarterVault | 120 x 43 | 7 x 3 | 18 | 27 | 9 |
+| Castle10 | 35 x 28 | 3 x 2 | 5 | 3 | 3 |
+| DropfieldDispatchLanding | 45 x 16 | 3 x 1 | 3 | 4 | 5 |
+| HarvestInspectionOffice | 38 x 16 | 3 x 1 | 3 | 4 | 5 |
+| SyrupworksCounterflowReservoir | 130 x 54 | 8 x 5 | 30 | 39 | 12 |
+| SyrupworksPumpHall | 84 x 16 | 5 x 1 | 5 | 1 | 4 |
+| SyrupworksRailhead | 118 x 24 | 7 x 3 | 11 | 23 | 5 |
+| YeastFermentationChimneys | 120 x 64 | 7 x 6 | 36 | 45 | 14 |
+| YeastProofingCarousel | 135 x 58 | 8 x 5 | 31 | 51 | 16 |
+| YeastSporeHollows | 120 x 47 | 7 x 4 | 19 | 33 | 8 |
+| ArchiveIndexVault | 120 x 47 | 7 x 4 | 21 | 33 | 10 |
+| Castle11 | 71 x 16 | 5 x 1 | 5 | 1 | 3 |
+| Castle12 | 58 x 16 | 4 x 1 | 4 | 6 | 7 |
+| DropfieldLiftWorks | 133 x 37 | 7 x 3 | 14 | 27 | 5 |
+| DropfieldTetherSpire | 80 x 67 | 5 x 6 | 22 | 30 | 12 |
+| HarvestStampingGallery | 112 x 55 | 7 x 5 | 23 | 33 | 8 |
+| SyrupworksDecantingGallery | 144 x 49 | 8 x 5 | 22 | 39 | 15 |
+| SyrupworksEqualizationHall | 130 x 55 | 8 x 5 | 30 | 67 | 15 |
+| SyrupworksServiceTunnel | 57 x 16 | 4 x 1 | 4 | 6 | 7 |
+| YeastCultureNursery | 140 x 52 | 8 x 5 | 27 | 43 | 19 |
+| YeastProofingGalleries | 80 x 40 | 5 x 3 | 13 | 17 | 6 |
+| YeastRestOven | 57 x 16 | 4 x 1 | 4 | 4 | 7 |
+| ArchiveFootnotes | 120 x 45 | 7 x 4 | 15 | 25 | 8 |
+| DropfieldAirmailYards | 140 x 59 | 8 x 5 | 32 | 50 | 16 |
+| DropfieldCrosswind | 120 x 36 | 7 x 3 | 14 | 29 | 5 |
+| DropfieldWatchPost | 45 x 16 | 3 x 1 | 3 | 6 | 4 |
+| HarvestServiceOutlet | 62 x 16 | 4 x 1 | 4 | 4 | 5 |
+| ArchiveErasedAnnex | 46 x 16 | 3 x 1 | 3 | 4 | 4 |
+| ArchiveQuillCourt | 63 x 16 | 4 x 1 | 4 | 6 | 7 |
+| HarvestFreightJunction | 69 x 16 | 5 x 1 | 5 | 6 | 6 |
+| HarvestRailSwitchyard | 130 x 52 | 8 x 4 | 26 | 53 | 14 |
+| ArchiveSealedBindery | 120 x 45 | 7 x 4 | 19 | 30 | 11 |
+| ArchiveSpecialCollections | 83 x 21 | 5 x 2 | 6 | 4 | 5 |
+| ExportYard | 100 x 18 | 6 x 1 | 6 | 4 | 7 |
+| HarvestRejectFoundry | 120 x 43 | 7 x 3 | 17 | 24 | 9 |
+| HarvestSortingGallery | 120 x 45 | 7 x 4 | 18 | 32 | 9 |
+| ArchivePalimpsestStacks | 110 x 58 | 7 x 6 | 30 | 40 | 16 |
+| ExportEndingGranaries | 65 x 16 | 4 x 1 | 4 | 1 | 2 |
+| ExportEndingSchool | 74 x 16 | 5 x 1 | 5 | 1 | 2 |
+| ExportEndingWatch | 50 x 16 | 4 x 1 | 4 | 1 | 2 |
+| ExportHighChain | 132 x 50 | 8 x 3 | 19 | 32 | 7 |
+| ExportLastDispatchViaduct | 120 x 55 | 7 x 5 | 29 | 54 | 12 |
+| HarvestKitchenVestibule | 34 x 16 | 3 x 1 | 3 | 1 | 3 |
+| HarvestPersonnelOffice | 51 x 16 | 4 x 1 | 4 | 1 | 4 |
+| ExportReflectionGallery | 120 x 43 | 7 x 2 | 14 | 31 | 6 |
+| HarvestMotherKitchen | 39 x 16 | 3 x 1 | 3 | 1 | 2 |
+| ExportCatchWorks | 120 x 39 | 7 x 2 | 14 | 23 | 5 |

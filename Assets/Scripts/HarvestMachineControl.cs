@@ -24,7 +24,8 @@ public sealed class HarvestMachineControl : MonoBehaviour
     private JonCharacterController player;
     private bool applied,hasApplied,wasReady;
     public bool IsAuthorized=>!string.IsNullOrWhiteSpace(grantedItem)&&PlayerData.HasInventoryItem(grantedItem);
-    public bool CanAuthorize=>(string.IsNullOrWhiteSpace(requiredItem)||PlayerData.HasInventoryItem(requiredItem))&&
+    public bool CanAuthorize=>Draft3StoryRoute.Enabled&&grantedItem=="WhiteCartRoadReturn"?PlayerData.HasTriggeredDiscoverableVisibility(Draft3CivilInterval.Finished)&&PlayerData.HasInventoryItem(MillhandPullSwitch.AbilityItemName)&&PlayerData.HasInventoryItem("JulianGraveWarrant"):(string.IsNullOrWhiteSpace(requiredItem)||PlayerData.HasInventoryItem(requiredItem))&&
+        (!Draft3StoryRoute.Enabled||grantedItem!="WhiteCartRoadOpen"||(PlayerData.HasTriggeredDiscoverableVisibility(Draft3StoryRoute.Wage)&&PlayerData.HasInventoryItem("JulianGraveWarrant")))&&
         (string.IsNullOrWhiteSpace(secondaryRequiredItem)||PlayerData.HasInventoryItem(secondaryRequiredItem))&&
         (string.IsNullOrWhiteSpace(requiredJournalClue)||StoryJournal.IsRecorded(requiredJournalClue));
     private void Start()=>Refresh();
@@ -41,6 +42,8 @@ public sealed class HarvestMachineControl : MonoBehaviour
     private void Refresh()
     {
         applied=IsAuthorized;wasReady=CanAuthorize;hasApplied=true;
+        if(Draft3StoryRoute.Enabled&&grantedItem=="WhiteCartRoadReturn"){lockedText="Resolve the encounter at the grate with Millhand and retain Julian\u0027s warrant.";readyText="E / north: release the Depot hatch.";}
+        if(Draft3StoryRoute.Enabled&&grantedItem=="WhiteCartRoadOpen")lockedText="Return to the King for Julian\u0027s warrant, then pull with Millhand.";
         if(presses!=null)foreach(var press in presses)if(press!=null)press.SetParked(applied);
         if(belts!=null)foreach(var belt in belts)if(belt!=null)belt.SetParked(applied);
         if(barrier!=null)barrier.SetActive(!applied);

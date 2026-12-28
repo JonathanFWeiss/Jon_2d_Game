@@ -1,0 +1,44 @@
+$ErrorActionPreference='Stop'
+Set-Location -LiteralPath 'C:\Users\jonat\2d Stickman\Jon_2d_Game'
+$utf=New-Object System.Text.UTF8Encoding($false)
+$backup=Join-Path 'Backups' ('Draft3PipLocations-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
+$patches=@(
+@{file='Assets\Scripts\GameMaster.cs';old='        Draft3BattlementPip.Install();';new="        Draft3BattlementPip.Install();"+[Environment]::NewLine+"        Draft3PipLocations.Install();"},
+@{file='Assets\Scripts\Checkpoint.cs';old='        bool checkpointActivated = gameMaster.TrySetCheckpointRespawnPosition(';new="        Draft3PipLocations.OnRest(this);"+[Environment]::NewLine+"        bool checkpointActivated = gameMaster.TrySetCheckpointRespawnPosition("},
+@{file='Assets\Scripts\Draft3StoryRoute.cs';old='            case "pip-correspondence": return flag(Acre); // source 13 follows the battlefield account, legacy retains original eligibility.';new='            case "pip-correspondence": return Draft3PipLocations.Eligible(beat,flag); // Strict source 13/14 require actual separate rests; legacy is unchanged.'},
+@{file='Assets\Scripts\ConversationCatalog.cs';old='bool eligible=Draft3StoryRoute.BeatAllowed(track.id,beat.id)&&HasItem(beat.requiredItem)&&HasFlag(beat.requiredFlag)&&';new='bool eligible=Draft3StoryRoute.BeatAllowed(track.id,beat.id)&&(Draft3StoryRoute.Enabled&&track.id==Draft3PipLocations.Track||HasItem(beat.requiredItem))&&HasFlag(beat.requiredFlag)&&'},
+@{file='Assets\Scripts\PersistentConversation.cs';old='    private bool CanBegin(ConversationBeat beat)=>beat!=null&&(!completedThisVisit||beat.allowSameVisit);';new=@'
+    public void ConfigureInactive(string id,float radius)
+    {
+        if(gameObject.activeInHierarchy)throw new System.InvalidOperationException("Configure a created conversation before activation.");
+        conversationId=id;interactionRadius=radius;autoStartWhenNear=false;
+    }
+    private bool StrictPip=>Draft3StoryRoute.Enabled&&conversationId==Draft3PipLocations.Track;
+    private bool CanBegin(ConversationBeat beat)=>beat!=null&&(!completedThisVisit||beat.allowSameVisit)&&
+        (!StrictPip||Draft3PipLocations.Fits(gameObject.scene.name,beat.id));
+'@},
+@{file='Assets\Scripts\PersistentConversation.cs';old='    private bool Visible=>track!=null&&(string.IsNullOrWhiteSpace(requiredVisibilityFlag)||PlayerData.HasTriggeredDiscoverableVisibility(requiredVisibilityFlag));';new=@'
+    private bool Visible=>track!=null&&(string.IsNullOrWhiteSpace(requiredVisibilityFlag)||PlayerData.HasTriggeredDiscoverableVisibility(requiredVisibilityFlag))&&
+        (!StrictPip||(activeBeat!=null?Draft3PipLocations.Fits(gameObject.scene.name,activeBeat.id):CanBegin(ConversationProgress.NextAvailable(track))));
+'@},
+@{file='Assets\Scripts\PersistentConversation.cs';old='        if(!Visible)return false;';new='        if(!Visible||StrictPip&&!Draft3PipLocations.FloorApproach(gameObject.scene.name,transform.position,position))return false;'}
+)
+$newFile='Assets\Scripts\Draft3PipLocations.cs'
+if(Test-Path -LiteralPath $newFile){throw "Refusing overwrite of $newFile"}
+$stage='Docs\Draft3PipLocations.cs.stage'
+if(!(Test-Path -LiteralPath $stage)){throw 'Missing staged script'}
+$writes=@{}
+foreach($patch in $patches)
+{
+    $p=$patch.file
+    if(!$writes.ContainsKey($p)){$writes[$p]=[IO.File]::ReadAllText((Join-Path (Get-Location) $p))}
+    $s=$writes[$p];$old=$patch.old;$new=$patch.new
+    if(([regex]::Matches($s,[regex]::Escape($old))).Count -ne 1){throw "Expected exactly one patch anchor in $p : $old"}
+    $writes[$p]=$s.Replace($old,$new)
+}
+New-Item -ItemType Directory -Path $backup | Out-Null
+foreach($p in $writes.Keys){Copy-Item -LiteralPath $p -Destination (Join-Path $backup (Split-Path -Leaf $p))}
+Copy-Item -LiteralPath $stage -Destination (Join-Path $backup 'Draft3PipLocations.cs.stage')
+foreach($p in $writes.Keys){[IO.File]::WriteAllText((Join-Path (Get-Location) $p),$writes[$p],$utf)}
+Copy-Item -LiteralPath $stage -Destination $newFile
+Write-Output ('Strict separate Pip scenes integrated; backup '+$backup+'; original physical scenes unmodified. Compile and run legacy plus strict tests before packaging.')

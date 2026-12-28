@@ -1,0 +1,398 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+// Isolated genuine earned checkpoint continuation: only the two recorded
+// empty-slot fixtures are eligible. No state grants, scene warps, or AI changes.
+[InitializeOnLoad]
+public static class Draft3EarnedAcreQA
+{
+    const string Prefix="BreakfastWar.Draft3EarnedAcreQA.",RootKey="BreakfastWar.QA.SaveRoot";
+    const string Room="GarrisonQuietAcre",Battlements="CastleGarrisonBattlements",Cross="Castle2",Permit="QuietAcreReturnPermit",Clue="quiet-acre-missing-fallen";
+    const string SourcePath="Backups/Draft3EarnedContractFixtures-20261226-232835/missed-player-slot-1.json";
+    const string SourceDigest="5896BBBDB717CED191AEB078A6247E7749FD04D071B3FA888D28F177BAC80277";
+    static Keyboard kb;static Gamepad pad;static IEnumerator<double> routine;static double next,deadline;
+    static string Get(string k)=>SessionState.GetString(Prefix+k,"");
+    static void Set(string k,string v)=>SessionState.SetString(Prefix+k,v);
+    static bool Active=>Get("Stage")!="";
+    static Draft3EarnedAcreQA(){EditorApplication.update+=Tick;EditorApplication.playModeStateChanged+=PlayState;}
+    [MenuItem("Tools/Draft 3 Opening/Run Earned Battlefield Story")]
+    static void Start()
+    {
+        var original=SceneManager.GetActiveScene();
+        if(Active||EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling||original.isDirty||SceneManager.sceneCount!=1||EditorSceneManager.playModeStartScene!=null||!string.IsNullOrEmpty(SessionState.GetString(RootKey,"")))
+        {Debug.LogWarning("Draft 3 battlefield requires a clean saved Edit Mode scene, no other QA.");return;}
+        if(!File.Exists(SourcePath)){Debug.LogError("Missing exact verified disposable missed-ball contract fixture.");return;}
+        string digest;using(var sha=SHA256.Create())digest=BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(SourcePath))).Replace("-","");
+        var data=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(SourcePath));
+        if(digest!=SourceDigest||data==null||data.checkpointRespawnSceneName!="Castle6"||data.coins!=2||data.hp!=3||
+           data.triggeredDiscoverableVisibilityKeys==null||!data.triggeredDiscoverableVisibilityKeys.Contains(Draft3OpeningCinematic.Complete)||!data.triggeredDiscoverableVisibilityKeys.Contains(Draft3StoryRoute.Contract)||
+           data.inventoryItems==null||data.inventoryItems.Count!=0)
+        {Debug.LogError("Earned contract SHA/state mismatch. Do not substitute a test-granted fixture.");return;}
+        string root=Path.GetFullPath(Path.Combine(Path.GetTempPath(),"BreakfastWar-Draft3EarnedAcreQA-"+Guid.NewGuid().ToString("N")));
+        if(Directory.Exists(root))throw new InvalidOperationException("Unexpected existing isolated root.");
+        Directory.CreateDirectory(root);File.Copy(SourcePath,Path.Combine(root,"player-slot-1.json"),false);
+        string visuals=Path.Combine("Docs","Draft3EarnedAcre-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"));Directory.CreateDirectory(visuals);
+        Set("Root",root);Set("Original",original.path);Set("Shots",visuals);Set("Result","");Set("Stage","enter");
+        Set("EntryDeadline",(EditorApplication.timeSinceStartup+90).ToString("R",System.Globalization.CultureInfo.InvariantCulture));SessionState.SetString(RootKey,root);
+        Debug.Log("DRAFT3 EARNED ACRE QA: copied verified fixture "+SourceDigest+" -> "+root);
+        try{EditorSceneManager.OpenScene("Assets/MainMenu.unity",OpenSceneMode.Single);EditorApplication.EnterPlaymode();}
+        catch(Exception ex){Set("Result","FAILED: "+ex);Finish();}
+    }
+    static void Guard()
+    {
+        string r=Get("Root");
+        if(string.IsNullOrWhiteSpace(r)||!r.StartsWith(Path.GetFullPath(Path.GetTempPath()),StringComparison.OrdinalIgnoreCase)||
+           !Path.GetFileName(r).StartsWith("BreakfastWar-Draft3EarnedAcreQA-",StringComparison.Ordinal)||r!=SessionState.GetString(RootKey,"")||
+           r!=PlayerSaveSystem.SaveDirectoryPath||PlayerSaveSystem.ActiveSlotNumber>1)
+            throw new InvalidOperationException("Lost exact disposable slot root.");
+    }
+    static void Tick()
+    {
+        if(!Active||EditorApplication.isCompiling||EditorApplication.isUpdating)return;
+        if(Get("Stage")=="exit"){if(!EditorApplication.isPlayingOrWillChangePlaymode)Finish();return;}
+        if(Get("Stage")=="enter"&&double.TryParse(Get("EntryDeadline"),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var lim)&&EditorApplication.timeSinceStartup>lim)
+        {Set("Result","FAILED: actual title scene entry timeout.");Exit();return;}
+        if(!EditorApplication.isPlaying)return;
+        try
+        {
+            Guard();
+            if(Get("Stage")=="enter")
+            {
+                if(SceneManager.GetActiveScene().name!="MainMenu")throw new InvalidOperationException("Expected actual title menu.");
+                if(UnityEngine.Object.FindAnyObjectByType<MainMenu>()==null||EventSystem.current==null)return;
+                Check(!PlayerSaveSystem.HasActiveSlot&&PlayerSaveSystem.SlotExists(1)&&!Enumerable.Range(2,3).Any(PlayerSaveSystem.SlotExists),"One copied disposable earned slot before real menu load.");
+                routine=Trial().GetEnumerator();next=EditorApplication.timeSinceStartup+.8;deadline=next+900;Set("Stage","run");
+            }
+            if(EditorApplication.timeSinceStartup<next)return;
+            if(EditorApplication.timeSinceStartup>deadline||routine==null)throw new InvalidOperationException("Actual earned route deadline.");
+            if(routine.MoveNext()){next=EditorApplication.timeSinceStartup+routine.Current;return;}
+            Set("Result","PASSED");Exit();
+        }
+        catch(Exception ex){Set("Result","FAILED: "+ex+"; scene="+SceneManager.GetActiveScene().name+"; hero="+Hero()?.transform.position);Exit();}
+    }
+    static void Exit()
+    {
+        PlayerData.PlayerDied-=CountDeath;
+        if(kb!=null&&kb.added)InputSystem.RemoveDevice(kb);if(pad!=null&&pad.added)InputSystem.RemoveDevice(pad);kb=null;pad=null;routine=null;
+        Set("Stage","exit");if(EditorApplication.isPlayingOrWillChangePlaymode)EditorApplication.ExitPlaymode();
+    }
+    static void PlayState(PlayModeStateChange state)
+    {
+        if(!Active)return;
+        if(state==PlayModeStateChange.ExitingPlayMode&&Get("Stage")!="exit"){Set("Result","FAILED: Unexpected Play Mode exit.");Set("Stage","exit");}
+        if(state==PlayModeStateChange.EnteredEditMode&&Get("Stage")=="exit")Finish();
+    }
+    static void Finish()
+    {
+        string root=Get("Root"),original=Get("Original"),result=Get("Result"),shots=Get("Shots");
+        if(SessionState.GetString(RootKey,"")==root)SessionState.SetString(RootKey,"");
+        Set("Stage","");Set("Root","");
+        if(!string.IsNullOrEmpty(original)&&!SceneManager.GetActiveScene().isDirty)EditorSceneManager.OpenScene(original,OpenSceneMode.Single);
+        string report=Path.Combine("Docs","QA-Draft3EarnedAcre-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".md");
+        File.WriteAllText(report,"# Actual Draft 3 earned battlefield continuation\n\n"+result+"\n\nVerified source SHA256: "+SourceDigest+"\nCopied disposable path: "+root+"\nCaptures: "+shots+"\n\nTitle menu load; actual enemy-on route and natural retry only. No test teleports, AI changes, health/ability/item grants or personal save slots. A pass certifies this leg only. Actual ordered scene/line witnesses are in Editor.log.\n");
+        if(result=="PASSED")Debug.Log("DRAFT3 EARNED ACRE QA PASSED: "+report);else Debug.LogError("DRAFT3 EARNED ACRE QA "+result+" "+report);
+    }
+    static T[] All<T>()where T:Component=>SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<T>(true)).ToArray();
+    static JonCharacterController Hero()=>UnityEngine.Object.FindAnyObjectByType<JonCharacterController>();
+    static MovingPlatform2D Lift()=>All<MovingPlatform2D>().Single(x=>x.name=="Old earthworks haulage lift");
+    static PersistentConversation Pip()=>All<PersistentConversation>().Single(x=>x.name=="Pip at the Quiet Acre");
+    static VisualElement Panel()=>UnityEngine.Object.FindAnyObjectByType<UIDocument>()?.rootVisualElement.Q<VisualElement>("ConversationPanel");
+    static void Check(bool yes,string m){if(!yes)throw new InvalidOperationException(m);Debug.Log("DRAFT3 EARNED ACRE QA: "+m);}
+    static string Selected()=>EventSystem.current?.currentSelectedGameObject?.name??"";
+    static void Keys(params Key[] keys)=>InputSystem.QueueStateEvent(kb,new KeyboardState(keys));
+    static IEnumerable<double> Pad(GamepadButton b){InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(b));yield return .2;InputSystem.QueueStateEvent(pad,new GamepadState());yield return .24;}
+    static IEnumerable<double> Choose(Func<string,bool> expect,string label)
+    {
+        int n=0;while(!expect(Selected())){if(n++>7)throw new InvalidOperationException("Real title menu cannot select "+label+" current="+Selected());foreach(var w in Pad(GamepadButton.DpadDown))yield return w;}
+        foreach(var w in Pad(GamepadButton.South))yield return w;yield return .45;
+    }
+    static IEnumerable<double> Arrival(string scene)
+    {double end=EditorApplication.timeSinceStartup+18;while(SceneManager.GetActiveScene().name!=scene||(scene!="MainMenu"&&(Hero()==null||!Hero().isGrounded))){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual arrival timeout "+scene);yield return .05;}yield return .35;Check(SceneManager.GetActiveScene().name==scene,"Actual arrival "+scene);}
+    static IEnumerable<double> PeacefulWalk(float x)
+    {
+        double end=EditorApplication.timeSinceStartup+22;
+        for(int c=0;c<4;c++)
+        {
+            while(Mathf.Abs(Hero().transform.position.x-x)>.25f){if(EditorApplication.timeSinceStartup>end||Hero().isDead)throw new InvalidOperationException("Real Garrison walk timeout "+Hero().transform.position);Keys(Hero().transform.position.x<x?Key.D:Key.A);yield return .025;}
+            Keys();yield return .35;if(Hero().isGrounded&&Mathf.Abs(Hero().transform.position.x-x)<.8f){Check(true,"Actual peaceful lower concourse "+Hero().transform.position);yield break;}
+        }
+        throw new InvalidOperationException("Could not settle on actual lower concourse "+Hero().transform.position);
+    }
+    static void GroundedRest(string scene)
+    {
+        var d=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(d);
+        Check(d.hasCheckpointRespawnPosition&&d.checkpointRespawnSceneName==scene,"Actual sole rest activated in "+scene+" at "+d.checkpointRespawnPosition);
+        Check(All<Checkpoint>().Count(CampaignCheckpointAudit.Enabled)<=1,"One active rest maximum in "+scene);
+    }
+    static IEnumerable<double> Trial()
+    {
+        kb=InputSystem.AddDevice<Keyboard>("Draft 3 earned battlefield keyboard");pad=InputSystem.AddDevice<Gamepad>("Draft 3 earned battlefield gamepad");
+        yield return .7;Guard();foreach(var w in Choose(n=>n=="PlayButton","Play"))yield return w;
+        foreach(var w in Choose(n=>n.StartsWith("Load Game",StringComparison.Ordinal),"Load Game"))yield return w;
+        foreach(var w in Choose(n=>n.StartsWith("Slot 1"+Environment.NewLine,StringComparison.Ordinal)||n.StartsWith("Slot 1\n",StringComparison.Ordinal),"earned contract slot"))yield return w;
+        foreach(var w in Arrival("Castle6"))yield return w;
+        Guard();Check(PlayerSaveSystem.ActiveSlotNumber==1&&PlayerData.Coins==2&&PlayerData.HP==3&&PlayerData.InventoryItems.Count==0&&Draft3StoryRoute.Enabled&&PlayerData.HasTriggeredDiscoverableVisibility(Draft3OpeningCinematic.Complete)&&PlayerData.HasTriggeredDiscoverableVisibility(Draft3StoryRoute.Contract),"Real title load preserved exact genuine contract state, no ability or debug grant.");
+        var battlementDoor=All<RoomTransition>().Single(d=>d.sceneToLoad==Battlements);
+        Check(!battlementDoor.RouteLocked&&All<RoomTransition>().Single(d=>d.sceneToLoad=="CastleMillAnnex").RouteLocked,"Earned contract opens battlements; Mill Annex still locked.");
+        foreach(var w in PeacefulWalk(battlementDoor.transform.position.x))yield return w;
+        foreach(var w in Press(false))yield return w;foreach(var w in Arrival(Battlements))yield return w;
+        Check(All<EncounterActivationZone>().All(z=>z.gameObject.activeInHierarchy),"Actual live battlement arrival; all encounters enabled.");
+        foreach(var w in BattlementsTrail())yield return w;
+        foreach(var w in Arrival(Room))yield return w;
+        foreach(var w in EnemyOnTrail())yield return w;
+        Check(SceneManager.GetActiveScene().name==Cross&&StoryJournal.IsRecorded(Clue)&&PlayerData.HasInventoryItem(Permit)&&PlayerData.HasTriggeredDiscoverableVisibility(Draft3StoryRoute.Acre),"Required source 03 and actual lower-trail return permit earned before original Crossroads exit.");
+        Check(!Hero().CanWallJump&&!Hero().CanDash&&!Hero().CanDoubleJump&&PlayerData.HP>0,"Earned battlefield completed with actual base equipment; no gifted abilities.");
+        // Real menu save from the actual reached room. If the next room's
+        // checkpoint is not yet touched, the preceding genuine rest is kept.
+        Keys(Key.P);yield return .3;Keys();yield return .15;
+        var doc=UnityEngine.Object.FindAnyObjectByType<UIDocument>();var button=doc.rootVisualElement.Q<UnityEngine.UIElements.Button>("PauseMenuSaveAndQuitButton");
+        Check(Time.timeScale==0&&button!=null,"Actual pause Save & Quit.");
+        using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=button;button.SendEvent(evt);}
+        foreach(var w in Arrival("MainMenu"))yield return w;
+        Guard();var disk=JsonUtility.FromJson<PlayerSaveData>(File.ReadAllText(Path.Combine(Get("Root"),"player-slot-1.json")));
+        Check(disk.visitedSceneNames.Contains(Battlements)&&disk.visitedSceneNames.Contains(Room)&&disk.visitedSceneNames.Contains(Cross)&&disk.triggeredDiscoverableVisibilityKeys.Contains(Draft3StoryRoute.Acre)&&disk.inventoryItems.Any(i=>i.itemName==Permit),"Actual disk records earned room visits, Pip beat and real lever item; anchor="+disk.checkpointRespawnSceneName+" "+disk.checkpointRespawnPosition);
+        Check(Directory.GetFiles(Get("Root"),"*",SearchOption.AllDirectories).Length==1,"Exactly one copied/updated disposable slot file.");
+    }
+    static IEnumerable<double> BattlementsTrail()
+    {
+        damageTaken=deathCount=healthRecovered=handledDeaths=attackAttempts=0;previousHp=PlayerData.HP;int initialDefeats=TotalDefeats();
+        PlayerData.PlayerDied+=CountDeath;
+        try{
+            foreach(var w in CombatMove(-78f,2.74f,false))yield return w;
+            GroundedRest(Battlements);
+            var route=new[]{(-74.8f,4.74f,true),(-68.5f,2.74f,true),(-62f,2.74f,false),(-58.7f,2.74f,false),
+              (-55.1f,1.74f,true),(-54.2f,1.74f,false),(-50.5f,-.26f,false),(-47.6f,1.74f,true),(-45.3f,1.74f,false),
+              (-42.1f,2.74f,true),(-40.3f,2.74f,false),(-36.8f,4.74f,true),(-33.5f,4.74f,false),(-27.2f,2.74f,false),
+              (-23.7f,4.74f,true),(-16.8f,2.74f,true),(-14.5f,2.74f,false),(-11f,4.74f,true),
+              (-4.8f,2.74f,true),(6.6f,2.74f,false),(14f,2.74f,false),(23f,2.74f,false),(32f,2.74f,false),(40.8f,2.74f,false),(44.4f,2.74f,false)};
+            do
+            {
+                restartTrail=false;
+                foreach(var t in route){foreach(var w in CombatMove(t.Item1,t.Item2,t.Item3))yield return w;if(restartTrail)break;}
+            }while(restartTrail);
+            Check(All<EncounterActivationZone>().All(z=>z.gameObject.activeInHierarchy),"Battlements actual physical route retains active encounters.");
+            Debug.Log($"DRAFT3 EARNED BATTLEMENTS MEASUREMENTS: damage {damageTaken}, recovered {healthRecovered}, deaths {deathCount}, retries {handledDeaths}, sword attempts {attackAttempts}, defeats {TotalDefeats()-initialDefeats}.");
+            foreach(var w in Press(false))yield return w;
+        }finally{PlayerData.PlayerDied-=CountDeath;}
+    }
+
+    static int damageTaken,deathCount,previousHp,healthRecovered,handledDeaths,attackAttempts;static bool restartTrail;
+    static void CountDeath(){deathCount++;}
+    static void TrackDamage()
+    {
+        var now=PlayerData.HP;if(now<previousHp){damageTaken+=previousHp-now;var h=Hero();if(h!=null){var e=Threat(7);Debug.Log($"DRAFT3 EARNED ACRE QA: actual damage at {h.transform.position}, near {(e!=null?e.name:"no close enemy")}, hp {previousHp}->{now}.");}}else if(now>previousHp)healthRecovered+=now-previousHp;previousHp=now;
+    }
+    static int TotalDefeats()=>BestiaryCatalog.Species.Sum(s=>BestiaryProgress.Defeated(s.Id));
+    static EnemyBase Threat(float maxX=4.5f)
+    {
+        var p=Hero().transform.position;
+        return All<EnemyBase>().Where(e=>e!=null&&e.gameObject.activeInHierarchy&&e.hp>0&&
+            BestiaryCatalog.Resolve(e)!=null&&
+            (Mathf.Abs(e.transform.position.y-p.y)<1.8f||InSwordReach(e,p))&&Mathf.Abs(e.transform.position.x-p.x)<maxX)
+            .OrderBy(e=>Mathf.Abs(e.transform.position.x-p.x)).FirstOrDefault();
+    }
+    static EnemyBase BelowThreat()
+    {
+        var h=Hero();if(h.isGrounded||h.GetComponent<Rigidbody2D>().linearVelocity.y>.4f)return null;
+        var p=h.transform.position;
+        return All<EnemyBase>().Where(e=>e!=null&&e.gameObject.activeInHierarchy&&e.hp>0&&BestiaryCatalog.Resolve(e)!=null&&
+            Mathf.Abs(e.transform.position.x-p.x)<1.85f&&p.y-e.transform.position.y>1.4f&&p.y-e.transform.position.y<3.8f)
+            .OrderBy(e=>Mathf.Abs(e.transform.position.x-p.x)).FirstOrDefault();
+    }
+
+    static IEnumerable<double> EnemyOnTrail()
+    {
+        Guard();
+        Check(SceneManager.GetActiveScene().name==Room&&Hero().isGrounded,"Real entry to Quiet Acre with all encounters enabled.");
+        Check(All<EncounterActivationZone>().All(z=>z.gameObject.activeInHierarchy),"No encounter zones disabled.");
+        Check(!PlayerData.HasInventoryItem(PlayerData.DashPickupItemName)&&!PlayerData.HasInventoryItem(MillhandPullSwitch.AbilityItemName),"Base equipment only.");
+        int initialDefeats=TotalDefeats();damageTaken=deathCount=healthRecovered=handledDeaths=attackAttempts=0;previousHp=PlayerData.HP;
+        PlayerData.PlayerDied+=CountDeath;
+        try
+        {
+            // Meet Pip normally to test the quiet portion even with all later
+            // combat present; this is not a fixture grant of the journal item.
+            foreach(var w in Move(-73.8f,2.74f,false)){yield return w;TrackDamage();}
+            var track=ConversationCatalog.Get("pip-quiet-acre");var beat=track.beats.Single(b=>b.id=="the-quiet-acre");
+            foreach(var w in Press(false)){yield return w;TrackDamage();}
+            foreach(var line in beat.lines)
+            {
+                Check(Pip().ActiveLineId==line.id,"Source 03 actual line ID "+line.id);
+                var panel=Panel();var speaker=panel?.Q<Label>("ConversationSpeaker");var body=panel?.Q<Label>("ConversationLine");
+                Check(speaker!=null&&body!=null&&speaker.text==line.speaker&&body.text==line.text,"Actual source 03 on-screen speaker/text "+line.speaker+": "+line.text);
+                ScreenCapture.CaptureScreenshot(Path.Combine(Get("Shots"),"Source03-"+line.id+".png"));
+                foreach(var w in Press(line.id=="02"||line.id=="04")){yield return w;TrackDamage();}
+            }
+            Check(StoryJournal.IsRecorded(Clue)&&deathCount==0,"Actual field conversation ends safely.");
+            var inRoom=All<EncounterActivationZone>().Length;
+            var route=new[]{(-58.5f,2.74f,false),(-56f,1.74f,false),(-52.5f,-.26f,true),(-51.2f,-.26f,false),(-49.4f,1.74f,true),(-46.5f,2.74f,true),(-15.4f,2.74f,false),(-13.1f,1.74f,false),(-8f,-.26f,true),(-6.3f,-.26f,false),(-4.3f,1.74f,true),(-1.4f,2.74f,true),(18.2f,2.74f,false),(20.2f,1.74f,false)};
+            bool permitEarned=false,complete=false;
+            while(!complete)
+            {
+                restartTrail=false;
+                foreach(var t in route){foreach(var w in CombatMove(t.Item1,t.Item2,t.Item3))yield return w;if(restartTrail)break;}
+                if(restartTrail){Debug.Log("DRAFT3 EARNED ACRE QA: replaying the complete route from the room's only checkpoint.");continue;}
+                Check(PlayerData.HasCollectedCoinPickup("quiet-acre-west"),"Enemy-on traversal earns western reserve.");
+                var lift=Lift();foreach(var w in Until(()=>lift.CurrentPosition.y>5,20,"Wait for actual empty east trench")){yield return w;TrackDamage();}
+                foreach(var w in CombatMove(22.55f,-.26f,false))yield return w;if(restartTrail)continue;
+                Check(PlayerData.HasCollectedCoinPickup("quiet-acre-east"),"Enemy-on descent earns eastern reserve.");
+                foreach(var w in Until(()=>lift.CurrentPosition.y<-1.0f,22,"Actual lower lift arrival")){yield return w;TrackDamage();}
+                foreach(var w in Board(lift)){yield return w;TrackDamage();}
+                foreach(var w in Until(()=>lift.CurrentPosition.y>14,25,"Actual ride to upper ledge")){yield return w;TrackDamage();}
+                Check(Mathf.Abs(Hero().transform.position.y-lift.CurrentPosition.y-2.24f)<.95f,"Actual passenger remains on moving deck.");
+                Keys(Key.Space);yield return .15;TrackDamage();foreach(var w in CombatMove(27.6f,18.74f,true))yield return w;if(restartTrail)continue;
+                foreach(var t in new[]{(30.5f,18.74f,false),(31.8f,6.74f,false),(34.8f,2.74f,false)}){foreach(var w in CombatMove(t.Item1,t.Item2,t.Item3))yield return w;if(restartTrail)break;}
+                if(restartTrail)continue;
+                Check(PlayerData.HasInventoryItem(Permit)==permitEarned&&All<EncounterActivationZone>().Length==inRoom&&All<EncounterActivationZone>().All(z=>z.gameObject.activeInHierarchy),"All encounter zones remain enabled; return permit only earned by prior real interaction.");
+                if(!permitEarned){foreach(var w in Press(false))yield return w;Check(PlayerData.HasInventoryItem(Permit),"Real lever grants return.");permitEarned=true;}
+                foreach(var w in CombatMove(39.4f,2.74f,false))yield return w;if(restartTrail)continue;
+                complete=true;
+            }
+            Check(TotalDefeats()>initialDefeats,"At least one real local enemy defeat is recorded in Bestiary.");
+            Debug.Log($"QUIET ACRE ENEMY-ON MEASUREMENTS: damage {damageTaken}, health regained {healthRecovered}, deaths {deathCount}, genuine retries {handledDeaths}, attack attempts {attackAttempts}, defeats {TotalDefeats()-initialDefeats} before actual exit.");
+            foreach(var w in Press(false))yield return w;yield return 2.5;
+            Check(SceneManager.GetActiveScene().name==Cross&&Hero().isGrounded,"Actual continuous enemy-on route reaches Castle Crossroads.");
+        }
+        finally { PlayerData.PlayerDied-=CountDeath;Debug.Log($"QUIET ACRE ENEMY-ON FINAL: damage {damageTaken}, health regained {healthRecovered}, deaths {deathCount}, genuine retries {handledDeaths}, attack attempts {attackAttempts}, defeats {TotalDefeats()-initialDefeats}; no HP or ability grants, genuine isolated active save."); }
+    }
+
+    static IEnumerable<double> RetryGenuineDeath(bool requireClue=true)
+    {
+        Keys();InputSystem.QueueStateEvent(pad,new GamepadState());
+        string scene=SceneManager.GetActiveScene().name;
+        var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();Vector3 anchor;
+        if(gm==null||!gm.TryGetCurrentRespawnPosition(out anchor))throw new InvalidOperationException("No actual checkpoint after combat death.");
+        var sceneHandle=SceneManager.GetActiveScene().handle;
+        double end=EditorApplication.timeSinceStartup+15;
+        while(SceneManager.GetActiveScene().handle==sceneHandle||Hero()==null||Hero().isDead||PlayerData.HP<=0)
+        {if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Natural death did not reload real checkpoint.");yield return .035;TrackDamage();}
+        while(!Hero().isGrounded&&EditorApplication.timeSinceStartup<end){yield return .035;TrackDamage();}
+        Check(SceneManager.GetActiveScene().name==scene&&Vector2.Distance(Hero().transform.position,anchor)<2f,"Natural death returned to actual "+scene+" checkpoint "+Hero().transform.position);
+        handledDeaths++;Check(handledDeaths<=3,"At most three natural retries per route; never hide a death loop.");
+        Guard();Check(PlayerSaveSystem.ActiveSlotNumber==1&&PlayerData.HasTriggeredDiscoverableVisibility(Draft3StoryRoute.Contract)&&
+           (scene!=Room||!requireClue||StoryJournal.IsRecorded(Clue)),"Real death preserved earned contract, narrative and isolated save root.");
+    }
+    static readonly System.Reflection.FieldInfo SwordFlag=typeof(JonCharacterController).GetField("isAttacking",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic),PogoFlag=typeof(JonCharacterController).GetField("isPogoing",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+    static bool Performing(System.Reflection.FieldInfo flag)=>flag!=null&&Hero()!=null&&(bool)flag.GetValue(Hero());
+    static bool InSwordReach(EnemyBase e,Vector2 p)
+    {
+        if(e==null)return false;var b=e.GetComponent<Collider2D>();if(b==null)return false;
+        float dir=e.transform.position.x>=p.x?1:-1;
+        // Compare against the authored hero prefab's existing real 3.2 x 1.5 blade rectangle.
+        return b.bounds.Intersects(new Bounds(new Vector3(p.x+dir*1.5f,p.y-.4f,b.bounds.center.z),new Vector3(3.2f,1.5f,1)));
+    }
+    static IEnumerable<double> CombatMove(float x,float y,bool jump)
+    {
+        // Fight with ordinary sword input even during a short descent or
+        // landing: waiting for isGrounded let the first beetle repeatedly
+        // pin the player against a trench step. Never disable an encounter,
+        // grant health/abilities or teleport between route waypoints.
+        double end=EditorApplication.timeSinceStartup+42;bool started=false;double stable=-1;bool shortHop=SceneManager.GetActiveScene().name==Room&&jump&&Mathf.Abs(x+8f)<.05f&&y<0;float jumpBegin=-1;
+        while(true)
+        {
+            if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Enemy-on movement timeout toward "+x+","+y);
+            if(deathCount>handledDeaths){foreach(var w in RetryGenuineDeath())yield return w;restartTrail=true;yield break;}
+            var h=Hero();var p=h.transform.position;var enemy=Threat();
+            if(h.isGettingHit){Keys();stable=-1;yield return .035;TrackDamage();continue;}
+            if(h.isGrounded&&enemy==null&&PlayerData.HP==1&&PlayerData.Energy>=5)
+            {
+                // Use earned energy for the existing healing magic only in a safe gap.
+                Keys();InputSystem.Update();InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.LeftShoulder));InputSystem.Update();
+                yield return .15;TrackDamage();InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();
+                float healedBy=Time.time+.7f;while(Time.time<healedBy){yield return .025;TrackDamage();}continue;
+            }
+            if(BelowThreat()!=null&&!Performing(SwordFlag)&&!Performing(PogoFlag))
+            {
+                // Use the real base down-sword when descending onto a beetle,
+                // not a fake hit or inflated horizontal reach. Keep steering
+                // on the next step after the actual pogo input releases.
+                var below=BelowThreat();int oldHp=below!=null?below.hp:0;string target=below!=null?below.name:"none";
+                Keys(Key.Q);InputSystem.Update();attackAttempts++;stable=-1;float until=Time.time+.12f;while(Time.time<until&&!Performing(PogoFlag)&&deathCount==handledDeaths){yield return .016;TrackDamage();}
+                Keys();InputSystem.Update();yield return .03;TrackDamage();Debug.Log($"DRAFT3 EARNED ACRE QA: actual down-sword at {p}, target {target}, hp {oldHp}->{(below!=null?below.hp:0)}.");continue;
+            }
+            if(enemy!=null&&!Performing(PogoFlag)&&!Performing(SwordFlag))
+            {
+                var direction=enemy.transform.position.x>=p.x?Key.D:Key.A;
+                // The primary pad West sword is a genuine gameplay action,
+                // proven in the existing local-combat fixture. Do not reset
+                // input actions or inject damage; use real press and release.
+                stable=-1;
+                if(!InSwordReach(enemy,p))
+                {
+                    // Approach only until the real blade rectangle meets the target.
+                    // Never spend a stationary attack cooldown swinging at empty space.
+                    Keys(direction);InputSystem.Update();yield return .022;TrackDamage();continue;
+                }
+                string name=enemy.name;int old=enemy.hp;
+                Keys(direction);InputSystem.Update();float face=Time.time+.024f;while(Time.time<face&&deathCount==handledDeaths){yield return .012;TrackDamage();}
+                if(deathCount>handledDeaths||enemy==null)continue;
+                if(!InSwordReach(enemy,Hero().transform.position))continue;
+                // Use the exact controller West action proven in the title
+                // opening and other actual-input tests. Refuse a disabled
+                // gameplay action rather than granting damage or health.
+                var attack=InputSystem.actions.FindAction("Attack");
+                Check(attack!=null&&attack.enabled,"Normal player Attack action enabled in encounter.");
+                attack.Disable();attack.Enable();
+                Keys();InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));InputSystem.Update();
+                attackAttempts++;float begin=Time.time+.26f;
+                while(!Performing(SwordFlag)&&Time.time<begin&&deathCount==handledDeaths&&!Hero().isGettingHit){yield return .012;TrackDamage();}
+                bool swing=Performing(SwordFlag);
+                InputSystem.QueueStateEvent(pad,new GamepadState());Keys();InputSystem.Update();yield return .018;TrackDamage();
+                if(!swing&&!Hero().isGettingHit&&deathCount==handledDeaths)throw new InvalidOperationException("Real West input did not start ordinary attack; action controls="+attack.controls.Count+" at "+Hero().transform.position);
+                Debug.Log($"DRAFT3 EARNED ACRE QA: actual sword at {Hero().transform.position}, target {name}, hp {old}->{(enemy!=null?enemy.hp:0)}.");
+                while(Performing(SwordFlag)&&deathCount==handledDeaths&&!Hero().isGettingHit){yield return .018;TrackDamage();}
+                continue;
+            }
+            if(Performing(SwordFlag)){Keys();InputSystem.Update();yield return .018;TrackDamage();continue;}
+            // If real combat or imprecise steering knocks Robin down a step,
+            // jump back to the target shelf with ordinary input. No teleport
+            // or donated health. The final actual landing assertion is unchanged.
+            if(h.isGrounded&&y-p.y>.9f&&Mathf.Abs(p.x-x)<3.2f)
+            {
+                stable=-1;Keys();InputSystem.Update();yield return .06;TrackDamage();
+                Keys(p.x<x?Key.D:Key.A,Key.Space);InputSystem.Update();yield return .18;TrackDamage();Keys();InputSystem.Update();yield return .08;TrackDamage();started=true;continue;
+            }
+            if(Mathf.Abs(p.x-x)<.42f&&(!jump||started))
+            {
+                Keys();if(h.isGrounded&&Mathf.Abs(p.y-y)<.9f)
+                {
+                    if(stable<0)stable=EditorApplication.timeSinceStartup;
+                    double hold=SceneManager.GetActiveScene().name==Battlements&&(Mathf.Abs(x+74.8f)<.1f||Mathf.Abs(x+23.7f)<.1f||Mathf.Abs(x+11f)<.1f)?.07:.3;if(EditorApplication.timeSinceStartup-stable>hold)break;
+                }
+                else stable=-1;
+                yield return .035;TrackDamage();continue;
+            }
+            stable=-1;
+            if(Mathf.Abs(p.x-x)<.25f&&jump&&!started){Keys(Key.Space);started=true;yield return .18;TrackDamage();continue;}
+            var dir=p.x<x?Key.D:Key.A;
+            if(jump&&jumpBegin<0)jumpBegin=Time.time;
+            // The second trench has an overhead ledge. A full held jump
+            // catches that upper path; a short real press keeps the intended
+            // lower route, and leaves room for a timed down strike.
+            Keys(jump&&(!shortHop||Time.time-jumpBegin<.065f)?new[]{dir,Key.Space}:new[]{dir});InputSystem.Update();started=true;yield return .025;TrackDamage();
+        }
+        Keys();var finalPosition=Hero().transform.position;Check(deathCount==handledDeaths&&Mathf.Abs(finalPosition.x-x)<1&&Mathf.Abs(finalPosition.y-y)<.9f&&Hero().isGrounded,"Enemy-on actual landing "+finalPosition+" expected "+x+","+y);
+    }
+
+
+    static IEnumerable<double> Move(float x,float y,bool jump){double end=EditorApplication.timeSinceStartup+17;var start=Hero().transform.position;bool started=false;while(Mathf.Abs(Hero().transform.position.x-x)>.25f||(jump&&!started)){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual movement timeout "+x+","+y);if(Mathf.Abs(Hero().transform.position.x-x)<.25f){Keys(Key.Space);started=true;yield return .18;break;}var dir=Hero().transform.position.x<x?Key.D:Key.A;Keys(jump?new[]{dir,Key.Space}:new[]{dir});started=true;yield return .035;}Keys();yield return Mathf.Abs(y-start.y)>8?2.7:1.1;var p=Hero().transform.position;Check(Mathf.Abs(p.x-x)<1&&Mathf.Abs(p.y-y)<.9f&&Hero().isGrounded,"Actual landed "+p+" expected "+x+","+y);}
+    static IEnumerable<double> JumpThen(float x,float y){Keys(Key.Space);yield return .15;foreach(var w in Move(x,y,true))yield return w;}
+    static IEnumerable<double> Board(MovingPlatform2D lift){double end=EditorApplication.timeSinceStartup+8;while(Mathf.Abs(Hero().transform.position.x-lift.CurrentPosition.x)>.25f){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Board timeout "+lift.name);Keys(Hero().transform.position.x<lift.CurrentPosition.x?Key.D:Key.A,Key.Space);yield return .035;}Keys();yield return 1;Check(Hero().isGrounded&&Mathf.Abs(Hero().transform.position.y-lift.CurrentPosition.y-2.24f)<.95f,"Actual jump boards "+lift.name);}
+    static IEnumerable<double> Press(bool controller){if(controller){InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.North));yield return .25;InputSystem.QueueStateEvent(pad,new GamepadState());yield return .22;}else{Keys(Key.E);yield return .25;Keys();yield return .22;}}
+    static IEnumerable<double> Attack(){var a=InputSystem.actions.FindAction("Attack");a.Disable();a.Enable();InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));InputSystem.Update();yield return .24;InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();yield return .65;}
+    static IEnumerable<double> Until(Func<bool> condition,double timeout,string label){double end=EditorApplication.timeSinceStartup+timeout;while(!condition()){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException(label+" timed out");yield return .035;}Check(true,label);}
+
+}
+#endif

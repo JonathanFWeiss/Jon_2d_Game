@@ -38,11 +38,11 @@ public static class QuietAcreSmokeTest
     static void WestTrenchRest()=>Begin(Room,"WEST TRENCH REST",TrenchRestSafety(true));
     [MenuItem("Tools/Adventure QA/Smoke Test Quiet Acre Second Trench Rest")]
     static void SecondTrenchRest()=>Begin(Room,"SECOND TRENCH REST",TrenchRestSafety(false));
-    static int damageTaken,deathCount,previousHp,healthRecovered,handledDeaths,attackAttempts;
+    static int damageTaken,deathCount,previousHp,healthRecovered,handledDeaths,attackAttempts;static bool restartTrail;
     static void CountDeath(){deathCount++;}
     static void TrackDamage()
     {
-        var now=PlayerData.HP;if(now<previousHp)damageTaken+=previousHp-now;else if(now>previousHp)healthRecovered+=now-previousHp;previousHp=now;
+        var now=PlayerData.HP;if(now<previousHp){damageTaken+=previousHp-now;var h=Hero();if(h!=null){var e=Threat(7);Debug.Log($"Quiet Acre QA: actual damage at {h.transform.position}, near {(e!=null?e.name:"no close enemy")}, hp {previousHp}->{now}.");}}else if(now>previousHp)healthRecovered+=now-previousHp;previousHp=now;
     }
     static int TotalDefeats()=>BestiaryCatalog.Species.Sum(s=>BestiaryProgress.Defeated(s.Id));
     static EnemyBase Threat(float maxX=4.5f)
@@ -80,24 +80,29 @@ public static class QuietAcreSmokeTest
             for(int i=0;i<6;i++)foreach(var w in Press(i%2==0)){yield return w;TrackDamage();}
             Check(StoryJournal.IsRecorded(Clue)&&deathCount==0,"Actual field conversation ends safely.");
             var inRoom=All<EncounterActivationZone>().Length;
-            var route=new[]{(-58.5f,2.74f,false),(-56f,1.74f,false),(-52.5f,-.26f,false),(-51.2f,-.26f,false),(-49.4f,1.74f,true),(-46.5f,2.74f,true),(-15.4f,2.74f,false),(-13.1f,1.74f,false),(-8f,-.26f,false),(-6.3f,-.26f,false),(-4.3f,1.74f,true),(-1.4f,2.74f,true),(18.2f,2.74f,false),(20.2f,1.74f,false)};
-            foreach(var t in route)foreach(var w in CombatMove(t.Item1,t.Item2,t.Item3))yield return w;
-            Check(PlayerData.HasCollectedCoinPickup("quiet-acre-west"),"Enemy-on traversal earns western reserve.");
-            var lift=Lift();foreach(var w in Until(()=>lift.CurrentPosition.y>5,20,"Wait for actual empty east trench")){yield return w;TrackDamage();}
-            foreach(var w in CombatMove(22.55f,-.26f,false))yield return w;
-            Check(PlayerData.HasCollectedCoinPickup("quiet-acre-east"),"Enemy-on descent earns eastern reserve.");
-            foreach(var w in Until(()=>lift.CurrentPosition.y<-1.0f,22,"Actual lower lift arrival")){yield return w;TrackDamage();}
-            foreach(var w in Board(lift)){yield return w;TrackDamage();}
-            foreach(var w in Until(()=>lift.CurrentPosition.y>14,25,"Actual ride to upper ledge")){yield return w;TrackDamage();}
-            Check(Mathf.Abs(Hero().transform.position.y-lift.CurrentPosition.y-2.24f)<.95f,"Actual passenger remains on moving deck.");
-            // A real guard can meet the passenger on the receiving ledge.
-            // Continue normal combat and movement after contact instead of
-            // assuming the geometry-only jump lands at a precise x coordinate.
-            Keys(Key.Space);yield return .15;TrackDamage();foreach(var w in CombatMove(27.6f,18.74f,true))yield return w;
-            foreach(var t in new[]{(30.5f,18.74f,false),(31.8f,6.74f,false),(34.8f,2.74f,false)})foreach(var w in CombatMove(t.Item1,t.Item2,t.Item3))yield return w;
-            Check(!PlayerData.HasInventoryItem(Permit)&&All<EncounterActivationZone>().Length==inRoom&&All<EncounterActivationZone>().All(z=>z.gameObject.activeInHierarchy),"All encounter zones remain enabled, return unearned.");
-            foreach(var w in Press(false))yield return w;Check(PlayerData.HasInventoryItem(Permit),"Real lever grants return.");
-            foreach(var w in CombatMove(39.4f,2.74f,false))yield return w;
+            var route=new[]{(-58.5f,2.74f,false),(-56f,1.74f,false),(-52.5f,-.26f,true),(-51.2f,-.26f,false),(-49.4f,1.74f,true),(-46.5f,2.74f,true),(-15.4f,2.74f,false),(-13.1f,1.74f,false),(-8f,-.26f,true),(-6.3f,-.26f,false),(-4.3f,1.74f,true),(-1.4f,2.74f,true),(18.2f,2.74f,false),(20.2f,1.74f,false)};
+            bool permitEarned=false,complete=false;
+            while(!complete)
+            {
+                restartTrail=false;
+                foreach(var t in route){foreach(var w in CombatMove(t.Item1,t.Item2,t.Item3))yield return w;if(restartTrail)break;}
+                if(restartTrail){Debug.Log("Quiet Acre QA: replaying the complete route from the room's only checkpoint.");continue;}
+                Check(PlayerData.HasCollectedCoinPickup("quiet-acre-west"),"Enemy-on traversal earns western reserve.");
+                var lift=Lift();foreach(var w in Until(()=>lift.CurrentPosition.y>5,20,"Wait for actual empty east trench")){yield return w;TrackDamage();}
+                foreach(var w in CombatMove(22.55f,-.26f,false))yield return w;if(restartTrail)continue;
+                Check(PlayerData.HasCollectedCoinPickup("quiet-acre-east"),"Enemy-on descent earns eastern reserve.");
+                foreach(var w in Until(()=>lift.CurrentPosition.y<-1.0f,22,"Actual lower lift arrival")){yield return w;TrackDamage();}
+                foreach(var w in Board(lift)){yield return w;TrackDamage();}
+                foreach(var w in Until(()=>lift.CurrentPosition.y>14,25,"Actual ride to upper ledge")){yield return w;TrackDamage();}
+                Check(Mathf.Abs(Hero().transform.position.y-lift.CurrentPosition.y-2.24f)<.95f,"Actual passenger remains on moving deck.");
+                Keys(Key.Space);yield return .15;TrackDamage();foreach(var w in CombatMove(27.6f,18.74f,true))yield return w;if(restartTrail)continue;
+                foreach(var t in new[]{(30.5f,18.74f,false),(31.8f,6.74f,false),(34.8f,2.74f,false)}){foreach(var w in CombatMove(t.Item1,t.Item2,t.Item3))yield return w;if(restartTrail)break;}
+                if(restartTrail)continue;
+                Check(PlayerData.HasInventoryItem(Permit)==permitEarned&&All<EncounterActivationZone>().Length==inRoom&&All<EncounterActivationZone>().All(z=>z.gameObject.activeInHierarchy),"All encounter zones remain enabled; return permit only earned by prior real interaction.");
+                if(!permitEarned){foreach(var w in Press(false))yield return w;Check(PlayerData.HasInventoryItem(Permit),"Real lever grants return.");permitEarned=true;}
+                foreach(var w in CombatMove(39.4f,2.74f,false))yield return w;if(restartTrail)continue;
+                complete=true;
+            }
             Check(TotalDefeats()>initialDefeats,"At least one real local enemy defeat is recorded in Bestiary.");
             Debug.Log($"QUIET ACRE ENEMY-ON MEASUREMENTS: damage {damageTaken}, health regained {healthRecovered}, deaths {deathCount}, genuine retries {handledDeaths}, attack attempts {attackAttempts}, defeats {TotalDefeats()-initialDefeats} before actual exit.");
             foreach(var w in Press(false))yield return w;yield return 2.5;
@@ -129,10 +134,13 @@ public static class QuietAcreSmokeTest
         // real scene reload are observed without granting health or kills.
         Devices();float bank=west?-58.5f:-15.4f,old=west?-52.5f:-8f;
         string enemyName=west?"West dugout crawlers":"Second dugout crawlers";
-        yield return .7;Place(bank,2.74f);yield return .8;
-        var cp=All<Checkpoint>().Single(c=>c.name==(west?"First trench rest":"Second trench rest"));
-        var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
-        Check(cp.RestoresHealth&&cp.FixedRespawnAnchor!=null&&gm.TryGetCurrentRespawnPosition(out var anchor)&&Vector2.Distance(anchor,new Vector2(bank,2.74f))<.1f,"Actual rest activation stores the newly safe trench bank.");
+        var cp=All<Checkpoint>().Single(CampaignCheckpointAudit.Enabled);var anchor=cp.FixedRespawnAnchor.position;
+        Check(cp.RestoresHealth&&cp.name=="Arrival rest","Only the accepted entry rest remains.");
+        yield return .7;Place(anchor.x,anchor.y);yield return .8;
+        var stored=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(stored);
+        Check(stored.hasCheckpointRespawnPosition&&stored.checkpointRespawnSceneName==Room&&Vector2.Distance(stored.checkpointRespawnPosition,anchor)<.1f,"Actual sole rest activation stores entry anchor.");
+        Place(bank,2.74f);yield return .8;GameMaster.WriteCheckpointSaveData(stored);
+        Check(Vector2.Distance(stored.checkpointRespawnPosition,anchor)<.1f&&!All<Checkpoint>().Any(c=>c.name==(west?"First trench rest":"Second trench rest")&&CampaignCheckpointAudit.Enabled(c)),"Former trench bank cannot overwrite the retained rest.");
         // The patrol may now prewarm outside the actual camera. Check the
         // real safety invariant instead of requiring enemies to be invisible.
         Keys();yield return 2.5;
@@ -157,7 +165,7 @@ public static class QuietAcreSmokeTest
             Check(damageTaken>=3,"Actual combat damage depleted the three-heart fixture without an injected kill.");
             foreach(var w in RetryGenuineDeath(false))yield return w;
             Keys();yield return 2;TrackDamage();
-            Check(deathCount==1&&Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP&&Vector2.Distance(Hero().transform.position,new Vector2(bank,2.74f))<.8f,"Actual restored bank remains safe with all encounters enabled.");
+            Check(deathCount==1&&Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP&&Vector2.Distance(Hero().transform.position,anchor)<.8f,"Actual death returns to sole entry rest with all encounters enabled.");
             var reloaded=All<EnemyBase>().Single(e=>e.name==enemyName);
             var newBody=reloaded.GetComponent<Collider2D>();
             Check(!reloaded.gameObject.activeInHierarchy||!newBody.bounds.Intersects(Hero().GetComponent<Collider2D>().bounds),
@@ -165,10 +173,20 @@ public static class QuietAcreSmokeTest
             var previous=PlayerData.CreateSaveData();GameMaster.WriteCheckpointSaveData(previous);
             var legacy=new PlayerSaveData{hasCheckpointRespawnPosition=true,checkpointRespawnSceneName=Room,checkpointRespawnPosition=new Vector3(old,-.26f,0)};
             GameMaster.ApplyCheckpointSaveData(legacy);var migrated=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(migrated);
-            Check(migrated.checkpointRespawnSceneName==Room&&Vector2.Distance(migrated.checkpointRespawnPosition,new Vector2(bank,2.74f))<.05f&&legacy.checkpointRespawnPosition==new Vector3(old,-.26f,0),"Legacy checkpoint safely migrates in memory without altering the supplied save object.");
+            Check(migrated.checkpointRespawnSceneName==Room&&Vector2.Distance(migrated.checkpointRespawnPosition,anchor)<.05f&&legacy.checkpointRespawnPosition==new Vector3(old,-.26f,0),"Legacy checkpoint safely migrates in memory without altering the supplied save object.");
             GameMaster.ApplyCheckpointSaveData(previous);
         }
         finally{Keys();PlayerData.PlayerDied-=CountDeath;}
+    }
+    // Observe the actual controller animation states, not a wall-clock guess.
+    static readonly System.Reflection.FieldInfo SwordFlag=typeof(JonCharacterController).GetField("isAttacking",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic),PogoFlag=typeof(JonCharacterController).GetField("isPogoing",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+    static bool Performing(System.Reflection.FieldInfo flag)=>flag!=null&&Hero()!=null&&(bool)flag.GetValue(Hero());
+    static bool InSwordReach(EnemyBase e,Vector2 p)
+    {
+        if(e==null)return false;var b=e.GetComponent<Collider2D>();if(b==null)return false;
+        float dir=e.transform.position.x>=p.x?1:-1;
+        // Compare against the authored hero prefab's existing real 3.2 x 1.5 blade rectangle.
+        return b.bounds.Intersects(new Bounds(new Vector3(p.x+dir*1.5f,p.y-.4f,b.bounds.center.z),new Vector3(3.2f,1.5f,1)));
     }
     static IEnumerable<double> CombatMove(float x,float y,bool jump)
     {
@@ -176,32 +194,63 @@ public static class QuietAcreSmokeTest
         // landing: waiting for isGrounded let the first beetle repeatedly
         // pin the player against a trench step. Never disable an encounter,
         // grant health/abilities or teleport between route waypoints.
-        double end=EditorApplication.timeSinceStartup+42;bool started=false;double stable=-1;
+        double end=EditorApplication.timeSinceStartup+42;bool started=false;double stable=-1;bool shortHop=jump&&Mathf.Abs(x+8f)<.05f&&y<0;float jumpBegin=-1;
         while(true)
         {
             if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Enemy-on movement timeout toward "+x+","+y);
-            if(deathCount>handledDeaths){foreach(var w in RetryGenuineDeath())yield return w;started=false;stable=-1;end=EditorApplication.timeSinceStartup+42;continue;}
+            if(deathCount>handledDeaths){foreach(var w in RetryGenuineDeath())yield return w;restartTrail=true;yield break;}
             var h=Hero();var p=h.transform.position;var enemy=Threat();
             if(h.isGettingHit){Keys();stable=-1;yield return .035;TrackDamage();continue;}
-            if(BelowThreat()!=null)
+            if(h.isGrounded&&enemy==null&&PlayerData.HP==1&&PlayerData.Energy>=5)
+            {
+                // Use earned energy for the existing healing magic only in a safe gap.
+                Keys();InputSystem.Update();InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.LeftShoulder));InputSystem.Update();
+                yield return .15;TrackDamage();InputSystem.QueueStateEvent(pad,new GamepadState());InputSystem.Update();
+                float healedBy=Time.time+.7f;while(Time.time<healedBy){yield return .025;TrackDamage();}continue;
+            }
+            if(BelowThreat()!=null&&!Performing(SwordFlag)&&!Performing(PogoFlag))
             {
                 // Use the real base down-sword when descending onto a beetle,
                 // not a fake hit or inflated horizontal reach. Keep steering
                 // on the next step after the actual pogo input releases.
-                Keys(Key.Q);attackAttempts++;stable=-1;yield return .12;TrackDamage();Keys();yield return .10;TrackDamage();continue;
+                var below=BelowThreat();int oldHp=below!=null?below.hp:0;string target=below!=null?below.name:"none";
+                Keys(Key.Q);InputSystem.Update();attackAttempts++;stable=-1;float until=Time.time+.12f;while(Time.time<until&&!Performing(PogoFlag)&&deathCount==handledDeaths){yield return .016;TrackDamage();}
+                Keys();InputSystem.Update();yield return .03;TrackDamage();Debug.Log($"Quiet Acre QA: actual down-sword at {p}, target {target}, hp {oldHp}->{(below!=null?below.hp:0)}.");continue;
             }
-            if(enemy!=null)
+            if(enemy!=null&&!Performing(PogoFlag)&&!Performing(SwordFlag))
             {
                 var direction=enemy.transform.position.x>=p.x?Key.D:Key.A;
                 // The primary pad West sword is a genuine gameplay action,
                 // proven in the existing local-combat fixture. Do not reset
                 // input actions or inject damage; use real press and release.
-                stable=-1;Keys(direction);yield return .07;TrackDamage();
-                if(deathCount>handledDeaths)continue;
-                Keys();InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));attackAttempts++;
-                yield return .22;TrackDamage();InputSystem.QueueStateEvent(pad,new GamepadState());yield return .36;TrackDamage();continue;
+                stable=-1;
+                if(!InSwordReach(enemy,p))
+                {
+                    // Approach only until the real blade rectangle meets the target.
+                    // Never spend a stationary attack cooldown swinging at empty space.
+                    Keys(direction);InputSystem.Update();yield return .022;TrackDamage();continue;
+                }
+                string name=enemy.name;int old=enemy.hp;
+                Keys(direction);InputSystem.Update();float face=Time.time+.024f;while(Time.time<face&&deathCount==handledDeaths){yield return .012;TrackDamage();}
+                if(deathCount>handledDeaths||enemy==null)continue;
+                if(!InSwordReach(enemy,Hero().transform.position))continue;
+                Keys(Key.Enter);InputSystem.Update();attackAttempts++;float begin=Time.time+.14f;
+                while(!Performing(SwordFlag)&&Time.time<begin&&deathCount==handledDeaths){yield return .012;TrackDamage();}
+                Keys();InputSystem.Update();yield return .018;TrackDamage();
+                Debug.Log($"Quiet Acre QA: actual sword at {Hero().transform.position}, target {name}, hp {old}->{(enemy!=null?enemy.hp:0)}.");
+                while(Performing(SwordFlag)&&deathCount==handledDeaths&&!Hero().isGettingHit){yield return .018;TrackDamage();}
+                continue;
             }
-            if(Mathf.Abs(p.x-x)<.25f&&(!jump||started))
+            if(Performing(SwordFlag)){Keys();InputSystem.Update();yield return .018;TrackDamage();continue;}
+            // If real combat or imprecise steering knocks Robin down a step,
+            // jump back to the target shelf with ordinary input. No teleport
+            // or donated health. The final actual landing assertion is unchanged.
+            if(h.isGrounded&&y-p.y>.9f&&Mathf.Abs(p.x-x)<3.2f)
+            {
+                stable=-1;Keys();InputSystem.Update();yield return .06;TrackDamage();
+                Keys(p.x<x?Key.D:Key.A,Key.Space);InputSystem.Update();yield return .18;TrackDamage();Keys();InputSystem.Update();yield return .08;TrackDamage();started=true;continue;
+            }
+            if(Mathf.Abs(p.x-x)<.42f&&(!jump||started))
             {
                 Keys();if(h.isGrounded&&Mathf.Abs(p.y-y)<.9f)
                 {
@@ -214,7 +263,11 @@ public static class QuietAcreSmokeTest
             stable=-1;
             if(Mathf.Abs(p.x-x)<.25f&&jump&&!started){Keys(Key.Space);started=true;yield return .18;TrackDamage();continue;}
             var dir=p.x<x?Key.D:Key.A;
-            Keys(jump?new[]{dir,Key.Space}:new[]{dir});started=true;yield return .035;TrackDamage();
+            if(jump&&jumpBegin<0)jumpBegin=Time.time;
+            // The second trench has an overhead ledge. A full held jump
+            // catches that upper path; a short real press keeps the intended
+            // lower route, and leaves room for a timed down strike.
+            Keys(jump&&(!shortHop||Time.time-jumpBegin<.065f)?new[]{dir,Key.Space}:new[]{dir});InputSystem.Update();started=true;yield return .025;TrackDamage();
         }
         Keys();var finalPosition=Hero().transform.position;Check(deathCount==handledDeaths&&Mathf.Abs(finalPosition.x-x)<1&&Mathf.Abs(finalPosition.y-y)<.9f&&Hero().isGrounded,"Enemy-on actual landing "+finalPosition+" expected "+x+","+y);
     }

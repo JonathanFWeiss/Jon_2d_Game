@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 public static class WhiteCartRoadSmokeTest
 {
@@ -15,6 +16,10 @@ public static class WhiteCartRoadSmokeTest
     static T[] All<T>()where T:Component=>SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(x=>x.GetComponentsInChildren<T>(true)).ToArray();
     static JonCharacterController Hero()=>UnityEngine.Object.FindAnyObjectByType<JonCharacterController>();
     static bool MapHasRoad()=>WorldRegionCatalog.GetRegionGraph(SceneMapDataLoader.Load(),"Donut Garrison").GetReachableSceneNames().Contains(Road);
+    [MenuItem("Tools/Adventure QA/Smoke Test Draft 3 Civil Interval Courtesy")]
+    static void CivilCourtesy()=>Begin(Acre,"DRAFT 3 CIVIL COURTESY",LowerTrail(true,false));
+    [MenuItem("Tools/Adventure QA/Smoke Test Draft 3 Civil Interval Copy")]
+    static void CivilCopy()=>Begin(Acre,"DRAFT 3 CIVIL COPY",LowerTrail(true,true));
     [MenuItem("Tools/Adventure QA/Smoke Test White Cart Road Entry and Lower Route")]
     static void Lower()=>Begin(Acre,"ENTRY LOWER RETURN",LowerTrail());
     [MenuItem("Tools/Adventure QA/Smoke Test White Cart Paired Decks and Gallery")]
@@ -37,9 +42,12 @@ public static class WhiteCartRoadSmokeTest
         Devices();float bank=west?-71.6f:-10.6f,inside=west?-65f:-3f;
         string enemyName=west?"West cart trench crawlers":"East cart trench crawlers";
         string restName=west?"First trench recovery":"Second trench recovery";
-        yield return .7;Place(bank,2.74f);yield return .8;
-        var cp=All<Checkpoint>().Single(c=>c.name==restName);var gm=UnityEngine.Object.FindAnyObjectByType<GameMaster>();
-        Check(cp.RestoresHealth&&cp.FixedRespawnAnchor!=null&&gm.TryGetCurrentRespawnPosition(out var anchor)&&Vector2.Distance(anchor,new Vector2(bank,2.74f))<.1f,"Actual protected bank checkpoint records its physical fixed anchor.");
+        var cp=All<Checkpoint>().Single(CampaignCheckpointAudit.Enabled);var anchor=cp.FixedRespawnAnchor.position;
+        Check(cp.RestoresHealth&&cp.name=="Arrival rest","Only the accepted entry rest remains.");
+        yield return .7;Place(anchor.x,anchor.y);yield return .8;var stored=new PlayerSaveData();GameMaster.WriteCheckpointSaveData(stored);
+        Check(stored.hasCheckpointRespawnPosition&&stored.checkpointRespawnSceneName==Road&&Vector2.Distance(stored.checkpointRespawnPosition,anchor)<.1f,"Actual entry checkpoint records its fixed anchor.");
+        Place(bank,2.74f);yield return .8;GameMaster.WriteCheckpointSaveData(stored);
+        Check(Vector2.Distance(stored.checkpointRespawnPosition,anchor)<.1f&&!All<Checkpoint>().Any(c=>c.name==restName&&CampaignCheckpointAudit.Enabled(c)),"Retired trench bank cannot overwrite checkpoint.");
         Keys();yield return 2.5;var patrol=All<EnemyBase>().Single(e=>e.name==enemyName);var body=patrol.GetComponent<Collider2D>();Check(Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP&&Vector2.Distance(Hero().transform.position,new Vector2(bank,2.74f))<.8f,"Actual bank stays grounded and full health with encounters enabled for 2.5 seconds.");Check(!patrol.gameObject.activeInHierarchy||!body.bounds.Intersects(Hero().GetComponent<Collider2D>().bounds),"The prewarmed trench patrol does not overlap the grounded player.");
         int damage=0,previous=PlayerData.HP;contactDeaths=0;PlayerData.PlayerDied+=CountDeath;
         try
@@ -55,14 +63,14 @@ public static class WhiteCartRoadSmokeTest
             Keys();Check(damage>=3,"Actual contact depletes all three hearts without direct damage or kill injection.");
             int handle=SceneManager.GetActiveScene().handle;end=EditorApplication.timeSinceStartup+15;
             while(SceneManager.GetActiveScene().handle==handle||Hero()==null||Hero().isDead||PlayerData.HP<=0){if(EditorApplication.timeSinceStartup>end)throw new InvalidOperationException("Actual death did not reload room.");yield return .035;}
-            yield return 2;Check(SceneManager.GetActiveScene().name==Road&&contactDeaths==1&&Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP&&Vector2.Distance(Hero().transform.position,new Vector2(bank,2.74f))<.8f,"Natural room retry returns to safe bank, without repeated injury.");
+            yield return 2;Check(SceneManager.GetActiveScene().name==Road&&contactDeaths==1&&Hero().isGrounded&&PlayerData.HP==PlayerData.MaxHP&&Vector2.Distance(Hero().transform.position,anchor)<.8f,"Natural room retry returns to sole entry rest without repeated injury.");
             var reloaded=All<EnemyBase>().Single(e=>e.name==enemyName);Check(!reloaded.gameObject.activeInHierarchy||!reloaded.GetComponent<Collider2D>().bounds.Intersects(Hero().GetComponent<Collider2D>().bounds),"Reloaded prewarmed trench patrol cannot immediately touch the protected bank.");
         }
         finally{Keys();PlayerData.PlayerDied-=CountDeath;}
     }
-    static IEnumerable<double> LowerTrail()
+    static IEnumerable<double> LowerTrail(bool strict=false,bool copy=false)
     {
-        Devices();Isolate();yield return .5;
+        Devices();Isolate();if(strict)PlayerData.MarkDiscoverableVisibilityTriggered(Draft3StoryRoute.RouteFlag);yield return .5;
         var story=All<CleanPlateScene>().Single();var hiddenDoor=All<RoomTransition>().Single(t=>t.sceneToLoad==Road);
         Check(MarginLensReveal.IsHiddenScene(Road)&&MarginLensReveal.IsHiddenRoute(Open)&&!story.RingExposed&&!MapHasRoad()&&hiddenDoor.GetComponent<RoomDoorVisual>().RenderedHidden,"Unseen road, actual regional map, doorway art and ring are hidden on a first visit.");
         hiddenDoor.ChangeSceneNow();Check(SceneManager.GetActiveScene().name==Acre,"Hidden locked route cannot bypass original story even through direct transition.");
@@ -72,21 +80,102 @@ public static class WhiteCartRoadSmokeTest
         PlayerData.MarkDiscoverableVisibilityTriggered(CleanPlateScene.PipComplete);PlayerData.TryGrantUniqueInventoryItem(MillhandPullSwitch.AbilityItemName);
         PlayerData.MarkDiscoverableVisibilityTriggered(CleanPlateScene.CompleteFlag);StoryJournal.Record("clean-plate-under-road");yield return 3;
         Check(story.RingExposed&&MarginLensReveal.IsHiddenScene(Road),"Collector completion exposes ring but does not award or reveal door.");
+        if(strict)
+        {
+            foreach(string flag in new[]{Draft3StoryRoute.Contract,Draft3StoryRoute.Acre,Draft3StoryRoute.Yield,Draft3StoryRoute.Glove,Draft3StoryRoute.Wrapper,Draft3StoryRoute.Watch,copy?BrindleRoofWatchState.Copy:BrindleRoofWatchState.Courtesy})PlayerData.MarkDiscoverableVisibilityTriggered(flag);
+            foreach(string item in new[]{PlayerData.WallJumpPickupItemName,PlayerData.DashPickupItemName,BrindleDropCaptain.DuelItem})PlayerData.TryGrantUniqueInventoryItem(item);
+            foreach(var w in Interact(false))yield return w;
+            Check(!PlayerData.HasInventoryItem(Open)&&hiddenDoor.RouteLocked,"Exposed ring cannot be pulled until actual second wage prerequisite.");
+            // Prior wage tested independently. Seed only preexisting story prerequisites.
+            PlayerData.MarkDiscoverableVisibilityTriggered(Draft3StoryRoute.Wage);PlayerData.TryGrantUniqueInventoryItem("JulianGraveWarrant");
+        }
         foreach(var w in Interact(true))yield return w;
         Check(PlayerData.HasInventoryItem(Open)&&!MarginLensReveal.IsHiddenScene(Road)&&MapHasRoad()&&!hiddenDoor.GetComponent<RoomDoorVisual>().RenderedHidden&&SceneManager.GetActiveScene().name==Acre,"Actual ring reveals the regional map and distinct doorway without automatically transporting player.");
         foreach(var w in Move(-61.3f,2.74f,false))yield return w;foreach(var w in Interact(false))yield return w;yield return 2.4;
         Check(SceneManager.GetActiveScene().name==Road&&Hero().isGrounded&&Hero().transform.position.x<-77,"Actual safe arrival from hidden road.");
         Check(All<EncounterActivationZone>().Length==11&&All<EnemyBase>().Any(e=>e.gameObject.activeInHierarchy)&&All<EnemyBase>().Any(e=>!e.gameObject.activeInHierarchy),"Eleven actual encounter bands: near enemies prewarm and distant encounters remain dormant.");Keys();yield return 2.5;Check(Hero().isGrounded&&Hero().transform.position.x<-77&&PlayerData.HP==PlayerData.MaxHP,"Actual fresh arrival remains safe with prewarmed encounters for an additional 2.5 seconds.");
         Isolate();
-        foreach(var t in new[]{(-71.3f,2.74f,false),(-69.3f,1.74f,false),(-65.1f,-.26f,false),(-62.3f,1.74f,true),(-59.8f,2.74f,true),(-9.6f,2.74f,false),(-7.1f,1.74f,false),(-2f,-.26f,false),(1.2f,1.74f,true),(4.3f,2.74f,true),(37.8f,2.74f,false)})foreach(var w in Move(t.Item1,t.Item2,t.Item3))yield return w;
+        if(strict)
+        {
+            var stage=All<Draft3CivilInterval>().Single();var actor=stage.cast.GetComponent<PersistentConversation>();var scenic=stage.cast.GetComponent<Draft3CivilScenicActions>();Check(scenic!=null,"Civil scenic acting installed.");
+            var track=ConversationCatalog.Get(Draft3CivilInterval.Track);var first=track.beats[0];var second=track.beats[1];
+            string shots=System.IO.Path.Combine("Docs","Draft3CivilScenicIsolated-"+(copy?"Copy-":"Courtesy-")+DateTime.Now.ToString("yyyyMMdd-HHmmss"));System.IO.Directory.CreateDirectory(shots);Debug.Log("Civil scenic isolated captures: "+shots);
+            var door=All<RoomTransition>().Single(t=>t.sceneToLoad==Depot);
+            Check(stage.gameObject.activeInHierarchy&&door.RouteLocked&&!stage.Lowered&&!stage.grateCollider.enabled,"Actual new fork scene appears without premature physical gate/reward.");
+            foreach(var w in Move(-73f,2.74f,false))yield return w;
+            foreach(var w in Interact(false))yield return w;
+            foreach(var line in first.lines)
+            {
+                var panel=UnityEngine.Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<VisualElement>("ConversationPanel");
+                Check(actor.ActiveBeatId==first.id&&actor.ActiveLineId==line.id&&panel.Q<Label>("ConversationSpeaker").text==line.speaker&&panel.Q<Label>("ConversationLine").text==line.text,"Actual exact civil interval "+first.id+"/"+line.id);
+                Check(!stage.Lowered&&door.RouteLocked,"No premature hinge or onward door.");
+                foreach(var w in Until(()=>scenic.CanAdvance(actor.ActiveBeatId,actor.ActiveLineId),5,"Actual source scenic action complete"))yield return w;
+                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shots,"Civil-"+first.id+"-"+line.id+".png"));yield return .12;
+                if(line.id=="01")Check(scenic.ReachedWeapons,"Actual paired weapons");if(line.id=="05")Check(scenic.OfferedHand,"Actual offered hand");if(line.id=="06")Check(scenic.WarrantTaken,"Actual scenic warrant taken");if(line.id=="10")Check(scenic.ReceiptSlid,"Actual receipt slide");if(line.id=="12")Check(scenic.ReceiptFolded,"Actual receipt folded");
+                foreach(var w in Interact(false))yield return w;
+                if(line.id=="05"){yield return .7;Check(stage.grateCollider.enabled&&stage.warrant.activeSelf,"Actual taken hand drops solid grate behind player and shows held warrant.");}
+                if(line.id=="09")Check(stage.receipt.activeSelf,"Actual guard's receipt appears.");
+                if(line.id=="12")Check(!stage.guard.activeSelf,"Actual portal cue removes guard from scene.");
+            }
+            Check(PlayerData.HasTriggeredDiscoverableVisibility(Draft3CivilInterval.HingeReady)&&!PlayerData.HasInventoryItem(Draft3CivilInterval.HingeItem),"Actual final line asks for separately operated hinge.");
+            foreach(var w in Move(-73.1f,2.74f,false))yield return w;
+            foreach(var w in Interact(true))yield return w;
+            foreach(var w in Until(()=>stage.Lowered,5,"Actual Millhand input fully lowers grate before awarding passage state."))yield return w;
+            Check(stage.grateCollider.enabled&&stage.grateCollider.usedByEffector&&Mathf.Abs(Mathf.DeltaAngle(stage.grate.localEulerAngles.z,-90f))<.2f&&door.RouteLocked,"Grate becomes actual solid ramp; still complete Brindle's farewell.");
+            // Measure the actual crossing over the lowered grate during held
+            // movement, movement instead of imposing a precise idle coordinate.
+            float rampBegin=Hero().transform.position.x;
+            double walkLimit=EditorApplication.timeSinceStartup+10;
+            while(Hero().transform.position.x<-72.35f)
+            {
+                if(EditorApplication.timeSinceStartup>walkLimit)throw new InvalidOperationException("Actual lowered ramp could not be walked.");
+                Keys(Key.D);yield return .035;
+            }
+            Check(Hero().transform.position.x>rampBegin+.2f,"Actual held movement climbs along the lowered physical grate.");
+            Keys();yield return .12;
+            Check(Vector2.Distance(Hero().transform.position,stage.cast.transform.position)<2.4f,"Actual ramp approach remains within Brindle interaction distance.");
+            foreach(var w in Interact(false))yield return w;
+            int spoken=0;
+            while(actor.ActiveLineId!=null)
+            {
+                var line=second.lines.Single(x=>x.id==actor.ActiveLineId);
+                var panel=UnityEngine.Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<VisualElement>("ConversationPanel");
+                Check(panel.Q<Label>("ConversationSpeaker").text==line.speaker&&panel.Q<Label>("ConversationLine").text==line.text,"Actual exact civil interval "+second.id+"/"+line.id);
+                Check(line.id!=(copy?"02":"03"),"Only prior watch choice's matching source line may appear.");
+                foreach(var w in Until(()=>scenic.CanAdvance(actor.ActiveBeatId,actor.ActiveLineId),5,"Actual farewell scenic action complete"))yield return w;
+                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shots,"Civil-"+second.id+"-"+line.id+".png"));yield return .12;
+                if(line.id=="01")Check(scenic.WarrantReturned,"Actual returned warrant");if(line.id=="04")Check(scenic.ReachedLadder,"Actual ladder pose");if(line.id=="07")Check(scenic.FinalPalm,"Actual final offered palm");
+                foreach(var w in Interact(false))yield return w;
+                if(++spoken>second.lines.Length)throw new InvalidOperationException("Civil interval did not finish.");
+            }
+            Check(spoken==second.lines.Length-1&&stage.FinishedBeat&&stage.Lowered&&!stage.cast.activeSelf&&!stage.warrant.activeSelf&&StoryJournal.IsRecorded("civil-interval-receipt")&&PlayerData.GetInventoryItemCount("JulianGraveWarrant")==1,"Actual farewell persists correct choice, returned warrant, clue and physical ramp.");
+            Check(door.RouteLocked&&!PlayerData.HasInventoryItem(Return),"Far hatch is still a distinct necessary actual interaction.");
+        }
+        // The real farewell crossing can coast Robin onto the next lower
+        // step. If already there, continue east instead of walking back
+        // into the taller ledge and waiting for impossible horizontal input.
+        var lowerStep=Hero().transform.position;
+        if(strict&&Hero().isGrounded&&lowerStep.x>=-70.2f&&lowerStep.x<=-68.5f&&Mathf.Abs(lowerStep.y-1.74f)<.3f)
+            Check(true,"Actual farewell ended on original lower east step; continue from there.");
+        else foreach(var w in Move(-71.3f,2.74f,false))yield return w;
+        foreach(var t in new[]{(-69.3f,1.74f,false),(-65.1f,-.26f,false),(-62.3f,1.74f,true),(-59.8f,2.74f,true),(-9.6f,2.74f,false),(-7.1f,1.74f,false),(-2f,-.26f,false),(1.2f,1.74f,true),(4.3f,2.74f,true),(37.8f,2.74f,false)})foreach(var w in Move(t.Item1,t.Item2,t.Item3))yield return w;
         Check(PlayerData.HasCollectedCoinPickup("white-cart-west")&&PlayerData.HasCollectedCoinPickup("white-cart-east"),"Actual contiguous low route earns both trench reserves.");
-        foreach(var w in Interact(false))yield return w;Check(!PlayerData.HasInventoryItem(Return),"Cannot release Depot return without actual prior freight permit.");
-        PlayerData.TryGrantUniqueInventoryItem(FreightPermitTerminal.PermitItemName);foreach(var w in Interact(true))yield return w;
+        if(strict)
+        {
+            Check(!PlayerData.HasInventoryItem(FreightPermitTerminal.PermitItemName),"Strict route still lacks Depot permit; civil story and Millhand allow only physical hatch release.");
+            foreach(var w in Interact(false))yield return w;
+            Check(PlayerData.HasInventoryItem(Return)&&!PlayerData.HasInventoryItem(FreightPermitTerminal.PermitItemName),"Actual hatch grants only White Cart connection, no Freight Permit.");
+        }
+        else
+        {
+            foreach(var w in Interact(false))yield return w;Check(!PlayerData.HasInventoryItem(Return),"Cannot release Depot return without actual prior freight permit.");
+            PlayerData.TryGrantUniqueInventoryItem(FreightPermitTerminal.PermitItemName);foreach(var w in Interact(true))yield return w;
+        }
         Check(PlayerData.HasInventoryItem(Return),"Actual separate hatch control authorizes reciprocal return.");
         foreach(var w in Move(44f,2.74f,false))yield return w;foreach(var w in Interact(false))yield return w;yield return 2.4;
         Check(SceneManager.GetActiveScene().name==Depot&&Hero().isGrounded,"Actual unchanged Depot lower-floor landing.");
         Isolate();foreach(var w in Move(3.4f,2.74f,false))yield return w;foreach(var w in Interact(false))yield return w;yield return 2.4;
-        Check(SceneManager.GetActiveScene().name==Road&&Hero().isGrounded,"Actual reciprocal Depot doorway works.");
+        Check(SceneManager.GetActiveScene().name==Road&&Hero().isGrounded,"Actual reciprocal Depot doorway works.");if(strict){var stage=All<Draft3CivilInterval>().Single();Check(stage.FinishedBeat&&stage.Lowered&&!stage.cast.activeSelf&&stage.grateCollider.enabled,"Actual reentry restores completed civil interval and solid ramp.");}
         var save=JsonUtility.FromJson<PlayerSaveData>(JsonUtility.ToJson(PlayerData.CreateSaveData()));PlayerData.ApplySaveData(save);
         Check(PlayerData.HasInventoryItem(Open)&&PlayerData.HasInventoryItem(Return)&&PlayerData.HasCollectedCoinPickup("white-cart-west")&&PlayerData.HasCollectedCoinPickup("white-cart-east"),"Separate opened ring, hatch and reserves persist.");
         Isolate();Place(-79.2f,2.74f);yield return .5;foreach(var w in Move(-83.8f,2.74f,false))yield return w;foreach(var w in Interact(false))yield return w;yield return 2.4;

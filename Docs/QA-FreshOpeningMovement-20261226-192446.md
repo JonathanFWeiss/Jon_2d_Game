@@ -1,0 +1,5 @@
+# Fresh enemy-on opening movement progression
+
+PASSED
+
+Attempted one disposable slot only; personal slots untouched. A pass certifies actual game menu, movement, coin, Garrison, checkpoint, original contract and save/reload. Also certifies uninterrupted actual input return across initial spike, recruit sword combat, Bestiary and former recovery shelf with no extra checkpoint; no enemy/terrain fixture changes. Includes actual physical acquisition of Wall Jump only, ordinary jumps onto the former Double Jump shelf, explicit absence of Double Jump in CastleStart, and continuous enemy-on three-carrier crossing to the sole eastern REST, and actual menu save/reload preserving that restricted ability set. See editor log for each explicit assertion.

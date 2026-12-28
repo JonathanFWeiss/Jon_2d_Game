@@ -9,11 +9,12 @@ public sealed class SyrupworksSiltLantern:EnemyBase
     public float alertRange=4.8f,warningSeconds=1.2f,rippleSeconds=.9f,recoverySeconds=1.8f,maxRadius=4.5f;
     public float RippleRadius{get;private set;}
     private float timer;private Vector2 home,origin;private SpriteRenderer art;private Color normalColor;private Vector3 normalScale;
-    private JonCharacterController hero;private LineRenderer ring;private Material ringMaterial;private bool hit;private int groundMask;
+    private JonCharacterController hero;private LineRenderer ring;private Material ringMaterial;private RegionalAttackArt rippleArt;private bool hit;private int groundMask;
     protected override void Awake()
     {
-        base.Awake();rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;home=rb2d.position;groundMask=LayerMask.GetMask("Ground");contactDamage=0;
+        base.Awake();RegionalAttackArt.Warm(RegionalAttackArt.Kind.Ripple);rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;home=rb2d.position;groundMask=LayerMask.GetMask("Ground");contactDamage=0;
         art=GetComponentInChildren<SpriteRenderer>();if(art!=null){normalColor=art.color;normalScale=art.transform.localScale;}
+        FloatingCreatureMotion.Install(this,art);
     }
     protected override void OnDisable(){ClearRing();base.OnDisable();}
     protected override void FixedUpdate(){if(!isDead){float y=Phase==LanternPhase.Recover?-.25f:Phase==LanternPhase.Drift?Mathf.Sin(Time.time*3f)*.12f:0;rb2d.MovePosition(home+Vector2.up*y);}}
@@ -34,7 +35,7 @@ public sealed class SyrupworksSiltLantern:EnemyBase
                 float previous=RippleRadius;RippleRadius=Mathf.Lerp(.3f,maxRadius,1-Mathf.Clamp01((timer-Time.time)/rippleSeconds));Draw(RippleRadius,new Color(.97f,.60f,.14f,.95f),.24f);
                 Vector2 heroPos=hero.transform.position;float distance=Vector2.Distance(origin,heroPos);
                 if(!hit&&hero.isSwimming&&distance>=previous-.6f&&distance<=RippleRadius+.6f&&!Physics2D.Linecast(origin,heroPos,groundMask).collider)
-                {int before=PlayerData.HP;PlayerData.RemoveHP(1);if(PlayerData.HP<before){hit=true;hero.GetComponent<Rigidbody2D>()?.AddForce((heroPos-origin).normalized*2.8f,ForceMode2D.Impulse);}}
+                {int before=PlayerData.HP;PlayerData.RemoveHP(1);if(PlayerData.LastCombatHitShielded)hit=true;else if(PlayerData.HP<before){hit=true;hero.GetComponent<Rigidbody2D>()?.AddForce((heroPos-origin).normalized*2.8f,ForceMode2D.Impulse);}}
                 if(Time.time>=timer){ClearRing();RippleRadius=0;Phase=LanternPhase.Recover;timer=Time.time+recoverySeconds;}break;
             case LanternPhase.Recover: Appearance(.87f,new Color(.68f,.85f,.83f));if(Time.time>=timer)Phase=LanternPhase.Drift;break;
         }
@@ -49,7 +50,9 @@ public sealed class SyrupworksSiltLantern:EnemyBase
     private void Draw(float radius,Color c,float width)
     {
         EnsureRing();ring.startWidth=ring.endWidth=width;ring.startColor=ring.endColor=c;
+        if(Phase==LanternPhase.Ripple){if(rippleArt==null)rippleArt=RegionalAttackArt.Attach(ring.transform,RegionalAttackArt.Kind.Ripple,Vector3.one,Vector3.zero,6,18);rippleArt.transform.position=origin;rippleArt.transform.localScale=Vector3.one*(radius*2.18f);}
         for(int i=0;i<ring.positionCount;i++){float r=i*2*Mathf.PI/ring.positionCount;ring.SetPosition(i,new Vector3(origin.x+radius*Mathf.Cos(r),origin.y+radius*Mathf.Sin(r),0));}
     }
-    private void ClearRing(){if(ring!=null){ring.gameObject.SetActive(false);Destroy(ring.gameObject);ring=null;}if(ringMaterial!=null){Destroy(ringMaterial);ringMaterial=null;}}
+    private void ClearRing(){if(ring!=null){ring.gameObject.SetActive(false);Destroy(ring.gameObject);ring=null;}rippleArt=null;if(ringMaterial!=null){Destroy(ringMaterial);ringMaterial=null;}}
 }
+

@@ -14,6 +14,8 @@ public static class SyrupworksSmokeTest
     private static double nextStep;
     private static bool running;
     private static Vector3 swimStart;
+    private static RoomTransition intakeDoor;
+    private static double interactDeadline;
 
     [MenuItem("Tools/Room Design/Smoke Test Original Intake")]
     private static void StartTest()
@@ -75,11 +77,15 @@ public static class SyrupworksSmokeTest
                     break;
                 case 4:
                     Assert(Player().isSwimming, "Player can reach syrup surface beside bank");
-                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.D, Key.Space));
-                    Advance(0.6);
+                    Time.timeScale=.5f;interactDeadline=EditorApplication.timeSinceStartup+5;
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState());InputSystem.Update();
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.D, Key.Space));InputSystem.Update();
+                    Advance(.012);
                     break;
                 case 5:
-                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                    if(Player().transform.position.x<=-45f||Player().isSwimming)
+                    {if(EditorApplication.timeSinceStartup>interactDeadline)throw new InvalidOperationException("No real swim-jump exit; position="+Player().transform.position+", velocity="+Player().GetComponent<Rigidbody2D>().linearVelocity+", swimming="+Player().isSwimming);nextStep=EditorApplication.timeSinceStartup+.012;break;}
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());InputSystem.Update();Time.timeScale=1;
                     Assert(Player().transform.position.x > -45f && !Player().isSwimming,
                         "Real swim-jump exits onto the far bank");
                     MovePlayer(-41f, 2.75f);
@@ -105,17 +111,23 @@ public static class SyrupworksSmokeTest
                     Assert(SceneManager.GetActiveScene().name == "Castle2", "Syrupworks route refuses player without Dash");
                     PlayerData.TryGrantUniqueInventoryItem(PlayerData.DashPickupItemName);
                     Player().CanDash = true;
-                    MovePlayer(-59.57f, 25.02f);
-                    Advance(0.25);
+                    intakeDoor=UnityEngine.Object.FindObjectsByType<RoomTransition>().Single(link=>link.sceneToLoad=="Castle7");
+                    Assert(intakeDoor.RequiresInteraction&&PlayerData.HasInventoryItem(intakeDoor.RequiredInventoryItem),"Actual fixture owns the real Dash doorway requirement");
+                    // The doorway is on a high wall-jump route. Sample real trigger
+                    // contact before a fixed wall-clock wait can drop Robin below it.
+                    Time.timeScale=.35f;var target=intakeDoor.GetComponent<Collider2D>().bounds.center;
+                    MovePlayer(target.x,target.y);InputSystem.QueueStateEvent(keyboard,new KeyboardState());InputSystem.Update();
+                    interactDeadline=EditorApplication.timeSinceStartup+4;
+                    Advance(0.008);
                     break;
                 case 11:
-                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
-                    Advance(0.3);
-                    break;
+                    if(!intakeDoor.GetComponent<Collider2D>().IsTouching(Player().GetComponent<Collider2D>()))
+                    {if(EditorApplication.timeSinceStartup>interactDeadline)throw new InvalidOperationException("No actual intake trigger overlap at "+Player().transform.position);nextStep=EditorApplication.timeSinceStartup+.008;break;}
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.E));Advance(.008);break;
                 case 12:
-                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
-                    Advance(2);
-                    break;
+                    if(!intakeDoor.IsTransitioning){if(EditorApplication.timeSinceStartup>interactDeadline)throw new InvalidOperationException("Actual E failed while touching the Dash doorway at "+Player().transform.position);nextStep=EditorApplication.timeSinceStartup+.008;break;}
+                    Assert(intakeDoor.IsTransitioning,"Real keyboard Interact begins unlocked intake transition");
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState());InputSystem.Update();Time.timeScale=1;Advance(2.3);break;
                 case 13:
                     Assert(SceneManager.GetActiveScene().name == "Castle7", "Earned Dash and Interact reopen the intake");
                     Assert(Mathf.Abs(Player().transform.position.x - (-79.24f)) < 2f, "Correct intake arrival");
@@ -186,7 +198,7 @@ public static class SyrupworksSmokeTest
         if (keyboard != null && keyboard.added)
             InputSystem.RemoveDevice(keyboard);
         keyboard = null;
-        running = false;
+        running = false;Time.timeScale=1;
     }
 }
 #endif

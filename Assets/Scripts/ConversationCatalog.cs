@@ -102,7 +102,7 @@ public static class ConversationProgress
         foreach(var beat in track.beats)
         {
             if(IsComplete(track,beat))continue;
-            bool eligible=HasItem(beat.requiredItem)&&HasFlag(beat.requiredFlag)&&
+            bool eligible=Draft3StoryRoute.BeatAllowed(track.id,beat.id)&&(Draft3StoryRoute.Enabled&&track.id==Draft3PipLocations.Track||HasItem(beat.requiredItem))&&HasFlag(beat.requiredFlag)&&
                 (string.IsNullOrWhiteSpace(beat.excludedFlag)||!HasFlag(beat.excludedFlag))&&
                 (string.IsNullOrWhiteSpace(beat.requiredGauntlet)||PlayerData.HasCompletedGauntlet(new[]{beat.requiredGauntlet}));
             if(beat.requiredItems!=null)foreach(string item in beat.requiredItems)eligible&=HasItem(item);
@@ -148,6 +148,17 @@ public static class ConversationProgress
             PlayerData.MarkDiscoverableVisibilityTriggered(BeatKey(track,beat)+":complete");
         }
         return changed;
+    }
+    // Only source 14 optional linger line may be skipped as the player leaves.
+    public static bool SkipPipLinger(ConversationTrack track,ConversationBeat beat)
+    {
+        if(track==null||beat==null||track.id!="pip-correspondence"||beat.id!="pip-reply")return false;
+        int i=FirstUnread(track,beat);
+        if(i<0||i>=beat.lines.Length||beat.lines[i].id!="05")return false;
+        PlayerData.MarkDiscoverableVisibilityTriggered("pip-reply-linger-skipped");
+        if(FirstUnread(track,beat)!=beat.lines.Length)return false;
+        PlayerData.MarkDiscoverableVisibilityTriggered(BeatKey(track,beat)+":complete");
+        return true;
     }
     private static bool HasItem(string id)=>string.IsNullOrWhiteSpace(id)||PlayerData.HasInventoryItem(id);
     private static bool HasFlag(string id)=>string.IsNullOrWhiteSpace(id)||PlayerData.HasTriggeredDiscoverableVisibility(id);

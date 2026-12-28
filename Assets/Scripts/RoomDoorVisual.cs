@@ -10,8 +10,7 @@ public sealed class RoomDoorVisual : MonoBehaviour
     private SpriteRenderer[] shutters;
     private SpriteRenderer statusLamp;
     private bool? lastLocked,lastHidden;
-    public bool Locked => !string.IsNullOrEmpty(route.RequiredInventoryItem) &&
-        !PlayerData.HasInventoryItem(route.RequiredInventoryItem);
+    public bool Locked => route.RouteLocked;
     public bool Ready => doorway != null;
     public bool RenderedLocked => Ready && shutters[0].enabled;
     public bool RenderedHidden=>Ready&&!doorway.enabled;

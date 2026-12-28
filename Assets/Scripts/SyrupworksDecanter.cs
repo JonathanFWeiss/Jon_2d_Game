@@ -27,7 +27,7 @@ public sealed class SyrupworksDecanter:EnemyBase
 
     protected override void Awake()
     {
-        base.Awake();initialHealth=Mathf.Max(1,hp);rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;contactDamage=0;ground=LayerMask.GetMask("Ground");art=GetComponentInChildren<SpriteRenderer>();if(art!=null)original=art.color;
+        base.Awake();ThemedBossAttackArt.First(ThemedBossAttackArt.Kind.SyrupFront);initialHealth=Mathf.Max(1,hp);rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;contactDamage=0;ground=LayerMask.GetMask("Ground");art=GetComponentInChildren<SpriteRenderer>();if(art!=null)original=art.color;RegionalBossBodyMotion.Install(this,art,RegionalBossBodyMotion.Kind.Decanter);
         if(PlayerData.HasInventoryItem(PassageItem)||PlayerData.HasCompletedGauntlet(new[]{CompletionKey})){PlayerData.TryGrantUniqueInventoryItem(PassageItem);Stage=EncounterStage.Defeated;SetGates(false,false);if(tide!=null)tide.Snap(false);gameObject.SetActive(false);return;}
         Stage=EncounterStage.Waiting;SetGates(false,true);
     }
@@ -48,7 +48,7 @@ public sealed class SyrupworksDecanter:EnemyBase
             if(front!=null)front.transform.position=new Vector3(FrontX,LockedY,0);
             var h=hero.transform.position;
             if(!SweepDamaged&&h.x>=Mathf.Min(lastX,FrontX)-1.0f&&h.x<=Mathf.Max(lastX,FrontX)+1.0f&&Mathf.Abs(h.y-LockedY)<1.24f&&!Physics2D.Linecast(new Vector2(FrontX,LockedY),h,ground).collider)
-            {int before=PlayerData.HP;PlayerData.RemoveHP(1);if(Stage!=EncounterStage.Sweep)return;if(PlayerData.HP<before)SweepDamaged=true;}
+            {int before=PlayerData.HP;PlayerData.RemoveHP(1);if(Stage!=EncounterStage.Sweep)return;if(PlayerData.HP<before||PlayerData.LastCombatHitShielded)SweepDamaged=true;}
             lastX=FrontX;
             if(t>=1){ClearFront();if(sweepsRemaining>0)LockSweep(!RaisedSweep,-LockedDirection);else{Stage=EncounterStage.Draining;if(tide!=null)tide.Request(false);if(art!=null)art.color=new Color(.78f,.88f,.76f);}}
         }
@@ -67,7 +67,7 @@ public sealed class SyrupworksDecanter:EnemyBase
     void LaunchSweep()
     {
         Stage=EncounterStage.Sweep;SweepsLaunched++;sweepsRemaining--;started=Time.time;FrontX=lastX=LockedDirection>0?leftLimit+.5f:rightLimit-.5f;SweepDamaged=false;
-        if(front!=null){front.transform.localScale=new Vector3(1.8f,2.34f,1);front.GetComponent<SpriteRenderer>().color=new Color(1,.78f,.32f,.96f);}
+        if(front!=null){front.transform.localScale=new Vector3(1.8f,2.34f,1);front.GetComponent<SpriteRenderer>().color=new Color(1,.78f,.32f,.10f);ThemedBossAttackArt.Attach(front,ThemedBossAttackArt.Kind.SyrupFront,Vector3.one,Vector3.zero,9,LockedDirection<0,16);}
         if(warning!=null)warning.GetComponent<SpriteRenderer>().color=new Color(1,.67f,.24f,.10f);
     }
     GameObject Visual(string name,Vector3 p,Vector2 size,Color color,int order)

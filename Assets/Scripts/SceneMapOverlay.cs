@@ -356,8 +356,8 @@ public static class SceneMapOverlay
                 {
                     // A locked forward route can have an unrestricted return. Keep its gate
                     // metadata when drawing the single undirected map connection.
-                    if (string.IsNullOrEmpty(visibleConnections[existingIndex].requiredInventoryItem) &&
-                        !string.IsNullOrEmpty(connection.requiredInventoryItem))
+                    if (Draft3StoryRoute.HasStoryGate(connection.fromScene,connection.toScene)||(!Draft3StoryRoute.HasStoryGate(visibleConnections[existingIndex].fromScene,visibleConnections[existingIndex].toScene)&&string.IsNullOrEmpty(visibleConnections[existingIndex].requiredInventoryItem) &&
+                        !string.IsNullOrEmpty(connection.requiredInventoryItem)))
                         visibleConnections[existingIndex] = connection;
                     continue;
                 }
@@ -499,8 +499,7 @@ public static class SceneMapOverlay
                     continue;
                 }
 
-                bool locked = !string.IsNullOrWhiteSpace(connection.requiredInventoryItem) &&
-                    !PlayerData.HasInventoryItem(connection.requiredInventoryItem);
+                bool locked = Draft3StoryRoute.IsLocked(connection.fromScene,connection.toScene,connection.requiredInventoryItem);
                 painter.strokeColor = locked ? LockedEdgeColor : EdgeColor;
                 if (Mathf.Abs(fromCenter.x - toCenter.x) < 1f)
                 {

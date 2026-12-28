@@ -11,7 +11,7 @@ public sealed class YeastSailback:EnemyBase
     public int Dives{get;private set;}
     Vector2 home;float deadline;SpriteRenderer art;Vector3 baseScale;Color baseColor;JonCharacterController hero;int ground;
     LineRenderer aim;Material lineMat;
-    protected override void Awake(){base.Awake();rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;home=rb2d.position;ground=LayerMask.GetMask("Ground");art=GetComponentInChildren<SpriteRenderer>();if(art!=null){baseScale=art.transform.localScale;baseColor=art.color;}contactDamage=1;contactDamageCooldown=1.2f;Phase=SailbackPhase.Hover;}
+    protected override void Awake(){base.Awake();rb2d.bodyType=RigidbodyType2D.Kinematic;rb2d.gravityScale=0;home=rb2d.position;ground=LayerMask.GetMask("Ground");art=GetComponentInChildren<SpriteRenderer>();if(art!=null){baseScale=art.transform.localScale;baseColor=art.color;}RegionalArmorMotion.Install(this,art);CacheHitFlashRenderers();contactDamage=1;contactDamageCooldown=1.2f;Phase=SailbackPhase.Hover;}
     protected override void Update()
     {
         base.Update();if(isDead||PlayerData.HP<=0||Time.timeScale<=0)return;if(hero==null)hero=FindAnyObjectByType<JonCharacterController>();if(hero==null)return;

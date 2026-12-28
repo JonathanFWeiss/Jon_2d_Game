@@ -1,0 +1,73 @@
+{
+    "version": 7,
+    "slotNumber": 1,
+    "savedAtUtc": "2026-12-27T04:28:24.4875633Z",
+    "coins": 2,
+    "energy": 0,
+    "hp": 3,
+    "hasCheckpointRespawnPosition": true,
+    "checkpointRespawnSceneName": "Castle6",
+    "checkpointRespawnPosition": {
+        "x": -74.67989349365235,
+        "y": 2.737748622894287,
+        "z": 0.0
+    },
+    "inventoryItems": [],
+    "completedGauntletKeys": [],
+    "triggeredDiscoverableVisibilityKeys": [
+        "conversation:agnes-near-bank:agnes-spur:complete",
+        "conversation:king-contract:the-employer:complete",
+        "conversation:king-contract:the-employer:line:01",
+        "conversation:king-contract:the-employer:line:02",
+        "conversation:king-contract:the-employer:line:03",
+        "conversation:king-contract:the-employer:line:04",
+        "conversation:king-contract:the-employer:line:05",
+        "conversation:king-contract:the-employer:line:06",
+        "conversation:king-contract:the-employer:line:07",
+        "conversation:king-contract:the-employer:line:08",
+        "conversation:king-contract:the-employer:line:09",
+        "conversation:king-contract:the-employer:line:10",
+        "conversation:king-contract:the-employer:line:11",
+        "conversation:king-contract:the-employer:line:12",
+        "conversation:king-contract:the-employer:line:13",
+        "conversation:king-contract:the-employer:line:14",
+        "conversation:king-contract:the-employer:line:15",
+        "conversation:king-contract:the-employer:line:16",
+        "conversation:king-contract:the-employer:line:17",
+        "conversation:king-contract:the-employer:line:18",
+        "conversation:king-contract:the-employer:line:19",
+        "conversation:king-contract:the-employer:line:20",
+        "conversation:king-contract:the-employer:line:21",
+        "conversation:king-contract:the-employer:line:22",
+        "conversation:king-contract:the-employer:line:23",
+        "draft3-main-route-v1",
+        "draft3-opening-cinematic-complete",
+        "king-contract-signed",
+        "story-journal:glaze-briefing",
+        "story-journal:king-contract-letter"
+    ],
+    "collectedHealthPickupIds": [],
+    "collectedCoinPickupIds": [
+        "castle-arrival-coin-01",
+        "castle-arrival-coin-02"
+    ],
+    "visitedSceneNames": [
+        "Castle6",
+        "CastleStart"
+    ],
+    "legacyUnassignedHealthCredits": 0,
+    "bestiaryEntries": [
+        {
+            "speciesId": "pancake-warrior",
+            "defeated": 0
+        }
+    ],
+    "bestiaryBossEncounters": [],
+    "exploredMapCellIds": [
+        "Castle6|-2|0",
+        "Castle6|-3|0",
+        "Castle6|-4|0",
+        "CastleStart|-4|0",
+        "CastleStart|-5|0"
+    ]
+}

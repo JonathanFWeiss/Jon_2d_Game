@@ -12,6 +12,11 @@
             "requiredInventoryItem": ""
         },
         {
+            "fromScene": "CastleStart",
+            "toScene": "ExportCatchWorks",
+            "requiredInventoryItem": "AgnesServiceSpanPass"
+        },
+        {
             "fromScene": "Castle6",
             "toScene": "CastleStart",
             "requiredInventoryItem": ""
@@ -70,6 +75,21 @@
             "fromScene": "Castle2",
             "toScene": "GarrisonQuietAcre",
             "requiredInventoryItem": "QuietAcreReturnPermit"
+        },
+        {
+            "fromScene": "ExportCatchWorks",
+            "toScene": "HarvestMotherKitchen",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportCatchWorks",
+            "toScene": "ExportReflectionGallery",
+            "requiredInventoryItem": "ExportBankOneSecured"
+        },
+        {
+            "fromScene": "ExportCatchWorks",
+            "toScene": "CastleStart",
+            "requiredInventoryItem": "AgnesServiceSpanPass"
         },
         {
             "fromScene": "CastleBrokenAqueduct",
@@ -215,6 +235,26 @@
             "fromScene": "GarrisonQuietAcre",
             "toScene": "GarrisonWhiteCartRoad",
             "requiredInventoryItem": "WhiteCartRoadOpen"
+        },
+        {
+            "fromScene": "HarvestMotherKitchen",
+            "toScene": "HarvestKitchenVestibule",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestMotherKitchen",
+            "toScene": "ExportCatchWorks",
+            "requiredInventoryItem": "ExportDiversion"
+        },
+        {
+            "fromScene": "ExportReflectionGallery",
+            "toScene": "ExportCatchWorks",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportReflectionGallery",
+            "toScene": "ExportHighChain",
+            "requiredInventoryItem": "ExportBankTwoSecured"
         },
         {
             "fromScene": "Castle8",
@@ -367,6 +407,31 @@
             "requiredInventoryItem": "WhiteCartRoadReturn"
         },
         {
+            "fromScene": "HarvestKitchenVestibule",
+            "toScene": "HarvestSortingGallery",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestKitchenVestibule",
+            "toScene": "HarvestMotherKitchen",
+            "requiredInventoryItem": "KitchenPassage"
+        },
+        {
+            "fromScene": "ExportHighChain",
+            "toScene": "ExportReflectionGallery",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportHighChain",
+            "toScene": "ExportYard",
+            "requiredInventoryItem": "ExportBankThreeSecured"
+        },
+        {
+            "fromScene": "ExportHighChain",
+            "toScene": "ExportLastDispatchViaduct",
+            "requiredInventoryItem": "ExportBankThreeSecured"
+        },
+        {
             "fromScene": "YeastSporeHollows",
             "toScene": "YeastProofingGalleries",
             "requiredInventoryItem": ""
@@ -490,6 +555,61 @@
             "fromScene": "HarvestInspectionOffice",
             "toScene": "HarvestStampingGallery",
             "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestSortingGallery",
+            "toScene": "HarvestFreightJunction",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestSortingGallery",
+            "toScene": "HarvestKitchenVestibule",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestSortingGallery",
+            "toScene": "HarvestPersonnelOffice",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportYard",
+            "toScene": "ExportHighChain",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportYard",
+            "toScene": "ArchiveQuillCourt",
+            "requiredInventoryItem": "ExportBankThreeSecured"
+        },
+        {
+            "fromScene": "ExportYard",
+            "toScene": "ExportEndingSchool",
+            "requiredInventoryItem": "ExportEndingBreakDrive"
+        },
+        {
+            "fromScene": "ExportYard",
+            "toScene": "ExportEndingWatch",
+            "requiredInventoryItem": "ExportEndingTakeWatch"
+        },
+        {
+            "fromScene": "ExportYard",
+            "toScene": "ExportEndingGranaries",
+            "requiredInventoryItem": "ExportEndingOpenGranaries"
+        },
+        {
+            "fromScene": "ExportYard",
+            "toScene": "ExportLastDispatchViaduct",
+            "requiredInventoryItem": "LastDispatchReturnPermit"
+        },
+        {
+            "fromScene": "ExportLastDispatchViaduct",
+            "toScene": "ExportHighChain",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportLastDispatchViaduct",
+            "toScene": "ExportYard",
+            "requiredInventoryItem": "LastDispatchReturnPermit"
         },
         {
             "fromScene": "YeastProofingGalleries",
@@ -662,6 +782,71 @@
             "requiredInventoryItem": "HarvestMasterCutoff"
         },
         {
+            "fromScene": "HarvestFreightJunction",
+            "toScene": "HarvestServiceOutlet",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestFreightJunction",
+            "toScene": "HarvestSortingGallery",
+            "requiredInventoryItem": "FreightWatchKey"
+        },
+        {
+            "fromScene": "HarvestFreightJunction",
+            "toScene": "HarvestRejectFoundry",
+            "requiredInventoryItem": "HarvestReclaimerReturn"
+        },
+        {
+            "fromScene": "HarvestFreightJunction",
+            "toScene": "HarvestRailSwitchyard",
+            "requiredInventoryItem": "HarvestSwitchyardReturn"
+        },
+        {
+            "fromScene": "HarvestPersonnelOffice",
+            "toScene": "HarvestSortingGallery",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "HarvestPersonnelOffice",
+            "toScene": "HarvestRejectFoundry",
+            "requiredInventoryItem": "Millhand"
+        },
+        {
+            "fromScene": "ArchiveQuillCourt",
+            "toScene": "ArchiveFootnotes",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ArchiveQuillCourt",
+            "toScene": "ArchiveSpecialCollections",
+            "requiredInventoryItem": "Millhand"
+        },
+        {
+            "fromScene": "ArchiveQuillCourt",
+            "toScene": "ExportYard",
+            "requiredInventoryItem": "ExportBankThreeSecured"
+        },
+        {
+            "fromScene": "ArchiveQuillCourt",
+            "toScene": "ArchiveSealedBindery",
+            "requiredInventoryItem": "ArchiveBinderyReturn"
+        },
+        {
+            "fromScene": "ExportEndingSchool",
+            "toScene": "ExportYard",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportEndingWatch",
+            "toScene": "ExportYard",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ExportEndingGranaries",
+            "toScene": "ExportYard",
+            "requiredInventoryItem": ""
+        },
+        {
             "fromScene": "DropfieldCrosswind",
             "toScene": "YeastRestOven",
             "requiredInventoryItem": ""
@@ -742,23 +927,53 @@
             "requiredInventoryItem": "AirmailReturnPermit"
         },
         {
-            "fromScene": "ArchiveQuillCourt",
-            "toScene": "ArchiveFootnotes",
+            "fromScene": "HarvestRejectFoundry",
+            "toScene": "HarvestPersonnelOffice",
             "requiredInventoryItem": ""
         },
         {
-            "fromScene": "ArchiveQuillCourt",
-            "toScene": "ArchiveSpecialCollections",
-            "requiredInventoryItem": "Millhand"
+            "fromScene": "HarvestRejectFoundry",
+            "toScene": "HarvestFreightJunction",
+            "requiredInventoryItem": "HarvestReclaimerReturn"
         },
         {
-            "fromScene": "ArchiveQuillCourt",
-            "toScene": "ExportYard",
-            "requiredInventoryItem": "ExportBankThreeSecured"
+            "fromScene": "HarvestRailSwitchyard",
+            "toScene": "HarvestServiceOutlet",
+            "requiredInventoryItem": ""
         },
         {
-            "fromScene": "ArchiveQuillCourt",
-            "toScene": "ArchiveSealedBindery",
+            "fromScene": "HarvestRailSwitchyard",
+            "toScene": "HarvestFreightJunction",
+            "requiredInventoryItem": "HarvestSwitchyardReturn"
+        },
+        {
+            "fromScene": "ArchiveSpecialCollections",
+            "toScene": "ArchiveQuillCourt",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ArchiveSpecialCollections",
+            "toScene": "ArchiveErasedAnnex",
+            "requiredInventoryItem": "ArchiveMarginSeam"
+        },
+        {
+            "fromScene": "ArchiveSpecialCollections",
+            "toScene": "ArchivePalimpsestStacks",
+            "requiredInventoryItem": "PalimpsestReturnPermit"
+        },
+        {
+            "fromScene": "ArchiveSealedBindery",
+            "toScene": "ArchiveErasedAnnex",
+            "requiredInventoryItem": ""
+        },
+        {
+            "fromScene": "ArchiveSealedBindery",
+            "toScene": "ArchiveQuillCourt",
+            "requiredInventoryItem": "ArchiveBinderyReturn"
+        },
+        {
+            "fromScene": "ArchiveSealedBindery",
+            "toScene": "ArchivePalimpsestStacks",
             "requiredInventoryItem": "ArchiveBinderyReturn"
         },
         {
@@ -777,121 +992,6 @@
             "requiredInventoryItem": "MarginLens"
         },
         {
-            "fromScene": "HarvestRailSwitchyard",
-            "toScene": "HarvestServiceOutlet",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "HarvestRailSwitchyard",
-            "toScene": "HarvestFreightJunction",
-            "requiredInventoryItem": "HarvestSwitchyardReturn"
-        },
-        {
-            "fromScene": "HarvestFreightJunction",
-            "toScene": "HarvestServiceOutlet",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "HarvestFreightJunction",
-            "toScene": "HarvestSortingGallery",
-            "requiredInventoryItem": "FreightWatchKey"
-        },
-        {
-            "fromScene": "HarvestFreightJunction",
-            "toScene": "HarvestRejectFoundry",
-            "requiredInventoryItem": "HarvestReclaimerReturn"
-        },
-        {
-            "fromScene": "HarvestFreightJunction",
-            "toScene": "HarvestRailSwitchyard",
-            "requiredInventoryItem": "HarvestSwitchyardReturn"
-        },
-        {
-            "fromScene": "ArchiveSpecialCollections",
-            "toScene": "ArchiveQuillCourt",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "ArchiveSpecialCollections",
-            "toScene": "ArchiveErasedAnnex",
-            "requiredInventoryItem": "ArchiveMarginSeam"
-        },
-        {
-            "fromScene": "ArchiveSpecialCollections",
-            "toScene": "ArchivePalimpsestStacks",
-            "requiredInventoryItem": "PalimpsestReturnPermit"
-        },
-        {
-            "fromScene": "ExportYard",
-            "toScene": "ExportHighChain",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "ExportYard",
-            "toScene": "ArchiveQuillCourt",
-            "requiredInventoryItem": "ExportBankThreeSecured"
-        },
-        {
-            "fromScene": "ExportYard",
-            "toScene": "ExportEndingSchool",
-            "requiredInventoryItem": "ExportEndingBreakDrive"
-        },
-        {
-            "fromScene": "ExportYard",
-            "toScene": "ExportEndingWatch",
-            "requiredInventoryItem": "ExportEndingTakeWatch"
-        },
-        {
-            "fromScene": "ExportYard",
-            "toScene": "ExportEndingGranaries",
-            "requiredInventoryItem": "ExportEndingOpenGranaries"
-        },
-        {
-            "fromScene": "ExportYard",
-            "toScene": "ExportLastDispatchViaduct",
-            "requiredInventoryItem": "LastDispatchReturnPermit"
-        },
-        {
-            "fromScene": "ArchiveSealedBindery",
-            "toScene": "ArchiveErasedAnnex",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "ArchiveSealedBindery",
-            "toScene": "ArchiveQuillCourt",
-            "requiredInventoryItem": "ArchiveBinderyReturn"
-        },
-        {
-            "fromScene": "ArchiveSealedBindery",
-            "toScene": "ArchivePalimpsestStacks",
-            "requiredInventoryItem": "ArchiveBinderyReturn"
-        },
-        {
-            "fromScene": "HarvestSortingGallery",
-            "toScene": "HarvestFreightJunction",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "HarvestSortingGallery",
-            "toScene": "HarvestKitchenVestibule",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "HarvestSortingGallery",
-            "toScene": "HarvestPersonnelOffice",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "HarvestRejectFoundry",
-            "toScene": "HarvestPersonnelOffice",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "HarvestRejectFoundry",
-            "toScene": "HarvestFreightJunction",
-            "requiredInventoryItem": "HarvestReclaimerReturn"
-        },
-        {
             "fromScene": "ArchivePalimpsestStacks",
             "toScene": "ArchiveSealedBindery",
             "requiredInventoryItem": ""
@@ -900,96 +1000,6 @@
             "fromScene": "ArchivePalimpsestStacks",
             "toScene": "ArchiveSpecialCollections",
             "requiredInventoryItem": "PalimpsestReturnPermit"
-        },
-        {
-            "fromScene": "ExportHighChain",
-            "toScene": "ExportReflectionGallery",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "ExportHighChain",
-            "toScene": "ExportYard",
-            "requiredInventoryItem": "ExportBankThreeSecured"
-        },
-        {
-            "fromScene": "ExportHighChain",
-            "toScene": "ExportLastDispatchViaduct",
-            "requiredInventoryItem": "ExportBankThreeSecured"
-        },
-        {
-            "fromScene": "ExportEndingSchool",
-            "toScene": "ExportYard",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "ExportEndingWatch",
-            "toScene": "ExportYard",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "ExportEndingGranaries",
-            "toScene": "ExportYard",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "ExportLastDispatchViaduct",
-            "toScene": "ExportHighChain",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "ExportLastDispatchViaduct",
-            "toScene": "ExportYard",
-            "requiredInventoryItem": "LastDispatchReturnPermit"
-        },
-        {
-            "fromScene": "HarvestKitchenVestibule",
-            "toScene": "HarvestSortingGallery",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "HarvestKitchenVestibule",
-            "toScene": "HarvestMotherKitchen",
-            "requiredInventoryItem": "KitchenPassage"
-        },
-        {
-            "fromScene": "HarvestPersonnelOffice",
-            "toScene": "HarvestSortingGallery",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "HarvestPersonnelOffice",
-            "toScene": "HarvestRejectFoundry",
-            "requiredInventoryItem": "Millhand"
-        },
-        {
-            "fromScene": "ExportReflectionGallery",
-            "toScene": "ExportCatchWorks",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "ExportReflectionGallery",
-            "toScene": "ExportHighChain",
-            "requiredInventoryItem": "ExportBankTwoSecured"
-        },
-        {
-            "fromScene": "HarvestMotherKitchen",
-            "toScene": "HarvestKitchenVestibule",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "HarvestMotherKitchen",
-            "toScene": "ExportCatchWorks",
-            "requiredInventoryItem": "ExportDiversion"
-        },
-        {
-            "fromScene": "ExportCatchWorks",
-            "toScene": "HarvestMotherKitchen",
-            "requiredInventoryItem": ""
-        },
-        {
-            "fromScene": "ExportCatchWorks",
-            "toScene": "ExportReflectionGallery",
-            "requiredInventoryItem": "ExportBankOneSecured"
         }
     ]
 }

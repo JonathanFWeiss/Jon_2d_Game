@@ -38,16 +38,18 @@ public sealed class PressureRegulator : EnemyBase
     public EncounterStage Stage { get; private set; }
     public bool IsEnraged => hp <= initialHealth * .5f;
     public int InitialHealth => initialHealth;
+    public float VisualStageRemaining => Mathf.Max(0f,stageEnds-Time.time);
     public IReadOnlyList<float> WarningCenters => warningCenters;
 
     protected override void Awake()
     {
-        base.Awake();
+        base.Awake();RegionalAttackArt.Warm(RegionalAttackArt.Kind.Steam);
         initialHealth=Mathf.Max(1,hp);
         artRenderer=GetComponentInChildren<SpriteRenderer>();
         originalColor=artRenderer!=null?artRenderer.color:Color.white;
         if(artRenderer!=null){originalArtScale=artRenderer.transform.localScale;originalArtPosition=artRenderer.transform.localPosition;}
         Stage=EncounterStage.Awaiting;
+        RegulatorMachineMotion.Install(this,artRenderer);
         rb2d.bodyType=RigidbodyType2D.Kinematic;
         rb2d.linearVelocity=Vector2.zero;
         if(completionReward!=null)completionReward.SetActive(false);
@@ -164,7 +166,8 @@ public sealed class PressureRegulator : EnemyBase
             if(Mathf.Abs(p.x-center)>JetWidth*.5f+.28f)continue;
             int before=PlayerData.HP;
             PlayerData.RemoveHP(1);
-            if(PlayerData.HP<before)
+            if(PlayerData.LastCombatHitShielded)jetHit=true;
+            else if(PlayerData.HP<before)
             {
                 jetHit=true;
                 Rigidbody2D body=player.GetComponent<Rigidbody2D>();
@@ -208,9 +211,10 @@ public sealed class PressureRegulator : EnemyBase
         foreach(GameObject jet in jetVisuals)
         {
             if(jet==null)continue;
-            jet.GetComponent<SpriteRenderer>().color=active?new Color(1f,.83f,.45f,.40f):new Color(1f,.60f,.19f,.20f);
+            jet.GetComponent<SpriteRenderer>().color=active?new Color(1f,.83f,.45f,.16f):new Color(1f,.60f,.19f,.20f);
             jet.transform.GetChild(0).GetComponent<SpriteRenderer>().color=active?Color.white:new Color(1f,.63f,.19f,1);
-            for(int i=1;i<jet.transform.childCount;i++)jet.transform.GetChild(i).GetComponent<SpriteRenderer>().color=active?new Color(1f,.93f,.68f,.64f):new Color(1f,.63f,.19f,.08f);
+            for(int i=1;i<jet.transform.childCount;i++)jet.transform.GetChild(i).GetComponent<SpriteRenderer>().color=active?new Color(1f,.93f,.68f,.12f):new Color(1f,.63f,.19f,.08f);
+            if(active&&jet.GetComponentInChildren<RegionalAttackArt>()==null)RegionalAttackArt.Attach(jet.transform,RegionalAttackArt.Kind.Steam,Vector3.one,Vector3.zero,5,18);
         }
     }
 
@@ -281,3 +285,4 @@ public sealed class PressureRegulator : EnemyBase
         bossHud?.RemoveFromHierarchy();bossHud=null;healthFill=null;healthLabel=null;stateLabel=null;
     }
 }
+

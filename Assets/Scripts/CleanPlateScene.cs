@@ -13,7 +13,7 @@ public sealed class CleanPlateScene : MonoBehaviour
     Quaternion tippedRotation,uprightRotation;
     float righting,lowering;
     bool initialized,seen;
-    public bool Eligible=>PlayerData.HasInventoryItem(MillhandPullSwitch.AbilityItemName)&&PlayerData.HasTriggeredDiscoverableVisibility(PipComplete);
+    public bool Eligible=>PlayerData.HasInventoryItem(MillhandPullSwitch.AbilityItemName)&&PlayerData.HasTriggeredDiscoverableVisibility(PipComplete)&&(!Draft3StoryRoute.Enabled||PlayerData.HasTriggeredDiscoverableVisibility(Draft3StoryRoute.Watch));
     public bool Completed=>PlayerData.HasTriggeredDiscoverableVisibility(CompleteFlag);
     public bool RingExposed=>ring!=null&&ring.activeSelf;
     public float LoweringProgress=>lowering;
@@ -40,6 +40,7 @@ public sealed class CleanPlateScene : MonoBehaviour
         bool complete=Completed,available=Eligible;
         // On repeat visits before prerequisites, the safe lower field remains unchanged.
         Set(collectorActor,available&&!complete);
+        if(Draft3StoryRoute.Enabled&&available&&!complete&&collectorActor.GetComponent<Draft3CollectorStaging>()==null)collectorActor.AddComponent<Draft3CollectorStaging>().scene=this;
         Set(cart,(available||complete)&&lowering<.9999f);
         cart.transform.localRotation=Quaternion.Slerp(tippedRotation,uprightRotation,righting);
         cart.transform.localPosition=cartPosition+Vector3.down*(lowerDistance*Mathf.SmoothStep(0,1,lowering));
@@ -47,4 +48,5 @@ public sealed class CleanPlateScene : MonoBehaviour
     }
     static void Set(GameObject o,bool state){if(o.activeSelf!=state)o.SetActive(state);}
 }
+
 

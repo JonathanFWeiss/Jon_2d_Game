@@ -24,6 +24,7 @@ public static class PlayerData
     public static IReadOnlyCollection<string> TriggeredDiscoverableVisibilityKeys => triggeredDiscoverableVisibilityKeys;
     public static IReadOnlyCollection<string> VisitedScenes => visitedScenes;
     public static event Action PlayerDied;
+    public static bool LastCombatHitShielded { get; private set; }
 
     private static readonly Dictionary<string, int> inventoryItems = new Dictionary<string, int>();
     private static readonly HashSet<string> completedGauntletKeys = new HashSet<string>();
@@ -283,6 +284,7 @@ public static class PlayerData
             return;
         }
 
+        BossRewardUpgrades.ResetTransient();LastCombatHitShielded=false;
         BestiaryProgress.Read(saveData);
         RoomMapProgress.Read(saveData);
         Coins = Mathf.Max(0, saveData.coins);
@@ -413,6 +415,7 @@ public static class PlayerData
         legacyUnassignedHealthCredits = 0;
         nextAllowedHpRemovalTime = 0f;
         PlayerDied = null;
+        LastCombatHitShielded=false;BossRewardUpgrades.ResetTransient();
     }
 
     public static void RestoreDefaultPauseState()
@@ -426,9 +429,13 @@ public static class PlayerData
     {// Prevent HP removal if the amount is not positive or if we're still in the cooldown period
 
 //        Debug.Log("Current time: " + Time.time + ", Next allowed HP removal time: " + nextAllowedHpRemovalTime);
-        if (RoomTransition.IsRoomTransitionInProgress || amount <= 0 || Time.time < nextAllowedHpRemovalTime)
+        LastCombatHitShielded=false;
+        if (RoomTransition.IsRoomTransitionInProgress || amount <= 0 || HP <= 0)
             return;
-
+        // A shield consumes precisely one accepted combat contact, independently
+        // of the ordinary health cooldown, which could otherwise still knock back.
+        if(BossRewardUpgrades.TryAbsorbCombatHit()){LastCombatHitShielded=true;return;}
+        if(Time.time < nextAllowedHpRemovalTime)return;
         ApplyHPDamage(amount);
     }
 
@@ -436,6 +443,7 @@ public static class PlayerData
     // enemy hit must not silently cancel the damage for a genuine new fall.
     internal static void RemoveEnvironmentalHP(int amount)
     {
+        LastCombatHitShielded=false;
         if (RoomTransition.IsRoomTransitionInProgress || amount <= 0 || HP <= 0) return;
         ApplyHPDamage(amount);
     }
@@ -447,12 +455,18 @@ public static class PlayerData
         int previousHp = HP;
         HP -= amount;
         HP = Mathf.Max(HP, 0);
+        if(HP<previousHp)BossRewardUpgrades.OnActualDamage();
         if (previousHp > 0 && HP <= 0)
         {
             PlayerDied?.Invoke();
         }
 //        Debug.Log("Player HP: " + HP);
 
+    }
+
+    internal static void RestoreOnePassiveHeart()
+    {
+        if(HP>0&&HP<MaxHP)HP++;
     }
 
     public static void RestoreFullHP()
@@ -464,6 +478,7 @@ public static class PlayerData
 
     public static void Reset()
     {
+        BossRewardUpgrades.ResetTransient();LastCombatHitShielded=false;
         BestiaryProgress.Reset();
         RoomMapProgress.Reset();
         Coins = 0;

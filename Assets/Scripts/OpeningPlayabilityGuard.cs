@@ -32,7 +32,7 @@ public static class OpeningPlayabilityGuard
                 var transfer=All<Checkpoint>(scene).Single(c=>c.name=="Ferry transfer recovery");
                 foreach(var point in new[]{mid,east,transfer})
                 {
-                    if(point.FixedRespawnAnchor==null||!conf.OverlapPoint(point.FixedRespawnAnchor.position)||!point.gameObject.activeSelf||point.GetComponent<SpriteRenderer>()==null||!point.GetComponent<SpriteRenderer>().enabled||point.transform.Find(CheckpointBeaconVisual.BeaconChildName)==null)throw new InvalidOperationException("Crossing checkpoint lacks grounded visible anchor: "+point.name);
+                    if(point.FixedRespawnAnchor==null||!conf.OverlapPoint(point.FixedRespawnAnchor.position)||point.gameObject.activeSelf!=(point==east)||point.GetComponent<SpriteRenderer>()==null||!point.GetComponent<SpriteRenderer>().enabled||point.transform.Find(CheckpointBeaconVisual.BeaconChildName)==null)throw new InvalidOperationException("Original crossing anchor or approved active role drifted: "+point.name);
                     var p=point.FixedRespawnAnchor.position;var floor=Physics2D.RaycastAll((Vector2)p,Vector2.down,2.2f,LayerMask.GetMask("Ground")).FirstOrDefault(hit=>hit.collider!=null&&hit.collider.gameObject.scene==scene);
                     if(floor.collider==null||Mathf.Abs(p.y-floor.point.y-1.74f)>.15f)throw new InvalidOperationException("Crossing checkpoint no longer stands on actual original floor: "+point.name);
                 }
@@ -51,7 +51,7 @@ public static class OpeningPlayabilityGuard
                 var patrol=All<EnemyBase>(scene).Single(e=>e.name=="PancakeWarrior");
                 var patrolZone=All<EncounterActivationZone>(scene).Single(z=>z.name=="Central parapet patrol approach");
                 var targets=new SerializedObject(patrolZone).FindProperty("encounterTargets");
-                if(!mid.RestoresHealth||!east.RestoresHealth||patrol.hp!=3||patrol.gameObject.activeSelf||patrol.transform.position.x<7f||patrol.transform.position.x>9f||!(patrol is GroundPersuerEnemy centralLeashed)||Mathf.Abs(centralLeashed.pursuitLeash-1.3f)>.05f||targets.arraySize!=1||targets.GetArrayElementAtIndex(0).objectReferenceValue!=patrol.gameObject)throw new InvalidOperationException("Central patrol or crossing rest pacing has drifted.");
+                if(mid.RestoresHealth||!east.RestoresHealth||All<Checkpoint>(scene).Count(c=>c.RestoresHealth)!=1||patrol.hp!=3||patrol.gameObject.activeSelf||patrol.transform.position.x<7f||patrol.transform.position.x>9f||!(patrol is GroundPersuerEnemy centralLeashed)||Mathf.Abs(centralLeashed.pursuitLeash-1.3f)>.05f||targets.arraySize!=1||targets.GetArrayElementAtIndex(0).objectReferenceValue!=patrol.gameObject)throw new InvalidOperationException("Central patrol or crossing rest pacing has drifted.");
             });
             Inspect("Castle2",scene=>
             {
@@ -90,7 +90,29 @@ public static class OpeningPlayabilityGuard
                     Vector2.Distance(reward.transform.position,LaterDoubleJumpAuthoring.RewardPosition)>.12f||
                     !conf.OverlapPoint(reward.transform.position+Vector3.up))throw new InvalidOperationException("Unique later Double Jump is not physically placed and gated after the Keeper.");
             });
-            Debug.Log("OPENING PLAYABILITY GUARD PASSED: unique visible movement pickups, persistent reserve, distinct captain variant, pre-duel rest, unique Dash, original solid gate visuals, anchored crossing beacons and local original patrol.");return true;
+                        // Joe explicitly approved exactly this five-room pacing pilot.
+            // Keep each original recovery anchor and exactly one full-heal REST;
+            // all preceding enemy, original reward, collider and arena checks remain mandatory.
+            foreach(var pair in new[]{
+                (scene:"CastleStart",keep:new Vector2(54.2f,5.74f),recover:new Vector2(3.15f,10.368f)),
+                (scene:"Castle4",keep:new Vector2(-74f,2.35f),recover:new Vector2(-21.3f,16.35f)),
+                (scene:"Castle9",keep:new Vector2(-74f,2.35f),recover:new Vector2(18.6f,18.35f)),
+                (scene:"SyrupworksRailhead",keep:new Vector2(-74f,2.35f),recover:new Vector2(7.5f,2.35f)),
+                (scene:"SyrupworksPressureLock",keep:new Vector2(-74f,2.35f),recover:new Vector2(-25.5f,20.35f))})
+            {
+                Inspect(pair.scene,scene=>{
+                    var points=All<Checkpoint>(scene);
+                    Vector2 At(Checkpoint c)=>c.FixedRespawnAnchor!=null?c.FixedRespawnAnchor.position:c.transform.position;
+                    var keep=points.Single(c=>Vector2.Distance(At(c),pair.keep)<.16f);
+                    var recovery=points.Single(c=>Vector2.Distance(At(c),pair.recover)<.16f);
+                    if(points.Count(c=>c.RestoresHealth)!=1||!keep.RestoresHealth||recovery.RestoresHealth||
+                        !keep.gameObject.activeSelf||recovery.gameObject.activeSelf||points.Count(c=>c.isActiveAndEnabled&&c.GetComponent<Collider2D>()?.enabled==true)!=1||keep.GetComponent<Collider2D>()==null||recovery.GetComponent<Collider2D>()==null||
+                        keep.transform.Find(CheckpointBeaconVisual.BeaconChildName)==null||recovery.transform.Find(CheckpointBeaconVisual.BeaconChildName)==null)
+                        throw new InvalidOperationException("Approved REST pacing, original checkpoint positions or visible beacons drifted: "+pair.scene);
+                });
+            }
+            Debug.Log("APPROVED FIVE-ROOM REST PILOT GUARD PASSED: one restorative active REST; original surplus recovery anchors inactive in all five rooms.");
+            Debug.Log("OPENING PLAYABILITY GUARD PASSED: unique visible movement pickups, persistent reserve, distinct captain variant, pre-duel rest, unique Dash, original solid gate visuals, sole crossing checkpoint, original safe ferry landing and original patrol.");return true;
         }
         catch(Exception e){Debug.LogError("OPENING PLAYABILITY GUARD FAILED: "+e);return false;}
         finally{if(old.IsValid()&&old.isLoaded)SceneManager.SetActiveScene(old);}
@@ -100,3 +122,4 @@ public static class OpeningPlayabilityGuard
     static T[] All<T>(Scene s) where T:Component=>s.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<T>(true)).ToArray();
 }
 #endif
+

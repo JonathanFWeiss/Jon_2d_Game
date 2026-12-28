@@ -144,6 +144,10 @@ public partial class GameMaster : MonoBehaviour
         CacheUiReferences();
         RefreshCounters(forceRefresh: true);
         Application.targetFrameRate = 60;
+        BossRewardDrop.Install(this);
+        Draft3OpeningCinematic.Install(this);
+        Draft3BattlementPip.Install();
+        Draft3PipLocations.Install();
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -230,6 +234,7 @@ public partial class GameMaster : MonoBehaviour
         if(mapDetailAction==null||mapDetailAction.bindings.Count==0||!mapDetailAction.enabled||(isSceneMapVisible&&mapDetailAction.controls.Count==0&&(Keyboard.current!=null||Gamepad.current!=null)))SubscribeMapDetailAction();
 
         ResolvePlayer();
+        if(playerTransform!=null&&!isPaused&&!isSceneMapVisible&&!FreightVisible&&!isRespawningPlayer&&PlayerData.HP>0)BossRewardUpgrades.Tick(Time.deltaTime);
 
         if (!isRespawningPlayer && PlayerData.HP <= 0)
         {
@@ -438,6 +443,7 @@ public partial class GameMaster : MonoBehaviour
 
     private void OnJournalPerformed(InputAction.CallbackContext context)
     {
+        if(Draft3OpeningCinematic.InputLocked)return;
         if(isPaused||FreightVisible)return;
         if (isSceneMapVisible)
         {
@@ -458,6 +464,7 @@ public partial class GameMaster : MonoBehaviour
 
     private void OnPausePerformed(InputAction.CallbackContext context)
     {
+        if(Draft3OpeningCinematic.InputLocked)return;
         if(FreightVisible){CloseFreightTransit();return;}
         if(bestiary.Visible){CloseBestiary();return;}
         Debug.Log(
@@ -479,6 +486,7 @@ public partial class GameMaster : MonoBehaviour
 
     private void OnMapPerformed(InputAction.CallbackContext context)
     {
+        if(Draft3OpeningCinematic.InputLocked)return;
         if(isPaused||FreightVisible)return;
         if (isSceneMapVisible)
         {
@@ -703,6 +711,18 @@ public partial class GameMaster : MonoBehaviour
             else if(Vector3.Distance(checkpointRespawnPosition,new Vector3(-8f,-.26f,0))<.06f)checkpointRespawnPosition=new Vector3(-15.4f,2.74f,0);
         }
         checkpointRespawnPosition = CheckpointAnchorMigrationTable.Resolve(checkpointRespawnSceneName, checkpointRespawnPosition);
+        if(CampaignCheckpointPruningMigration.TryResolve(checkpointRespawnSceneName,checkpointRespawnPosition,out var retained))
+        {
+            // The opening's sole retained rest is beyond the Wall Jump lesson.
+            // Legacy early saves lacking that earned movement must begin on the
+            // original approach, not be advanced across the lesson on reload.
+            if(checkpointRespawnSceneName=="CastleStart"&&!PlayerData.HasInventoryItem(PlayerData.WallJumpPickupItemName))
+            {
+                ApplyCheckpointSaveData(null);
+                return;
+            }
+            checkpointRespawnPosition=retained;
+        }
         hasCheckpointRespawnPosition = true;
         QueuePendingSceneRespawn(checkpointRespawnSceneName, checkpointRespawnPosition, restoreStatsAfterApply: false);
     }
@@ -1492,6 +1512,8 @@ public partial class GameMaster : MonoBehaviour
                memberName.StartsWith("Is", StringComparison.Ordinal);
     }
 
+    public void SetOpeningCinematicInput(bool isEnabled)=>SetPlayerInputEnabled(isEnabled);
+
     private void SetPlayerInputEnabled(bool isEnabled)
     {
         InputActionAsset inputActions = InputSystem.actions;
@@ -1714,3 +1736,4 @@ public partial class GameMaster : MonoBehaviour
         playerRigidbody.angularVelocity = 0f;
     }
 }
+

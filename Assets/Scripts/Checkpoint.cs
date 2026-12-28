@@ -48,6 +48,7 @@ public class Checkpoint : MonoBehaviour
         if (!ResolveGameMaster())
             return;
 
+        Draft3PipLocations.OnRest(this);
         bool checkpointActivated = gameMaster.TrySetCheckpointRespawnPosition(
             fixedRespawnAnchor != null ? fixedRespawnAnchor.position : playerTransform.position,
             minimumSpawnUpdateDistance

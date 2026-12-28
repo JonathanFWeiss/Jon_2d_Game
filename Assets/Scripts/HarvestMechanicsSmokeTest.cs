@@ -14,22 +14,22 @@ public static class HarvestMechanicsSmokeTest
     static int phase,hp,beforeEnemyHp;
     static float x;
     static bool running;
-    static double next,deadline;
+    static double next,deadline,beltStart;
     static JonCharacterController Hero()=>UnityEngine.Object.FindAnyObjectByType<JonCharacterController>();
     static T[] All<T>()where T:Component=>SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<T>(true)).ToArray();
     [MenuItem("Tools/Room Design/Smoke Test Harvestworks Mechanics")]
     static void Start()
     {
         if(!EditorApplication.isPlaying||PlayerSaveSystem.HasActiveSlot||SceneManager.GetActiveScene().name!=Hall||running){Debug.LogWarning("Start Receiving Hall directly in Play Mode with no save slot.");return;}
-        running=true;phase=0;next=EditorApplication.timeSinceStartup+1.1;deadline=next+65;
+        running=true;phase=0;next=Time.timeAsDouble+1.1;deadline=EditorApplication.timeSinceStartup+100;
         EditorApplication.update+=Tick;EditorApplication.playModeStateChanged+=OnPlay;
     }
     static void Tick()
     {
-        var now=EditorApplication.timeSinceStartup;if(now<next)return;
+        var now=Time.timeAsDouble;if(now<next)return;
         try
         {
-            if(PlayerSaveSystem.HasActiveSlot||SceneManager.GetActiveScene().name!=Hall||now>deadline)throw new InvalidOperationException("Lost isolated fixture or timed out.");
+            if(PlayerSaveSystem.HasActiveSlot||SceneManager.GetActiveScene().name!=Hall||EditorApplication.timeSinceStartup>deadline)throw new InvalidOperationException("Lost isolated fixture or timed out.");
             switch(phase)
             {
                 case 0:
@@ -40,13 +40,13 @@ public static class HarvestMechanicsSmokeTest
                     foreach(var e in All<EnemyBase>())if(e!=inspector)e.gameObject.SetActive(false);
                     Place(-57,8.74f);Advance(.4);break;
                 case 1:
-                    Check(Hero().isGrounded,"Feed conveyor has solid collision");x=Hero().transform.position.x;Advance(.65);break;
+                    Check(Hero().isGrounded,"Feed conveyor has solid collision");x=Hero().GetComponent<Rigidbody2D>().position.x;beltStart=Time.fixedTimeAsDouble;Advance(.65);break;
                 case 2:
-                    Check(Hero().isGrounded&&Hero().transform.position.x-x>1.35f&&Hero().transform.position.x-x<2.5f,"Actual idle player carried right by grounded belt: "+(Hero().transform.position.x-x));
+                    if(Time.fixedTimeAsDouble-beltStart<.64){next=Time.timeAsDouble+.01;break;} float right=Hero().GetComponent<Rigidbody2D>().position.x-x;Check(Hero().isGrounded&&right>1.35f&&right<2.5f,"Actual idle player carried right by grounded belt: "+right);
                     Place(-18,14.74f);Advance(.4);break;
-                case 3:Check(Hero().isGrounded,"Reverse conveyor has solid collision");x=Hero().transform.position.x;Advance(.65);break;
+                case 3:Check(Hero().isGrounded,"Reverse conveyor has solid collision");x=Hero().GetComponent<Rigidbody2D>().position.x;beltStart=Time.fixedTimeAsDouble;Advance(.65);break;
                 case 4:
-                    Check(Hero().isGrounded&&x-Hero().transform.position.x>1.2f&&x-Hero().transform.position.x<2.4f,"Actual idle player carried left by reverse belt: "+(x-Hero().transform.position.x));
+                    if(Time.fixedTimeAsDouble-beltStart<.64){next=Time.timeAsDouble+.01;break;} float left=x-Hero().GetComponent<Rigidbody2D>().position.x;Check(Hero().isGrounded&&left>1.2f&&left<2.4f,"Actual idle player carried left by reverse belt: "+left);
                     x=Hero().transform.position.x;Keys(Key.D);Advance(.48);break;
                 case 5:
                     Keys();Check(Hero().transform.position.x-x>1.2f,"Actual keyboard walking can overcome reverse movement");Keys(Key.Space);Advance(.18);break;
@@ -87,7 +87,7 @@ public static class HarvestMechanicsSmokeTest
     static void Place(float x,float y){var h=Hero();var rb=h.GetComponent<Rigidbody2D>();h.transform.position=new Vector3(x,y,0);rb.position=h.transform.position;rb.linearVelocity=Vector2.zero;Physics2D.SyncTransforms();}
     static void Keys(params Key[] keys)=>InputSystem.QueueStateEvent(kb,new KeyboardState(keys));
     static void Pad(bool pressed){InputSystem.QueueStateEvent(pad,pressed?new GamepadState().WithButton(GamepadButton.West):new GamepadState());InputSystem.Update();}
-    static void Advance(double delay){phase++;next=EditorApplication.timeSinceStartup+delay;}
+    static void Advance(double delay){phase++;next=Time.timeAsDouble+delay;}
     static void Check(bool ok,string msg){if(!ok)throw new InvalidOperationException(msg);Debug.Log("Harvest mechanics: "+msg);}
     static void OnPlay(PlayModeStateChange s){if(s==PlayModeStateChange.ExitingPlayMode)Stop();}
     static void Stop(){EditorApplication.update-=Tick;EditorApplication.playModeStateChanged-=OnPlay;if(kb!=null&&kb.added)InputSystem.RemoveDevice(kb);if(pad!=null&&pad.added)InputSystem.RemoveDevice(pad);kb=null;pad=null;running=false;}

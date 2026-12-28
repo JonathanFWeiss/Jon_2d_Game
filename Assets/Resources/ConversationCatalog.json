@@ -22,7 +22,7 @@
             {
               "id": "03",
               "speaker": "Pip",
-              "text": "Fellow opposite. Keeps shooting my hat off. I've put a very great deal of myself into this hat."
+              "text": "Fellow opposite. Shot my hat clean off again. I want him to know I did the stitching myself. Is that petty? I've put it twice."
             },
             {
               "id": "04",
@@ -49,7 +49,7 @@
             {
               "id": "01",
               "speaker": "Pip",
-              "text": "His name's Hob. He does the balls as well. Says he's sorry about the hat."
+              "text": "It's signed Hob. He does the balls too. Oh, look, he's drawn my hat. He's got the little curl right."
             },
             {
               "id": "02",
@@ -59,7 +59,7 @@
             {
               "id": "03",
               "speaker": "Pip",
-              "text": "He's enclosed a little something for the postage."
+              "text": "It says he's put something in. Wait. Don't shake it."
             },
             {
               "id": "04",
@@ -74,7 +74,8 @@
             {
               "id": "05",
               "speaker": "Pip",
-              "text": "How many L's in 'delighted'?"
+              "text": "How many L's in 'delighted'?",
+              "excludedFlag": "pip-reply-linger-skipped"
             }
           ]
         },
@@ -86,7 +87,14 @@
             {
               "id": "01",
               "speaker": "Pip",
-              "text": "Hob's coming over. I've offered him a job."
+              "text": "Hob's coming over. I've offered him a job.",
+              "excludedFlag": "agnes-hob-relief-hired"
+            },
+            {
+              "id": "01h",
+              "speaker": "Pip",
+              "text": "You've met our relief bridge, then.",
+              "requiredFlag": "agnes-hob-relief-hired"
             },
             {
               "id": "02",
@@ -96,12 +104,19 @@
             {
               "id": "03",
               "speaker": "Pip",
-              "text": "Relief bridge. And there's the other thing."
+              "text": "Relief bridge. And there's the other thing.",
+              "excludedFlag": "agnes-hob-relief-hired"
+            },
+            {
+              "id": "03h",
+              "speaker": "Pip",
+              "text": "Thursdays. And there's the other thing.",
+              "requiredFlag": "agnes-hob-relief-hired"
             },
             {
               "id": "04",
               "speaker": "Pip",
-              "text": "He's teaching me to shoot through. You can send anything through if someone holds the far end."
+              "text": "He holds a hole open at his end and I shoot straight through and it comes out wherever he likes. Well, wherever I like. We take turns."
             },
             {
               "id": "05",
@@ -111,7 +126,27 @@
             {
               "id": "06",
               "speaker": "Pip",
-              "text": "Well, he won't do a second cow."
+              "text": "We did a cow. Just the once. She keeps coming back to the fence."
+            },
+            {
+              "id": "07",
+              "speaker": "Pip",
+              "text": "You ever get a letter you were scared to open?"
+            },
+            {
+              "id": "08",
+              "speaker": "Robin",
+              "text": "Yours. I walked about with it for a week."
+            },
+            {
+              "id": "09",
+              "speaker": "Pip",
+              "text": "What made you come?"
+            },
+            {
+              "id": "10",
+              "speaker": "Robin",
+              "text": "You'd written the important bit on the outside."
             }
           ]
         }
@@ -160,55 +195,54 @@
               "text": "Try the old mill annex in the Garrison. The chain by its gate ought to work for you now."
             }
           ]
+        },
+        {
+          "id": "miller-wrapper",
+          "requiredItem": "Millhand",
+          "requiredFlag": "king-contract-signed",
+          "allowSameVisit": true,
+          "grantClue": "miller-wrapper-packing",
+          "grantMessage": "Recorded: The packing-house fork.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "The wrapper",
+              "text": "Robin gives her the wrapper. She turns it over without looking at the handwriting.",
+              "actionLabel": "show the wrapper"
+            },
+            {
+              "id": "02",
+              "speaker": "Miller",
+              "text": "Two holes, finger apart. Packing house spikes the orders on a fork. I used to sharpen it."
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "What's in there?"
+            },
+            {
+              "id": "04",
+              "speaker": "Miller",
+              "text": "Bricked up. Gran did it herself. Look at that course. Straight as a die."
+            },
+            {
+              "id": "05",
+              "speaker": "Miller",
+              "text": "Took a brick out once. Man on the other side put it back."
+            },
+            {
+              "id": "06",
+              "speaker": "The glove",
+              "text": "Bess wipes the glove with the hem of her apron."
+            },
+            {
+              "id": "07",
+              "speaker": "Miller",
+              "text": "Bring that back when you're done. It's my good hand."
+            }
+          ]
         }
-      ,
-{
-  "id": "miller-wrapper",
-  "requiredItem": "Millhand",
-  "requiredFlag": "king-contract-signed",
-  "allowSameVisit": true,
-  "grantClue": "miller-wrapper-packing",
-  "grantMessage": "Recorded: The packing-house fork.",
-  "lines": [
-    {
-      "id": "01",
-      "speaker": "The wrapper",
-      "text": "Robin gives her the wrapper. She turns it over without looking at the handwriting.",
-      "actionLabel": "show the wrapper"
-    },
-    {
-      "id": "02",
-      "speaker": "Miller",
-      "text": "Two holes, finger apart. Packing house spikes the orders on a fork. I used to sharpen it."
-    },
-    {
-      "id": "03",
-      "speaker": "Robin",
-      "text": "What's in there?"
-    },
-    {
-      "id": "04",
-      "speaker": "Miller",
-      "text": "Bricked up. Gran did it herself. Look at that course. Straight as a die."
-    },
-    {
-      "id": "05",
-      "speaker": "Miller",
-      "text": "Took a brick out once. Man on the other side put it back."
-    },
-    {
-      "id": "06",
-      "speaker": "The glove",
-      "text": "Bess wipes the glove with the hem of her apron."
-    },
-    {
-      "id": "07",
-      "speaker": "Miller",
-      "text": "Bring that back when you're done. It's my good hand."
-    }
-  ]
-}
-]
+      ]
     },
     {
       "id": "agnes-near-bank",
@@ -298,7 +332,7 @@
             {
               "id": "08",
               "speaker": "Agnes",
-              "text": "Go over to the far end and say it again. I'm a little deaf this side."
+              "text": "Go down the other end and say it again, would you? I've got the river in this ear."
             }
           ]
         }
@@ -333,14 +367,14 @@
             {
               "id": "01",
               "speaker": "Agnes",
-              "text": "Could you scratch just under the chain?",
-              "actionLabel": "scratch with Millhand",
+              "text": "Just under the chain, love. Reach that far? Little bit to your left. Your other left.",
+              "actionLabel": "pull with Millhand",
               "grantFlag": "agnes-chain-scratched"
             },
             {
               "id": "02",
               "speaker": "Agnes",
-              "text": "Oh, you exquisite little mammal."
+              "text": "Oh, you can live here."
             },
             {
               "id": "03",
@@ -350,7 +384,7 @@
             {
               "id": "04",
               "speaker": "Agnes",
-              "text": "I volunteered for a fortnight. There was a flood. People were passing babies hand to hand over my head in little baskets."
+              "text": "Volunteered for a fortnight, during the flood. We passed the little ones over in baskets. Mrs Teal's youngest came across in a sieve. She's a magistrate now. Still won't go near a colander."
             },
             {
               "id": "05",
@@ -360,7 +394,7 @@
             {
               "id": "06",
               "speaker": "Agnes",
-              "text": "Well, by the time the river went down I'd acquired a tollbooth."
+              "text": "Oh, by then I'd acquired a tollbooth. You try getting rid of a tollbooth."
             }
           ]
         }
@@ -2024,13 +2058,42 @@
           "grantFlag": "brindle-kit-requested-wait",
           "grantMessage": "Stand in the scuffed square. Kit works at the strap.",
           "lines": [
-            { "id": "01", "speaker": "Kit", "text": "Would you do me a favour? Stand over there." },
-            { "id": "02", "speaker": "Kit", "text": "He told you I sat down?" },
-            { "id": "03", "speaker": "Robin", "text": "Yes." },
-            { "id": "04", "speaker": "Kit", "text": "Fellow in front went up. Then a bit of him came down where I was going to put my foot. And the captain says, Kit, you can take your pack off." },
-            { "id": "05", "speaker": "Kit", "text": "Soon as I did, I knew. They send you away for leaving equipment on the field." },
-            { "id": "06", "speaker": "Robin", "text": "Want a hand?" },
-            { "id": "07", "speaker": "Kit", "text": "Just stay where I can see you.", "actionLabel": "give him time" }
+            {
+              "id": "01",
+              "speaker": "Kit",
+              "text": "Would you do me a favour? Stand over there."
+            },
+            {
+              "id": "02",
+              "speaker": "Kit",
+              "text": "He told you I sat down?"
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "Yes."
+            },
+            {
+              "id": "04",
+              "speaker": "Kit",
+              "text": "Fellow in front went up. Then a bit of him came down where I was going to put my foot. And the captain says, Kit, you can take your pack off."
+            },
+            {
+              "id": "05",
+              "speaker": "Kit",
+              "text": "Soon as I did, I knew. They send you away for leaving equipment on the field."
+            },
+            {
+              "id": "06",
+              "speaker": "Robin",
+              "text": "Want a hand?"
+            },
+            {
+              "id": "07",
+              "speaker": "Kit",
+              "text": "Just stay where I can see you.",
+              "actionLabel": "give him time"
+            }
           ]
         }
       ]
@@ -2046,153 +2109,182 @@
           "excludedFlag": "kitchen-handle-pulled",
           "grantFlag": "brindle-ninth",
           "lines": [
-            { "id": "01", "speaker": "Brindle", "text": "I’ve amended the report. It states you acted on my instruction. You’ll have your pay restored from the twelfth." },
-            { "id": "02", "speaker": "Kit", "text": "Ninth." },
-            { "id": "03", "speaker": "Brindle", "text": "Ninth. Very good." },
-            { "id": "04", "speaker": "Kit", "text": "You could’ve said that on the day." },
-            { "id": "05", "speaker": "Brindle", "text": "I thought they’d take the company away from me." },
-            { "id": "06", "speaker": "Kit", "text": "They ought to have." },
-            { "id": "07", "speaker": "Brindle", "text": "Yes." }
+            {
+              "id": "01",
+              "speaker": "Brindle",
+              "text": "I’ve amended the report. It states you acted on my instruction. You’ll have your pay restored from the twelfth."
+            },
+            {
+              "id": "02",
+              "speaker": "Kit",
+              "text": "Ninth."
+            },
+            {
+              "id": "03",
+              "speaker": "Brindle",
+              "text": "Ninth. Very good."
+            },
+            {
+              "id": "04",
+              "speaker": "Kit",
+              "text": "You could’ve said that on the day."
+            },
+            {
+              "id": "05",
+              "speaker": "Brindle",
+              "text": "I thought they’d take the company away from me."
+            },
+            {
+              "id": "06",
+              "speaker": "Kit",
+              "text": "They ought to have."
+            },
+            {
+              "id": "07",
+              "speaker": "Brindle",
+              "text": "Yes."
+            }
           ]
         }
       ]
-    }
-  ,
-{
-  "id": "king-contract",
-  "displayName": "King of Donuts",
-  "beats": [
+    },
     {
-      "id": "the-employer",
-      "requiredItem": "",
-      "requiredFlag": "",
-      "grantFlag": "king-contract-signed",
-      "grantMessage": "Find the miller. Ask about the parcel.",
-      "lines": [
+      "id": "king-contract",
+      "displayName": "King of Donuts",
+      "beats": [
         {
-          "id": "01",
-          "speaker": "The portrait",
-          "text": "A charcoal likeness of a human woman. Across the bottom, in eighteen years of different inks, a list of towns. All crossed out except this one."
+          "id": "the-employer",
+          "requiredItem": "",
+          "requiredFlag": "",
+          "grantFlag": "king-contract-signed",
+          "grantMessage": "Find the miller. Ask about the parcel.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "The portrait",
+              "text": "A charcoal likeness of a human woman. Across the bottom, in eighteen years of different inks, a list of towns. All crossed out except this one."
+            },
+            {
+              "id": "02",
+              "speaker": "Pip",
+              "text": "It’s me. I wrote you. I sent three, actually, so if you’ve got the other two you can stop looking for me."
+            },
+            {
+              "id": "03",
+              "speaker": "Parcel wrapping",
+              "text": "FOR THE LITTLE ONES. CUT LENGTHWAYS."
+            },
+            {
+              "id": "04",
+              "speaker": "Knight",
+              "text": "That’s her G."
+            },
+            {
+              "id": "05",
+              "speaker": "Pip",
+              "text": "Is it? Oh, thank God. I’ve had four other men come and look at that G."
+            },
+            {
+              "id": "06",
+              "speaker": "Knight",
+              "text": "She starts at the bottom. My teacher sent mine home once with a red circle round it. Came back next morning with a circle round his."
+            },
+            {
+              "id": "07",
+              "speaker": "Pip",
+              "text": "Came tied round a parcel at the East Mill. I asked the miller to hang on to the rest. I said you’d be here Tuesday. Well. A Tuesday."
+            },
+            {
+              "id": "08",
+              "speaker": "Knight",
+              "text": "How do I get there?"
+            },
+            {
+              "id": "09",
+              "speaker": "King of Donuts",
+              "text": "Under contract, I hope."
+            },
+            {
+              "id": "10",
+              "speaker": "King of Donuts",
+              "text": "How much?"
+            },
+            {
+              "id": "11",
+              "speaker": "Knight",
+              "text": "Three crowns a day. Six if there’s sorcery. Eight if I’m to be made an example of after capture."
+            },
+            {
+              "id": "12",
+              "speaker": "King of Donuts",
+              "text": "How would you collect?"
+            },
+            {
+              "id": "13",
+              "speaker": "Knight",
+              "text": "My mother used to do collections for the guild."
+            },
+            {
+              "id": "14",
+              "speaker": "King of Donuts",
+              "text": "Formidable woman?"
+            },
+            {
+              "id": "15",
+              "speaker": "Knight",
+              "text": "We got paid."
+            },
+            {
+              "id": "16",
+              "speaker": "King of Donuts",
+              "text": "Philippa, let me see that hand. Other one. The East Mill drives six bread engines along this wall. We lost it this morning. By supper the wall will be lying across the houses in Pear Street."
+            },
+            {
+              "id": "17",
+              "speaker": "Knight",
+              "text": "You want the mill."
+            },
+            {
+              "id": "18",
+              "speaker": "King of Donuts",
+              "text": "I want Mistress Bess and every one of her hands home. Start with Bess. She can get an engine turning with a clothes peg."
+            },
+            {
+              "id": "19",
+              "speaker": "Knight",
+              "text": "I get to speak to her first. Alone."
+            },
+            {
+              "id": "20",
+              "speaker": "Pip",
+              "text": "I know a way! It’s quite safe. Most of it you can do on your bottom."
+            },
+            {
+              "id": "21",
+              "speaker": "King of Donuts",
+              "text": "You’ll stay on this wall, Philippa."
+            },
+            {
+              "id": "22",
+              "speaker": "Pip",
+              "text": "Yes, sire. Which bit?"
+            },
+            {
+              "id": "23",
+              "speaker": "The contract",
+              "text": "He signs the contract Robin.",
+              "actionLabel": "sign"
+            }
+          ],
+          "grantClue": "king-contract-letter"
         },
         {
-          "id": "02",
-          "speaker": "Pip",
-          "text": "It’s me. I wrote you. I sent three, actually, so if you’ve got the other two you can stop looking for me."
-        },
-        {
-          "id": "03",
-          "speaker": "Parcel wrapping",
-          "text": "FOR THE LITTLE ONES. CUT LENGTHWAYS."
-        },
-        {
-          "id": "04",
-          "speaker": "Knight",
-          "text": "That’s her G."
-        },
-        {
-          "id": "05",
-          "speaker": "Pip",
-          "text": "Is it? Oh, thank God. I’ve had four other men come and look at that G."
-        },
-        {
-          "id": "06",
-          "speaker": "Knight",
-          "text": "She starts at the bottom. My teacher sent mine home once with a red circle round it. Came back next morning with a circle round his."
-        },
-        {
-          "id": "07",
-          "speaker": "Pip",
-          "text": "Came tied round a parcel at the East Mill. I asked the miller to hang on to the rest. I said you’d be here Tuesday. Well. A Tuesday."
-        },
-        {
-          "id": "08",
-          "speaker": "Knight",
-          "text": "How do I get there?"
-        },
-        {
-          "id": "09",
-          "speaker": "King of Donuts",
-          "text": "Under contract, I hope."
-        },
-        {
-          "id": "10",
-          "speaker": "King of Donuts",
-          "text": "How much?"
-        },
-        {
-          "id": "11",
-          "speaker": "Knight",
-          "text": "Three crowns a day. Six if there’s sorcery. Eight if I’m to be made an example of after capture."
-        },
-        {
-          "id": "12",
-          "speaker": "King of Donuts",
-          "text": "How would you collect?"
-        },
-        {
-          "id": "13",
-          "speaker": "Knight",
-          "text": "My mother used to do collections for the guild."
-        },
-        {
-          "id": "14",
-          "speaker": "King of Donuts",
-          "text": "Formidable woman?"
-        },
-        {
-          "id": "15",
-          "speaker": "Knight",
-          "text": "We got paid."
-        },
-        {
-          "id": "16",
-          "speaker": "King of Donuts",
-          "text": "Philippa, let me see that hand. Other one. The East Mill drives six bread engines along this wall. We lost it this morning. By supper the wall will be lying across the houses in Pear Street."
-        },
-        {
-          "id": "17",
-          "speaker": "Knight",
-          "text": "You want the mill."
-        },
-        {
-          "id": "18",
-          "speaker": "King of Donuts",
-          "text": "I want Mistress Bess and every one of her hands home. Start with Bess. She can get an engine turning with a clothes peg."
-        },
-        {
-          "id": "19",
-          "speaker": "Knight",
-          "text": "I get to speak to her first. Alone."
-        },
-        {
-          "id": "20",
-          "speaker": "Pip",
-          "text": "I know a way! It’s quite safe. Most of it you can do on your bottom."
-        },
-        {
-          "id": "21",
-          "speaker": "King of Donuts",
-          "text": "You’ll stay on this wall, Philippa."
-        },
-        {
-          "id": "22",
-          "speaker": "Pip",
-          "text": "Yes, sire. Which bit?"
-        },
-        {
-          "id": "23",
-          "speaker": "The contract",
-          "text": "He signs the contract Robin.",
-          "actionLabel": "sign"
-        }
-      ],
-      "grantClue": "king-contract-letter"
-    }
-  ,
-{
           "id": "the-second-wage",
           "requiredItem": "Millhand",
-          "requiredFlags": ["king-contract-signed", "clean-plate-road-seen"],
+          "requiredFlags": [
+            "king-contract-signed",
+            "clean-plate-road-seen"
+          ],
           "grantFlag": "king-second-wage",
           "grantItem": "JulianGraveWarrant",
           "grantClue": "julian-grave-warrant",
@@ -2282,54 +2374,52 @@
             }
           ]
         }
-]
-}
-,
-{
-  "id": "pip-quiet-acre",
-  "displayName": "Pip",
-  "beats": [
+      ]
+    },
     {
-      "id": "the-quiet-acre",
-      "grantClue": "quiet-acre-missing-fallen",
-      "grantMessage": "Recorded: The empty field.",
-      "lines": [
+      "id": "pip-quiet-acre",
+      "displayName": "Pip",
+      "beats": [
         {
-          "id": "01",
-          "speaker": "Robin",
-          "text": "How long ago was this?"
-        },
-        {
-          "id": "02",
-          "speaker": "Pip",
-          "text": "Just now. You heard us, didn't you? I got three. I think three. Two for certain."
-        },
-        {
-          "id": "03",
-          "speaker": "Robin",
-          "text": "Who cleared the field?"
-        },
-        {
-          "id": "04",
-          "speaker": "Pip",
-          "text": "We held it. They went back up. See, there's one of my arrows."
-        },
-        {
-          "id": "05",
-          "speaker": "Robin",
-          "text": "Pip. Where's the fellow on the end of it?"
-        },
-        {
-          "id": "06",
-          "speaker": "The crow",
-          "text": "Pip looks behind her. The crow tries the string again."
+          "id": "the-quiet-acre",
+          "grantClue": "quiet-acre-missing-fallen",
+          "grantMessage": "Recorded: The empty field.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Robin",
+              "text": "How long ago was this?"
+            },
+            {
+              "id": "02",
+              "speaker": "Pip",
+              "text": "Just now. You heard us, didn't you? I got three. I think three. Two for certain."
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "Who cleared the field?"
+            },
+            {
+              "id": "04",
+              "speaker": "Pip",
+              "text": "We held it. They went back up. See, there's one of my arrows."
+            },
+            {
+              "id": "05",
+              "speaker": "Robin",
+              "text": "Pip. Where's the fellow on the end of it?"
+            },
+            {
+              "id": "06",
+              "speaker": "The crow",
+              "text": "Pip looks behind her. The crow tries the string again."
+            }
+          ]
         }
       ]
-    }
-  ]
-}
-,
-{
+    },
+    {
       "id": "quiet-acre-collector",
       "displayName": "The Collector",
       "beats": [
@@ -2396,872 +2486,1532 @@
           ]
         }
       ]
-    }
-,
-
-  {
-    "id": "brindle-roof-duel",
-    "displayName": "Captain Brindle",
-    "beats": [
-      {
-        "id": "first-chalk",
-        "grantFlag": "brindle-duel-intro",
-        "grantMessage": "Watch the chalked landing square.",
-        "lines": [
-          {"id":"01","speaker":"Robin","text":"Is that where I’m going to die?"},
-          {"id":"02","speaker":"Brindle","text":"Landing square. Clear it, please."},
-          {"id":"03","speaker":"Robin","text":"You’ve got the whole roof."},
-          {"id":"04","speaker":"Brindle","text":"I put in for this bit.","actionLabel":"begin"}
-        ]
-      },
-      {
-        "id":"second-attempt","requiredFlag":"brindle-attempt-2","skipIfUnavailable":true,"allowSameVisit":true,"grantFlag":"brindle-rematch-2-heard",
-        "lines":[
-          {"id":"01","speaker":"Robin","text":"I’ve had a look at your application."},
-          {"id":"02","speaker":"Brindle","text":"And?"},
-          {"id":"03","speaker":"Robin","text":"Objection from the tenant.","actionLabel":"begin"}
-        ]
-      },
-      {
-        "id":"third-attempt-drop","requiredFlag":"brindle-attempt-3-fatal","skipIfUnavailable":true,"allowSameVisit":true,"grantFlag":"brindle-rematch-3-heard",
-        "lines":[
-          {"id":"01","speaker":"Brindle","text":"Your feet. Watch the shadow between your feet."},
-          {"id":"02","speaker":"Robin","text":"Are you giving me lessons?"},
-          {"id":"03","speaker":"Brindle","text":"I require this roof by four.","actionLabel":"begin"}
-        ]
-      },
-      {
-        "id":"third-attempt-other","requiredFlag":"brindle-attempt-3-other","skipIfUnavailable":true,"allowSameVisit":true,"grantFlag":"brindle-rematch-3-heard",
-        "lines":[
-          {"id":"01","speaker":"Brindle","text":"Better. You kept your guard up."},
-          {"id":"02","speaker":"Robin","text":"Don’t tell the King. He pays by the day.","actionLabel":"begin"}
-        ]
-      },
-      {
-        "id":"fourth-attempt","requiredFlag":"brindle-attempt-4","skipIfUnavailable":true,"allowSameVisit":true,"grantFlag":"brindle-rematch-4-heard",
-        "lines":[{"id":"01","speaker":"Brindle","text":"Mind the wet chalk.","actionLabel":"begin"}]
-      },
-      {
-        "id":"fifth-attempt","requiredFlag":"brindle-attempt-5","skipIfUnavailable":true,"allowSameVisit":true,"grantFlag":"brindle-rematch-5-heard",
-        "lines":[{"id":"01","speaker":"Robin","text":"Same bit of roof?","actionLabel":"begin"}]
-      },
-      {
-        "id":"sixth-attempt","requiredFlag":"brindle-attempt-6","skipIfUnavailable":true,"allowSameVisit":true,"grantFlag":"brindle-rematch-6-heard",
-        "lines":[{"id":"01","speaker":"Brindle","text":"Put your bag down. You’ll want both hands.","actionLabel":"begin"}]
-      },
-      {
-        "id":"yield","requiredItem":"BrindleRoofDuel","allowSameVisit":true,"grantFlag":"brindle-roof-yield-heard",
-        "lines":[
-          {"id":"01","speaker":"Brindle","text":"You’ve fought a drop company before."},
-          {"id":"02","speaker":"Robin","text":"I’ve worked for a roofer."}
-        ]
-      }
-    ]
-  },
-  {
-    "id":"brindle-roof-watch",
-    "displayName":"Captain Brindle's watch",
-    "beats":[
-      {
-        "id":"terms-of-surrender","requiredItem":"BrindleRoofDuel","requiredFlag":"brindle-roof-yield-heard","grantFlag":"brindle-watch-returned","grantClue":"brindle-watch-timetable",
-        "grantMessage":"Brindle has his watch. The two-sided timetable is recorded.",
-        "lines":[
-          {"id":"01","speaker":"Brindle","text":"My watch."},
-          {"id":"02","speaker":"The watch","text":"Under the lid, a timetable. The last entry reads EAST MILL, 4.10, BOTH SIDES. The mill clock shows 4.08.","actionLabel":"inspect"},
-          {"id":"03","speaker":"Robin","text":"Both sides of what?"},
-          {"id":"04","speaker":"Brindle","text":"Give it here.","choices":[{"label":"Hand it back","grantFlag":"brindle-watch-courtesy"},{"label":"Take a rubbing first","grantFlag":"brindle-watch-copy"}]},
-          {"id":"05","speaker":"Robin","text":"You got all your boys out?","requiredFlag":"brindle-watch-courtesy"},
-          {"id":"06","speaker":"Brindle","text":"Yes. Thank you.","requiredFlag":"brindle-watch-courtesy"},
-          {"id":"07","speaker":"The portal","text":"He tries to fit his head back through the portal at the angle it went in. Robin helps turn the helmet.","requiredFlag":"brindle-watch-courtesy"},
-          {"id":"08","speaker":"Brindle","text":"Copy both columns. Otherwise you’ll have the hours wrong.","requiredFlag":"brindle-watch-copy"},
-          {"id":"09","speaker":"Robin","text":"You don’t mind?","requiredFlag":"brindle-watch-copy"},
-          {"id":"10","speaker":"Brindle","text":"I mind a great deal. You’re copying it anyway.","requiredFlag":"brindle-watch-copy"},
-          {"id":"11","speaker":"The watch","text":"Brindle winds the watch with his thumbnail."},
-          {"id":"12","speaker":"Brindle","text":"Your name, please. For the report."},
-          {"id":"13","speaker":"Robin","text":"Robin."},
-          {"id":"14","speaker":"Brindle","text":"Robin what?"},
-          {"id":"15","speaker":"Robin","text":"Just Robin."},
-          {"id":"16","speaker":"The report","text":"Brindle rules a neat line through the remaining space.","actionLabel":"return watch"}
-        ]
-      }
-    ]
-  }
-
-,
+    },
     {
-  "id": "tess-station-clerk",
-  "displayName": "Tess",
-  "beats": [
-    {
-      "id": "waiting-room",
-      "lines": [
+      "id": "brindle-roof-duel",
+      "displayName": "Captain Brindle",
+      "beats": [
         {
-          "id": "01",
-          "text": "You can sit up here. Downstairs is for people who are in a hurry to wait.",
-          "speaker": "Tess"
+          "id": "first-chalk",
+          "grantFlag": "brindle-duel-intro",
+          "grantMessage": "Watch the chalked landing square.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Robin",
+              "text": "Is that where I’m going to die?"
+            },
+            {
+              "id": "02",
+              "speaker": "Brindle",
+              "text": "Landing square. Clear it, please."
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "You’ve got the whole roof."
+            },
+            {
+              "id": "04",
+              "speaker": "Brindle",
+              "text": "I put in for this bit.",
+              "actionLabel": "begin"
+            }
+          ]
         },
         {
-          "id": "02",
-          "text": "Does that happen often?",
-          "speaker": "Robin"
+          "id": "second-attempt",
+          "requiredFlag": "brindle-attempt-2",
+          "skipIfUnavailable": true,
+          "allowSameVisit": true,
+          "grantFlag": "brindle-rematch-2-heard",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Robin",
+              "text": "I’ve had a look at your application."
+            },
+            {
+              "id": "02",
+              "speaker": "Brindle",
+              "text": "And?"
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "Objection from the tenant.",
+              "actionLabel": "begin"
+            }
+          ]
         },
         {
-          "id": "03",
-          "text": "Constantly. I have two timetables, a broken clock and a perfectly reliable queue.",
-          "speaker": "Tess"
+          "id": "third-attempt-drop",
+          "requiredFlag": "brindle-attempt-3-fatal",
+          "skipIfUnavailable": true,
+          "allowSameVisit": true,
+          "grantFlag": "brindle-rematch-3-heard",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Brindle",
+              "text": "Your feet. Watch the shadow between your feet."
+            },
+            {
+              "id": "02",
+              "speaker": "Robin",
+              "text": "Are you giving me lessons?"
+            },
+            {
+              "id": "03",
+              "speaker": "Brindle",
+              "text": "I require this roof by four.",
+              "actionLabel": "begin"
+            }
+          ]
         },
         {
-          "id": "04",
-          "text": "What are they waiting for?",
-          "speaker": "Robin"
+          "id": "third-attempt-other",
+          "requiredFlag": "brindle-attempt-3-other",
+          "skipIfUnavailable": true,
+          "allowSameVisit": true,
+          "grantFlag": "brindle-rematch-3-heard",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Brindle",
+              "text": "Better. You kept your guard up."
+            },
+            {
+              "id": "02",
+              "speaker": "Robin",
+              "text": "Don’t tell the King. He pays by the day.",
+              "actionLabel": "begin"
+            }
+          ]
         },
         {
-          "id": "05",
-          "text": "A train, officially. Some of them would settle for a letter.",
-          "speaker": "Tess"
+          "id": "fourth-attempt",
+          "requiredFlag": "brindle-attempt-4",
+          "skipIfUnavailable": true,
+          "allowSameVisit": true,
+          "grantFlag": "brindle-rematch-4-heard",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Brindle",
+              "text": "Mind the wet chalk.",
+              "actionLabel": "begin"
+            }
+          ]
         },
         {
-          "id": "06",
-          "text": "Stay as long as you like. I don't stamp tickets for the waiting room.",
-          "speaker": "Tess"
+          "id": "fifth-attempt",
+          "requiredFlag": "brindle-attempt-5",
+          "skipIfUnavailable": true,
+          "allowSameVisit": true,
+          "grantFlag": "brindle-rematch-5-heard",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Robin",
+              "text": "Same bit of roof?",
+              "actionLabel": "begin"
+            }
+          ]
+        },
+        {
+          "id": "sixth-attempt",
+          "requiredFlag": "brindle-attempt-6",
+          "skipIfUnavailable": true,
+          "allowSameVisit": true,
+          "grantFlag": "brindle-rematch-6-heard",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Brindle",
+              "text": "Put your bag down. You’ll want both hands.",
+              "actionLabel": "begin"
+            }
+          ]
+        },
+        {
+          "id": "yield",
+          "requiredItem": "BrindleRoofDuel",
+          "allowSameVisit": true,
+          "grantFlag": "brindle-roof-yield-heard",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Brindle",
+              "text": "You’ve fought a drop company before."
+            },
+            {
+              "id": "02",
+              "speaker": "Robin",
+              "text": "I’ve worked for a roofer."
+            }
+          ]
         }
       ]
     },
     {
-      "lines": [
+      "id": "brindle-roof-watch",
+      "displayName": "Captain Brindle's watch",
+      "beats": [
         {
-          "id": "01",
-          "text": "I've fixed the clock. It now tells me the wrong time with much greater confidence.",
-          "speaker": "Tess"
-        },
-        {
-          "id": "02",
-          "text": "Progress, then.",
-          "speaker": "Robin"
-        },
-        {
-          "id": "03",
-          "text": "Precisely. I have put in a requisition for the correct time.",
-          "speaker": "Tess"
+          "id": "terms-of-surrender",
+          "requiredItem": "BrindleRoofDuel",
+          "requiredFlag": "brindle-roof-yield-heard",
+          "grantFlag": "brindle-watch-returned",
+          "grantClue": "brindle-watch-timetable",
+          "grantMessage": "Brindle has his watch. The two-sided timetable is recorded.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Brindle",
+              "text": "My watch."
+            },
+            {
+              "id": "02",
+              "speaker": "The watch",
+              "text": "Under the lid, a timetable. The last entry reads EAST MILL, 4.10, BOTH SIDES. The mill clock shows 4.08.",
+              "actionLabel": "inspect"
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "Both sides of what?"
+            },
+            {
+              "id": "04",
+              "speaker": "Brindle",
+              "text": "Give it here.",
+              "choices": [
+                {
+                  "label": "Hand it back",
+                  "grantFlag": "brindle-watch-courtesy"
+                },
+                {
+                  "label": "Take a rubbing first",
+                  "grantFlag": "brindle-watch-copy"
+                }
+              ]
+            },
+            {
+              "id": "05",
+              "speaker": "Robin",
+              "text": "You got all your boys out?",
+              "requiredFlag": "brindle-watch-courtesy"
+            },
+            {
+              "id": "06",
+              "speaker": "Brindle",
+              "text": "Yes. Thank you.",
+              "requiredFlag": "brindle-watch-courtesy"
+            },
+            {
+              "id": "07",
+              "speaker": "The portal",
+              "text": "He tries to fit his head back through the portal at the angle it went in. Robin helps turn the helmet.",
+              "requiredFlag": "brindle-watch-courtesy"
+            },
+            {
+              "id": "08",
+              "speaker": "Brindle",
+              "text": "Copy both columns. Otherwise you’ll have the hours wrong.",
+              "requiredFlag": "brindle-watch-copy"
+            },
+            {
+              "id": "09",
+              "speaker": "Robin",
+              "text": "You don’t mind?",
+              "requiredFlag": "brindle-watch-copy"
+            },
+            {
+              "id": "10",
+              "speaker": "Brindle",
+              "text": "I mind a great deal. You’re copying it anyway.",
+              "requiredFlag": "brindle-watch-copy"
+            },
+            {
+              "id": "11",
+              "speaker": "The watch",
+              "text": "Brindle winds the watch with his thumbnail."
+            },
+            {
+              "id": "12",
+              "speaker": "Brindle",
+              "text": "Your name, please. For the report."
+            },
+            {
+              "id": "13",
+              "speaker": "Robin",
+              "text": "Robin."
+            },
+            {
+              "id": "14",
+              "speaker": "Brindle",
+              "text": "Robin what?"
+            },
+            {
+              "id": "15",
+              "speaker": "Robin",
+              "text": "Just Robin."
+            },
+            {
+              "id": "16",
+              "speaker": "The report",
+              "text": "Brindle rules a neat line through the remaining space.",
+              "actionLabel": "return watch"
+            }
+          ]
         }
-      ],
-      "id": "clock-requisition",
-      "allowSameVisit": false
-    }
-  ]
-}
-  ,
-{
-  "beats": [
-    {
-      "allowSameVisit": false,
-      "lines": [
-        {
-          "text": "Hold still a moment. Your left shoulder is coming apart.",
-          "speaker": "Darna",
-          "id": "01"
-        },
-        {
-          "text": "It's always been like that.",
-          "speaker": "Robin",
-          "id": "02"
-        },
-        {
-          "text": "And how long have you been wrong about it?",
-          "speaker": "Darna",
-          "id": "03"
-        },
-        {
-          "text": "Since I bought it, probably.",
-          "speaker": "Robin",
-          "id": "04"
-        },
-        {
-          "text": "There's thread in the blue tin. Don't take the red. That's for the boots that haven't come back yet.",
-          "speaker": "Darna",
-          "id": "05"
-        }
-      ],
-      "id": "the-blue-tin"
+      ]
     },
     {
-      "allowSameVisit": false,
-      "lines": [
+      "id": "tess-station-clerk",
+      "displayName": "Tess",
+      "beats": [
         {
-          "text": "Found another sole. Wrong size for both feet.",
-          "speaker": "Darna",
-          "id": "01"
+          "id": "waiting-room",
+          "lines": [
+            {
+              "id": "01",
+              "text": "You can sit up here. Downstairs is for people who are in a hurry to wait.",
+              "speaker": "Tess"
+            },
+            {
+              "id": "02",
+              "text": "Does that happen often?",
+              "speaker": "Robin"
+            },
+            {
+              "id": "03",
+              "text": "Constantly. I have two timetables, a broken clock and a perfectly reliable queue.",
+              "speaker": "Tess"
+            },
+            {
+              "id": "04",
+              "text": "What are they waiting for?",
+              "speaker": "Robin"
+            },
+            {
+              "id": "05",
+              "text": "A train, officially. Some of them would settle for a letter.",
+              "speaker": "Tess"
+            },
+            {
+              "id": "06",
+              "text": "Stay as long as you like. I don't stamp tickets for the waiting room.",
+              "speaker": "Tess"
+            }
+          ]
         },
         {
-          "text": "What will you do with it?",
-          "speaker": "Robin",
-          "id": "02"
-        },
-        {
-          "text": "Keep it. Someone will be exactly that unfortunate.",
-          "speaker": "Darna",
-          "id": "03"
+          "lines": [
+            {
+              "id": "01",
+              "text": "I've fixed the clock. It now tells me the wrong time with much greater confidence.",
+              "speaker": "Tess"
+            },
+            {
+              "id": "02",
+              "text": "Progress, then.",
+              "speaker": "Robin"
+            },
+            {
+              "id": "03",
+              "text": "Precisely. I have put in a requisition for the correct time.",
+              "speaker": "Tess"
+            }
+          ],
+          "id": "clock-requisition",
+          "allowSameVisit": false
         }
-      ],
-      "id": "wrong-sized-sole"
-    }
-  ],
-  "displayName": "Darna",
-  "id": "darna-uniform-mender"
-},
-{
-  "beats": [
-    {
-      "allowSameVisit": false,
-      "lines": [
-        {
-          "text": "The bearing is only half a millimetre out. I'm trying not to take it personally.",
-          "speaker": "Fenn",
-          "id": "01"
-        },
-        {
-          "text": "Does it matter?",
-          "speaker": "Robin",
-          "id": "02"
-        },
-        {
-          "text": "No! Yes. Well, not until it matters a great deal.",
-          "speaker": "Fenn",
-          "id": "03"
-        },
-        {
-          "text": "I asked to apprentice here because everything has a reason. Even the rattling.",
-          "speaker": "Fenn",
-          "id": "04"
-        },
-        {
-          "text": "What's the rattling?",
-          "speaker": "Robin",
-          "id": "05"
-        },
-        {
-          "text": "Me, mostly.",
-          "speaker": "Fenn",
-          "id": "06"
-        }
-      ],
-      "id": "the-bearing"
+      ]
     },
     {
-      "allowSameVisit": false,
-      "lines": [
+      "beats": [
         {
-          "text": "I made a straightedge. The miller checked it against his straightedge.",
-          "speaker": "Fenn",
-          "id": "01"
+          "allowSameVisit": false,
+          "lines": [
+            {
+              "text": "Hold still a moment. Your left shoulder is coming apart.",
+              "speaker": "Darna",
+              "id": "01"
+            },
+            {
+              "text": "It's always been like that.",
+              "speaker": "Robin",
+              "id": "02"
+            },
+            {
+              "text": "And how long have you been wrong about it?",
+              "speaker": "Darna",
+              "id": "03"
+            },
+            {
+              "text": "Since I bought it, probably.",
+              "speaker": "Robin",
+              "id": "04"
+            },
+            {
+              "text": "There's thread in the blue tin. Don't take the red. That's for the boots that haven't come back yet.",
+              "speaker": "Darna",
+              "id": "05"
+            }
+          ],
+          "id": "the-blue-tin"
         },
         {
-          "text": "And?",
-          "speaker": "Robin",
-          "id": "02"
-        },
-        {
-          "text": "He asked if he could keep mine. I haven't been normal since.",
-          "speaker": "Fenn",
-          "id": "03"
+          "allowSameVisit": false,
+          "lines": [
+            {
+              "text": "Found another sole. Wrong size for both feet.",
+              "speaker": "Darna",
+              "id": "01"
+            },
+            {
+              "text": "What will you do with it?",
+              "speaker": "Robin",
+              "id": "02"
+            },
+            {
+              "text": "Keep it. Someone will be exactly that unfortunate.",
+              "speaker": "Darna",
+              "id": "03"
+            }
+          ],
+          "id": "wrong-sized-sole"
         }
       ],
-      "id": "straightedge"
-    }
-  ],
-  "displayName": "Fenn",
-  "id": "fenn-millwright"
-},
-{
-  "beats": [
-    {
-      "allowSameVisit": false,
-      "lines": [
-        {
-          "text": "That's valve fourteen. Sixteen is behind the wall, though the wall denies it.",
-          "speaker": "Rill",
-          "id": "01"
-        },
-        {
-          "text": "What happened to fifteen?",
-          "speaker": "Robin",
-          "id": "02"
-        },
-        {
-          "text": "Fifteen was a mistake. It is on Tuesdays.",
-          "speaker": "Rill",
-          "id": "03"
-        },
-        {
-          "text": "On Tuesdays?",
-          "speaker": "Robin",
-          "id": "04"
-        },
-        {
-          "text": "Every Tuesday I file a request to remove it from the diagram. The diagram is winning.",
-          "speaker": "Rill",
-          "id": "05"
-        }
-      ],
-      "id": "valve-fifteen"
+      "displayName": "Darna",
+      "id": "darna-uniform-mender"
     },
     {
-      "allowSameVisit": false,
-      "lines": [
+      "beats": [
         {
-          "text": "Fourteen behaved itself today. Sixteen did not.",
-          "speaker": "Rill",
-          "id": "01"
+          "allowSameVisit": false,
+          "lines": [
+            {
+              "text": "The bearing is only half a millimetre out. I'm trying not to take it personally.",
+              "speaker": "Fenn",
+              "id": "01"
+            },
+            {
+              "text": "Does it matter?",
+              "speaker": "Robin",
+              "id": "02"
+            },
+            {
+              "text": "No! Yes. Well, not until it matters a great deal.",
+              "speaker": "Fenn",
+              "id": "03"
+            },
+            {
+              "text": "I asked to apprentice here because everything has a reason. Even the rattling.",
+              "speaker": "Fenn",
+              "id": "04"
+            },
+            {
+              "text": "What's the rattling?",
+              "speaker": "Robin",
+              "id": "05"
+            },
+            {
+              "text": "Me, mostly.",
+              "speaker": "Fenn",
+              "id": "06"
+            }
+          ],
+          "id": "the-bearing"
         },
         {
-          "text": "What about fifteen?",
-          "speaker": "Robin",
-          "id": "02"
-        },
-        {
-          "text": "You've made it worse by asking.",
-          "speaker": "Rill",
-          "id": "03"
+          "allowSameVisit": false,
+          "lines": [
+            {
+              "text": "I made a straightedge. The miller checked it against his straightedge.",
+              "speaker": "Fenn",
+              "id": "01"
+            },
+            {
+              "text": "And?",
+              "speaker": "Robin",
+              "id": "02"
+            },
+            {
+              "text": "He asked if he could keep mine. I haven't been normal since.",
+              "speaker": "Fenn",
+              "id": "03"
+            }
+          ],
+          "id": "straightedge"
         }
       ],
-      "id": "tuesday-diagram"
-    }
-  ],
-  "displayName": "Rill",
-  "id": "rill-valve-attendant"
-},
-{
-  "beats": [
-    {
-      "allowSameVisit": false,
-      "lines": [
-        {
-          "text": "Sit. Your knees are talking louder than you are.",
-          "speaker": "Oma",
-          "id": "01"
-        },
-        {
-          "text": "I can't stay long.",
-          "speaker": "Robin",
-          "id": "02"
-        },
-        {
-          "text": "No one can. Sit briefly, then.",
-          "speaker": "Oma",
-          "id": "03"
-        },
-        {
-          "text": "Is this your oven?",
-          "speaker": "Robin",
-          "id": "04"
-        },
-        {
-          "text": "It's everyone's. That's why I have to be so particular about it.",
-          "speaker": "Oma",
-          "id": "05"
-        },
-        {
-          "text": "If you find yourself in the cold again, remember there's a warm place here.",
-          "speaker": "Oma",
-          "id": "06"
-        }
-      ],
-      "id": "sit-briefly"
+      "displayName": "Fenn",
+      "id": "fenn-millwright"
     },
     {
-      "allowSameVisit": false,
-      "lines": [
+      "beats": [
         {
-          "text": "Someone left a scarf. Not yours, I suppose?",
-          "speaker": "Oma",
-          "id": "01"
+          "allowSameVisit": false,
+          "lines": [
+            {
+              "text": "That's valve fourteen. Sixteen is behind the wall, though the wall denies it.",
+              "speaker": "Rill",
+              "id": "01"
+            },
+            {
+              "text": "What happened to fifteen?",
+              "speaker": "Robin",
+              "id": "02"
+            },
+            {
+              "text": "Fifteen was a mistake. It is on Tuesdays.",
+              "speaker": "Rill",
+              "id": "03"
+            },
+            {
+              "text": "On Tuesdays?",
+              "speaker": "Robin",
+              "id": "04"
+            },
+            {
+              "text": "Every Tuesday I file a request to remove it from the diagram. The diagram is winning.",
+              "speaker": "Rill",
+              "id": "05"
+            }
+          ],
+          "id": "valve-fifteen"
         },
         {
-          "text": "No.",
-          "speaker": "Robin",
-          "id": "02"
-        },
-        {
-          "text": "Good. I've been saving it for the next someone who says no.",
-          "speaker": "Oma",
-          "id": "03"
+          "allowSameVisit": false,
+          "lines": [
+            {
+              "text": "Fourteen behaved itself today. Sixteen did not.",
+              "speaker": "Rill",
+              "id": "01"
+            },
+            {
+              "text": "What about fifteen?",
+              "speaker": "Robin",
+              "id": "02"
+            },
+            {
+              "text": "You've made it worse by asking.",
+              "speaker": "Rill",
+              "id": "03"
+            }
+          ],
+          "id": "tuesday-diagram"
         }
       ],
-      "id": "lost-scarf"
-    }
-  ],
-  "displayName": "Oma",
-  "id": "oma-oven-keeper"
-}
-  ,
-{
-  "displayName": "Sedge",
-  "id": "sedge-airmail-stitcher",
-  "beats": [
-    {
-      "lines": [
-        {
-          "speaker": "Sedge",
-          "text": "If you've seen a blue mailbag, please don't tell me it fell.",
-          "id": "01"
-        },
-        {
-          "speaker": "Robin",
-          "text": "I haven't seen one.",
-          "id": "02"
-        },
-        {
-          "speaker": "Sedge",
-          "text": "Excellent. It is therefore almost certainly in the very place it ought to be.",
-          "id": "03"
-        },
-        {
-          "speaker": "Robin",
-          "text": "Almost?",
-          "id": "04"
-        },
-        {
-          "speaker": "Sedge",
-          "text": "Don't rob me of the almost. It's all I've got until the next dispatch.",
-          "id": "05"
-        }
-      ],
-      "id": "the-blue-bag",
-      "allowSameVisit": false
+      "displayName": "Rill",
+      "id": "rill-valve-attendant"
     },
     {
-      "lines": [
+      "beats": [
         {
-          "speaker": "Sedge",
-          "text": "It came back! Empty, but it came back.",
-          "id": "01"
+          "allowSameVisit": false,
+          "lines": [
+            {
+              "text": "Sit. Your knees are talking louder than you are.",
+              "speaker": "Oma",
+              "id": "01"
+            },
+            {
+              "text": "I can't stay long.",
+              "speaker": "Robin",
+              "id": "02"
+            },
+            {
+              "text": "No one can. Sit briefly, then.",
+              "speaker": "Oma",
+              "id": "03"
+            },
+            {
+              "text": "Is this your oven?",
+              "speaker": "Robin",
+              "id": "04"
+            },
+            {
+              "text": "It's everyone's. That's why I have to be so particular about it.",
+              "speaker": "Oma",
+              "id": "05"
+            },
+            {
+              "text": "If you find yourself in the cold again, remember there's a warm place here.",
+              "speaker": "Oma",
+              "id": "06"
+            }
+          ],
+          "id": "sit-briefly"
         },
         {
-          "speaker": "Robin",
-          "text": "Is that good?",
-          "id": "02"
-        },
-        {
-          "speaker": "Sedge",
-          "text": "For the bag, yes. I'm taking this victory one object at a time.",
-          "id": "03"
+          "allowSameVisit": false,
+          "lines": [
+            {
+              "text": "Someone left a scarf. Not yours, I suppose?",
+              "speaker": "Oma",
+              "id": "01"
+            },
+            {
+              "text": "No.",
+              "speaker": "Robin",
+              "id": "02"
+            },
+            {
+              "text": "Good. I've been saving it for the next someone who says no.",
+              "speaker": "Oma",
+              "id": "03"
+            }
+          ],
+          "id": "lost-scarf"
         }
       ],
-      "id": "one-object",
-      "allowSameVisit": false
-    }
-  ]
-},
-{
-  "displayName": "Hollis",
-  "id": "hollis-lookout",
-  "beats": [
-    {
-      "lines": [
-        {
-          "speaker": "Hollis",
-          "text": "Wind's coming from the north. Or the east. Either way it's making an unreasonable request of my scarf.",
-          "id": "01"
-        },
-        {
-          "speaker": "Robin",
-          "text": "Are you still on watch?",
-          "id": "02"
-        },
-        {
-          "speaker": "Hollis",
-          "text": "Retired. I watch the birds now. They never make me write a report.",
-          "id": "03"
-        },
-        {
-          "speaker": "Hollis",
-          "text": "That little brown one? A wonderful flier. Couldn't land to save his life when he was young.",
-          "id": "04"
-        },
-        {
-          "speaker": "Robin",
-          "text": "You remember that?",
-          "id": "05"
-        },
-        {
-          "speaker": "Hollis",
-          "text": "What else am I to remember out here?",
-          "id": "06"
-        }
-      ],
-      "id": "the-scarf",
-      "allowSameVisit": false
+      "displayName": "Oma",
+      "id": "oma-oven-keeper"
     },
     {
-      "lines": [
+      "displayName": "Sedge",
+      "id": "sedge-airmail-stitcher",
+      "beats": [
         {
-          "speaker": "Hollis",
-          "text": "My bird brought a friend.",
-          "id": "01"
+          "lines": [
+            {
+              "speaker": "Sedge",
+              "text": "If you've seen a blue mailbag, please don't tell me it fell.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "I haven't seen one.",
+              "id": "02"
+            },
+            {
+              "speaker": "Sedge",
+              "text": "Excellent. It is therefore almost certainly in the very place it ought to be.",
+              "id": "03"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Almost?",
+              "id": "04"
+            },
+            {
+              "speaker": "Sedge",
+              "text": "Don't rob me of the almost. It's all I've got until the next dispatch.",
+              "id": "05"
+            }
+          ],
+          "id": "the-blue-bag",
+          "allowSameVisit": false
         },
         {
-          "speaker": "Robin",
-          "text": "That's good news.",
-          "id": "02"
-        },
-        {
-          "speaker": "Hollis",
-          "text": "I thought so. For the first time in years I had no idea who to inform.",
-          "id": "03"
+          "lines": [
+            {
+              "speaker": "Sedge",
+              "text": "It came back! Empty, but it came back.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Is that good?",
+              "id": "02"
+            },
+            {
+              "speaker": "Sedge",
+              "text": "For the bag, yes. I'm taking this victory one object at a time.",
+              "id": "03"
+            }
+          ],
+          "id": "one-object",
+          "allowSameVisit": false
         }
-      ],
-      "id": "a-friend",
-      "allowSameVisit": false
-    }
-  ]
-},
-{
-  "displayName": "Nib",
-  "id": "nib-inspection-clerk",
-  "beats": [
-    {
-      "lines": [
-        {
-          "speaker": "Nib",
-          "text": "You passed the door without filling out the form.",
-          "id": "01"
-        },
-        {
-          "speaker": "Robin",
-          "text": "Was I supposed to?",
-          "id": "02"
-        },
-        {
-          "speaker": "Nib",
-          "text": "Oh, no. I meant it as a compliment. You seem to have an extraordinary understanding of doors.",
-          "id": "03"
-        },
-        {
-          "speaker": "Nib",
-          "text": "I wrote a request for a chair that doesn't wobble. They sent an acknowledgment that wobbles.",
-          "id": "04"
-        },
-        {
-          "speaker": "Robin",
-          "text": "Try folding it under the leg.",
-          "id": "05"
-        },
-        {
-          "speaker": "Nib",
-          "text": "That would be an improper use of an official document. It would also work.",
-          "id": "06"
-        }
-      ],
-      "id": "wobbly-chair",
-      "allowSameVisit": false
+      ]
     },
     {
-      "lines": [
+      "displayName": "Hollis",
+      "id": "hollis-lookout",
+      "beats": [
         {
-          "speaker": "Nib",
-          "text": "The chair is stable. I have submitted a report noting no irregularity.",
-          "id": "01"
+          "lines": [
+            {
+              "speaker": "Hollis",
+              "text": "Wind's coming from the north. Or the east. Either way it's making an unreasonable request of my scarf.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Are you still on watch?",
+              "id": "02"
+            },
+            {
+              "speaker": "Hollis",
+              "text": "Retired. I watch the birds now. They never make me write a report.",
+              "id": "03"
+            },
+            {
+              "speaker": "Hollis",
+              "text": "That little brown one? A wonderful flier. Couldn't land to save his life when he was young.",
+              "id": "04"
+            },
+            {
+              "speaker": "Robin",
+              "text": "You remember that?",
+              "id": "05"
+            },
+            {
+              "speaker": "Hollis",
+              "text": "What else am I to remember out here?",
+              "id": "06"
+            }
+          ],
+          "id": "the-scarf",
+          "allowSameVisit": false
         },
         {
-          "speaker": "Robin",
-          "text": "Good.",
-          "id": "02"
-        },
-        {
-          "speaker": "Nib",
-          "text": "I shall be destroying the report after the tea break.",
-          "id": "03"
+          "lines": [
+            {
+              "speaker": "Hollis",
+              "text": "My bird brought a friend.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "That's good news.",
+              "id": "02"
+            },
+            {
+              "speaker": "Hollis",
+              "text": "I thought so. For the first time in years I had no idea who to inform.",
+              "id": "03"
+            }
+          ],
+          "id": "a-friend",
+          "allowSameVisit": false
         }
-      ],
-      "id": "no-irregularity",
-      "allowSameVisit": false
-    }
-  ]
-},
-{
-  "displayName": "Rollin",
-  "id": "rollin-maintenance-porter",
-  "beats": [
-    {
-      "lines": [
-        {
-          "speaker": "Rollin",
-          "text": "Mind the clean line. I've just wiped it down.",
-          "id": "01"
-        },
-        {
-          "speaker": "Robin",
-          "text": "Does that help?",
-          "id": "02"
-        },
-        {
-          "speaker": "Rollin",
-          "text": "Helps me know where the leak is. Dirt's very good at hiding problems.",
-          "id": "03"
-        },
-        {
-          "speaker": "Robin",
-          "text": "You must have quite a few leaks here.",
-          "id": "04"
-        },
-        {
-          "speaker": "Rollin",
-          "text": "Three. Four if you count the roof, but the roof's been saving up since before I was born.",
-          "id": "05"
-        }
-      ],
-      "id": "the-clean-line",
-      "allowSameVisit": false
+      ]
     },
     {
-      "lines": [
+      "displayName": "Nib",
+      "id": "nib-inspection-clerk",
+      "beats": [
         {
-          "speaker": "Rollin",
-          "text": "The roof's stopped leaking.",
-          "id": "01"
+          "lines": [
+            {
+              "speaker": "Nib",
+              "text": "You passed the door without filling out the form.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Was I supposed to?",
+              "id": "02"
+            },
+            {
+              "speaker": "Nib",
+              "text": "Oh, no. I meant it as a compliment. You seem to have an extraordinary understanding of doors.",
+              "id": "03"
+            },
+            {
+              "speaker": "Nib",
+              "text": "I wrote a request for a chair that doesn't wobble. They sent an acknowledgment that wobbles.",
+              "id": "04"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Try folding it under the leg.",
+              "id": "05"
+            },
+            {
+              "speaker": "Nib",
+              "text": "That would be an improper use of an official document. It would also work.",
+              "id": "06"
+            }
+          ],
+          "id": "wobbly-chair",
+          "allowSameVisit": false
         },
         {
-          "speaker": "Robin",
-          "text": "You fixed it?",
-          "id": "02"
-        },
-        {
-          "speaker": "Rollin",
-          "text": "No. Stopped raining. I take my victories wherever they'll stand still.",
-          "id": "03"
+          "lines": [
+            {
+              "speaker": "Nib",
+              "text": "The chair is stable. I have submitted a report noting no irregularity.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Good.",
+              "id": "02"
+            },
+            {
+              "speaker": "Nib",
+              "text": "I shall be destroying the report after the tea break.",
+              "id": "03"
+            }
+          ],
+          "id": "no-irregularity",
+          "allowSameVisit": false
         }
-      ],
-      "id": "stopped-raining",
-      "allowSameVisit": false
-    }
-  ]
-},
-{
-  "displayName": "Tally",
-  "id": "tally-cargo-clerk",
-  "beats": [
-    {
-      "lines": [
-        {
-          "speaker": "Tally",
-          "text": "I've counted each crate twice. The total is exactly what the ledger said it should be.",
-          "id": "01"
-        },
-        {
-          "speaker": "Robin",
-          "text": "You sound pleased.",
-          "id": "02"
-        },
-        {
-          "speaker": "Tally",
-          "text": "I used to be. These days, I am interested in what a correct number doesn't tell me.",
-          "id": "03"
-        },
-        {
-          "speaker": "Robin",
-          "text": "Such as?",
-          "id": "04"
-        },
-        {
-          "speaker": "Tally",
-          "text": "How tired the people who carried them are. Nobody pays me to count that.",
-          "id": "05"
-        }
-      ],
-      "id": "correct-number",
-      "allowSameVisit": false
+      ]
     },
     {
-      "lines": [
+      "displayName": "Rollin",
+      "id": "rollin-maintenance-porter",
+      "beats": [
         {
-          "speaker": "Tally",
-          "text": "I have a new column. It is called 'needs a moment.'",
-          "id": "01"
+          "lines": [
+            {
+              "speaker": "Rollin",
+              "text": "Mind the clean line. I've just wiped it down.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Does that help?",
+              "id": "02"
+            },
+            {
+              "speaker": "Rollin",
+              "text": "Helps me know where the leak is. Dirt's very good at hiding problems.",
+              "id": "03"
+            },
+            {
+              "speaker": "Robin",
+              "text": "You must have quite a few leaks here.",
+              "id": "04"
+            },
+            {
+              "speaker": "Rollin",
+              "text": "Three. Four if you count the roof, but the roof's been saving up since before I was born.",
+              "id": "05"
+            }
+          ],
+          "id": "the-clean-line",
+          "allowSameVisit": false
         },
         {
-          "speaker": "Robin",
-          "text": "Is that official?",
-          "id": "02"
-        },
-        {
-          "speaker": "Tally",
-          "text": "Not remotely. Everyone gets one mark for it, though.",
-          "id": "03"
+          "lines": [
+            {
+              "speaker": "Rollin",
+              "text": "The roof's stopped leaking.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "You fixed it?",
+              "id": "02"
+            },
+            {
+              "speaker": "Rollin",
+              "text": "No. Stopped raining. I take my victories wherever they'll stand still.",
+              "id": "03"
+            }
+          ],
+          "id": "stopped-raining",
+          "allowSameVisit": false
         }
-      ],
-      "id": "new-column",
-      "allowSameVisit": false
-    }
-  ]
-},
-{
-  "displayName": "Mneme",
-  "id": "mneme-forgotten-shelves",
-  "beats": [
-    {
-      "lines": [
-        {
-          "speaker": "Mneme",
-          "text": "Careful. Dust is the only index some of these books have left.",
-          "id": "01"
-        },
-        {
-          "speaker": "Robin",
-          "text": "How does that work?",
-          "id": "02"
-        },
-        {
-          "speaker": "Mneme",
-          "text": "A clean spot is where something was. A gap beside it is where someone remembers it being.",
-          "id": "03"
-        },
-        {
-          "speaker": "Robin",
-          "text": "What about the empty shelf?",
-          "id": "04"
-        },
-        {
-          "speaker": "Mneme",
-          "text": "That is a very good question. Most new readers walk right past it.",
-          "id": "05"
-        }
-      ],
-      "id": "dust-index",
-      "allowSameVisit": false
+      ]
     },
     {
-      "lines": [
+      "displayName": "Tally",
+      "id": "tally-cargo-clerk",
+      "beats": [
         {
-          "speaker": "Mneme",
-          "text": "I found a name in a margin today. It didn't match any catalogue.",
-          "id": "01"
+          "lines": [
+            {
+              "speaker": "Tally",
+              "text": "I've counted each crate twice. The total is exactly what the ledger said it should be.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "You sound pleased.",
+              "id": "02"
+            },
+            {
+              "speaker": "Tally",
+              "text": "I used to be. These days, I am interested in what a correct number doesn't tell me.",
+              "id": "03"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Such as?",
+              "id": "04"
+            },
+            {
+              "speaker": "Tally",
+              "text": "How tired the people who carried them are. Nobody pays me to count that.",
+              "id": "05"
+            }
+          ],
+          "id": "correct-number",
+          "allowSameVisit": false
         },
         {
-          "speaker": "Robin",
-          "text": "Are you going to add it?",
-          "id": "02"
-        },
-        {
-          "speaker": "Mneme",
-          "text": "First I intend to say it aloud. The catalogue can wait.",
-          "id": "03"
+          "lines": [
+            {
+              "speaker": "Tally",
+              "text": "I have a new column. It is called 'needs a moment.'",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Is that official?",
+              "id": "02"
+            },
+            {
+              "speaker": "Tally",
+              "text": "Not remotely. Everyone gets one mark for it, though.",
+              "id": "03"
+            }
+          ],
+          "id": "new-column",
+          "allowSameVisit": false
         }
-      ],
-      "id": "a-name",
-      "allowSameVisit": false
-    }
-  ]
-},
-{
-  "displayName": "Parch",
-  "id": "parch-student-reader",
-  "beats": [
-    {
-      "lines": [
-        {
-          "speaker": "Parch",
-          "text": "I have prepared a provisional summary of the preface. Please don't ask me about chapter one.",
-          "id": "01"
-        },
-        {
-          "speaker": "Robin",
-          "text": "Is it difficult?",
-          "id": "02"
-        },
-        {
-          "speaker": "Parch",
-          "text": "No. It's beautifully clear. I suspect I have made the preface unnecessarily difficult.",
-          "id": "03"
-        },
-        {
-          "speaker": "Robin",
-          "text": "You could just read the book.",
-          "id": "04"
-        },
-        {
-          "speaker": "Parch",
-          "text": "Oh. That's a rather elegant solution. I ought to write it down.",
-          "id": "05"
-        }
-      ],
-      "id": "the-preface",
-      "allowSameVisit": false
+      ]
     },
     {
-      "lines": [
+      "displayName": "Mneme",
+      "id": "mneme-forgotten-shelves",
+      "beats": [
         {
-          "speaker": "Parch",
-          "text": "I finished the book.",
-          "id": "01"
+          "lines": [
+            {
+              "speaker": "Mneme",
+              "text": "Careful. Dust is the only index some of these books have left.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "How does that work?",
+              "id": "02"
+            },
+            {
+              "speaker": "Mneme",
+              "text": "A clean spot is where something was. A gap beside it is where someone remembers it being.",
+              "id": "03"
+            },
+            {
+              "speaker": "Robin",
+              "text": "What about the empty shelf?",
+              "id": "04"
+            },
+            {
+              "speaker": "Mneme",
+              "text": "That is a very good question. Most new readers walk right past it.",
+              "id": "05"
+            }
+          ],
+          "id": "dust-index",
+          "allowSameVisit": false
         },
         {
-          "speaker": "Robin",
-          "text": "And the summary?",
-          "id": "02"
-        },
-        {
-          "speaker": "Parch",
-          "text": "I threw it away. It was getting between me and the good parts.",
-          "id": "03"
+          "lines": [
+            {
+              "speaker": "Mneme",
+              "text": "I found a name in a margin today. It didn't match any catalogue.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Are you going to add it?",
+              "id": "02"
+            },
+            {
+              "speaker": "Mneme",
+              "text": "First I intend to say it aloud. The catalogue can wait.",
+              "id": "03"
+            }
+          ],
+          "id": "a-name",
+          "allowSameVisit": false
         }
-      ],
-      "id": "good-parts",
-      "allowSameVisit": false
-    }
-  ]
-},
-{
-  "displayName": "Vera",
-  "id": "vera-relief-volunteer",
-  "beats": [
-    {
-      "lines": [
-        {
-          "speaker": "Vera",
-          "text": "I keep blankets here. If someone asks for one, they get one. It isn't very complicated.",
-          "id": "01"
-        },
-        {
-          "speaker": "Robin",
-          "text": "Do you need help?",
-          "id": "02"
-        },
-        {
-          "speaker": "Vera",
-          "text": "Always. But you look like you're doing something else, and that is allowed too.",
-          "id": "03"
-        },
-        {
-          "speaker": "Vera",
-          "text": "Take a breath if you can. There's no prize for carrying the whole world without putting it down occasionally.",
-          "id": "04"
-        }
-      ],
-      "id": "blankets",
-      "allowSameVisit": false
+      ]
     },
     {
-      "lines": [
+      "displayName": "Parch",
+      "id": "parch-student-reader",
+      "beats": [
         {
-          "speaker": "Vera",
-          "text": "I've mended the corner of this blanket three times.",
-          "id": "01"
+          "lines": [
+            {
+              "speaker": "Parch",
+              "text": "I have prepared a provisional summary of the preface. Please don't ask me about chapter one.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Is it difficult?",
+              "id": "02"
+            },
+            {
+              "speaker": "Parch",
+              "text": "No. It's beautifully clear. I suspect I have made the preface unnecessarily difficult.",
+              "id": "03"
+            },
+            {
+              "speaker": "Robin",
+              "text": "You could just read the book.",
+              "id": "04"
+            },
+            {
+              "speaker": "Parch",
+              "text": "Oh. That's a rather elegant solution. I ought to write it down.",
+              "id": "05"
+            }
+          ],
+          "id": "the-preface",
+          "allowSameVisit": false
         },
         {
-          "speaker": "Robin",
-          "text": "Surely there are new ones.",
-          "id": "02"
-        },
-        {
-          "speaker": "Vera",
-          "text": "Perhaps. But this one has kept quite a few people warm. I like to give good work a chance to continue.",
-          "id": "03"
+          "lines": [
+            {
+              "speaker": "Parch",
+              "text": "I finished the book.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "And the summary?",
+              "id": "02"
+            },
+            {
+              "speaker": "Parch",
+              "text": "I threw it away. It was getting between me and the good parts.",
+              "id": "03"
+            }
+          ],
+          "id": "good-parts",
+          "allowSameVisit": false
         }
-      ],
-      "id": "good-work",
-      "allowSameVisit": false
+      ]
+    },
+    {
+      "displayName": "Vera",
+      "id": "vera-relief-volunteer",
+      "beats": [
+        {
+          "lines": [
+            {
+              "speaker": "Vera",
+              "text": "I keep blankets here. If someone asks for one, they get one. It isn't very complicated.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Do you need help?",
+              "id": "02"
+            },
+            {
+              "speaker": "Vera",
+              "text": "Always. But you look like you're doing something else, and that is allowed too.",
+              "id": "03"
+            },
+            {
+              "speaker": "Vera",
+              "text": "Take a breath if you can. There's no prize for carrying the whole world without putting it down occasionally.",
+              "id": "04"
+            }
+          ],
+          "id": "blankets",
+          "allowSameVisit": false
+        },
+        {
+          "lines": [
+            {
+              "speaker": "Vera",
+              "text": "I've mended the corner of this blanket three times.",
+              "id": "01"
+            },
+            {
+              "speaker": "Robin",
+              "text": "Surely there are new ones.",
+              "id": "02"
+            },
+            {
+              "speaker": "Vera",
+              "text": "Perhaps. But this one has kept quite a few people warm. I like to give good work a chance to continue.",
+              "id": "03"
+            }
+          ],
+          "id": "good-work",
+          "allowSameVisit": false
+        }
+      ]
+    },
+    {
+      "id": "draft3-miller",
+      "displayName": "Bess, the miller",
+      "beats": [
+        {
+          "id": "millhand",
+          "requiredItem": "BrindleRoofDuel",
+          "requiredFlag": "brindle-roof-yield-heard",
+          "grantItem": "Millhand",
+          "grantMessage": "Millhand acquired. Pull marked chains with E / north button.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "The mill",
+              "text": "Three low whistles from inside the mill. Brindle opens a portal under his injured men. He counts each man through with a tap on the head."
+            },
+            {
+              "id": "02",
+              "speaker": "Brindle",
+              "text": "Eleven. Twelve. Where’s Hob?"
+            },
+            {
+              "id": "03",
+              "speaker": "The flour hatch",
+              "text": "A muffled curse. The miller kicks open the flour hatch. A Pancake thrower tumbles out."
+            },
+            {
+              "id": "04",
+              "speaker": "Miller",
+              "text": "Thirteen. Get him out of my self-raising. I’ve had to knock him down twice."
+            },
+            {
+              "id": "05",
+              "speaker": "Hob",
+              "text": "Sir, the yellow’s very loud."
+            },
+            {
+              "id": "06",
+              "speaker": "Brindle",
+              "text": "Left hand on my belt. Keep it there."
+            },
+            {
+              "id": "07",
+              "speaker": "The glove",
+              "text": "They disappear. The miller offers the Knight a heavy brass glove.",
+              "actionLabel": "accept glove"
+            },
+            {
+              "id": "08",
+              "speaker": "Miller",
+              "text": "Glove on. Thumb outside. Pull till she coughs. If she coughs twice, run."
+            }
+          ]
+        },
+        {
+          "id": "wrapper",
+          "requiredItem": "Millhand",
+          "requiredFlag": "king-contract-signed",
+          "allowSameVisit": true,
+          "grantClue": "miller-wrapper-packing",
+          "grantMessage": "Recorded: The packing-house fork.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "The wrapper",
+              "text": "Robin gives her the wrapper. She turns it over without looking at the handwriting.",
+              "actionLabel": "show the wrapper"
+            },
+            {
+              "id": "02",
+              "speaker": "Miller",
+              "text": "Two holes, finger apart. Packing house spikes the orders on a fork. I used to sharpen it."
+            },
+            {
+              "id": "03",
+              "speaker": "The wall",
+              "text": "She raps the wall. The answering engine stops."
+            },
+            {
+              "id": "04",
+              "speaker": "Robin",
+              "text": "What’s in there?"
+            },
+            {
+              "id": "05",
+              "speaker": "Miller",
+              "text": "Bricked up. Gran did it herself. Look at that course. Straight as a die."
+            },
+            {
+              "id": "06",
+              "speaker": "Robin",
+              "text": "You’ve never wondered?"
+            },
+            {
+              "id": "07",
+              "speaker": "Miller",
+              "text": "Took a brick out once. Man on the other side put it back."
+            },
+            {
+              "id": "08",
+              "speaker": "The glove",
+              "text": "Bess wipes the glove with the hem of her apron."
+            },
+            {
+              "id": "09",
+              "speaker": "Miller",
+              "text": "Bring that back when you’re done. It’s my good hand."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "draft3-civil-interval",
+      "displayName": "Brindle at the fork",
+      "beats": [
+        {
+          "id": "the-replacement",
+          "requiredItem": "JulianGraveWarrant",
+          "requiredFlag": "king-second-wage",
+          "grantFlag": "draft3-civil-hinge-ready",
+          "grantMessage": "Use Millhand on the hinge pin.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "The pipe",
+              "text": "First time through the fork below the road. Brindle is at the other end of a narrow pipe. Both reach for their weapons. A white cart passes between them. Both make room.",
+              "grantFlag": "draft3-civil-cart-passed"
+            },
+            {
+              "id": "02",
+              "speaker": "Brindle",
+              "text": "Woman comes down here at four. Human. I can put you within six feet of her."
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "How do you know she’s human?"
+            },
+            {
+              "id": "04",
+              "speaker": "Brindle",
+              "text": "She has to duck."
+            },
+            {
+              "id": "05",
+              "speaker": "The grate",
+              "text": "He offers a hand up to the grate. Interact to take it. A latch clicks. The grate drops behind Robin. A bell rings. Brindle takes the warrant through the bars.",
+              "actionLabel": "take his hand",
+              "grantFlag": "draft3-civil-trapped"
+            },
+            {
+              "id": "06",
+              "speaker": "Robin",
+              "text": "How much do you get for me?"
+            },
+            {
+              "id": "07",
+              "speaker": "Brindle",
+              "text": "One man released from a punishment company. Name of Kit. Sat down in a minefield. Wouldn’t get up."
+            },
+            {
+              "id": "08",
+              "speaker": "Robin",
+              "text": "Get it in writing. Trust me."
+            },
+            {
+              "id": "09",
+              "speaker": "The receipt",
+              "text": "The guard slides a receipt under the door. Brindle reads it.",
+              "grantFlag": "draft3-civil-receipt"
+            },
+            {
+              "id": "10",
+              "speaker": "Brindle",
+              "text": "“One replacement.”"
+            },
+            {
+              "id": "11",
+              "speaker": "Robin",
+              "text": "Does it say Kit?"
+            },
+            {
+              "id": "12",
+              "speaker": "The guard",
+              "text": "Brindle folds the paper. He opens a portal under the guard. We hear a splash a considerable way off.",
+              "grantFlag": "draft3-civil-guard-gone"
+            },
+            {
+              "id": "13",
+              "speaker": "Brindle",
+              "text": "Hinge pin. Pull. I’ll fetch him myself."
+            }
+          ]
+        },
+        {
+          "id": "the-hinge",
+          "requiredItem": "Draft3CivilHinge",
+          "requiredFlag": "draft3-civil-hinge-ready",
+          "allowSameVisit": true,
+          "grantFlag": "draft3-civil-finished",
+          "grantClue": "civil-interval-receipt",
+          "grantMessage": "Follow the lower road to the Freight Depot hatch.",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "The warrant",
+              "text": "Use Millhand to pull the grate onto Brindle’s side. He returns the warrant and leaves. The grate stays down as a ramp to both routes.",
+              "actionLabel": "take the warrant",
+              "grantFlag": "draft3-civil-warrant-returned"
+            },
+            {
+              "id": "02",
+              "speaker": "Robin",
+              "text": "I should’ve left your head in the hole.",
+              "requiredFlag": "brindle-watch-courtesy"
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "I’m glad I took a copy.",
+              "requiredFlag": "brindle-watch-copy"
+            },
+            {
+              "id": "04",
+              "speaker": "The ladder",
+              "text": "Brindle stops at the ladder."
+            },
+            {
+              "id": "05",
+              "speaker": "Brindle",
+              "text": "You may have my full name. Should you wish to lodge a complaint."
+            },
+            {
+              "id": "06",
+              "speaker": "Robin",
+              "text": "I know what you look like."
+            },
+            {
+              "id": "07",
+              "speaker": "The grate",
+              "text": "On the far side of the bars a hand extends, palm up. Robin takes a second to realise Brindle is offering to help him up again. This time he climbs without it.",
+              "actionLabel": "climb without help"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agnes-evening-out",
+      "displayName": "Agnes",
+      "beats": [
+        {
+          "id": "thursday-plans",
+          "grantFlag": "agnes-evening-plans-heard",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Agnes",
+              "text": "Between you and me and every blessed soul Pip's seen since breakfast, I've asked for Thursday evening off."
+            },
+            {
+              "id": "02",
+              "speaker": "Robin",
+              "text": "What happens Thursday?"
+            },
+            {
+              "id": "03",
+              "speaker": "Agnes",
+              "text": "Pictures. Lady inherits a lighthouse. There's a husband in it I've taken against already and I've only seen the poster."
+            },
+            {
+              "id": "04",
+              "speaker": "Pip",
+              "text": "She'll fit! She'll fit if we take the front off."
+            },
+            {
+              "id": "05",
+              "speaker": "Agnes",
+              "text": "The cinema?"
+            },
+            {
+              "id": "06",
+              "speaker": "Pip",
+              "text": "Yes! Oh, Agnes. Obviously the cinema."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agnes-thursday-hob",
+      "displayName": "Hob",
+      "beats": [
+        {
+          "id": "relief-bridge",
+          "requiredFlag": "agnes-service-span-down",
+          "grantFlag": "agnes-hob-relief-hired",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Robin",
+              "text": "Agnes?"
+            },
+            {
+              "id": "02",
+              "speaker": "Hob",
+              "text": "Down, usually."
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "You're a Pancake."
+            },
+            {
+              "id": "04",
+              "speaker": "Hob",
+              "text": "Would you mind going back and coming over properly? I get paid per crossing."
+            },
+            {
+              "id": "05",
+              "speaker": "Robin",
+              "text": "How's your aim?",
+              "requiredFlag": "conversation:pip-correspondence:pip-reply:complete"
+            },
+            {
+              "id": "06",
+              "speaker": "Hob",
+              "text": "I miss her every time now. On purpose. Twice yesterday by accident.",
+              "requiredFlag": "conversation:pip-correspondence:pip-reply:complete"
+            }
+          ],
+          "requiredFlags": [
+            "agnes-entered-empty-moat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agnes-thursday-return",
+      "displayName": "Agnes",
+      "beats": [
+        {
+          "id": "lighthouse-review",
+          "requiredFlag": "agnes-hob-relief-hired",
+          "grantFlag": "agnes-returned-from-pictures",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Robin",
+              "text": "Did she keep the lighthouse?"
+            },
+            {
+              "id": "02",
+              "speaker": "Agnes",
+              "text": "She put out the light and wrecked her husband on the rocks."
+            },
+            {
+              "id": "03",
+              "speaker": "Robin",
+              "text": "Good heavens."
+            },
+            {
+              "id": "04",
+              "speaker": "Agnes",
+              "text": "I'm going again Thursday."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agnes-front-of-house",
+      "displayName": "Agnes and Pip",
+      "beats": [
+        {
+          "id": "whole-row",
+          "requiredFlag": "agnes-returned-from-pictures",
+          "grantFlag": "agnes-front-of-house-complete",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Pip",
+              "text": "There's hundreds of them. You said you went on your own."
+            },
+            {
+              "id": "02",
+              "speaker": "Agnes",
+              "text": "These are the tickets for next Thursday."
+            },
+            {
+              "id": "03",
+              "speaker": "Pip",
+              "text": "You bought the whole row?"
+            },
+            {
+              "id": "04",
+              "speaker": "Agnes",
+              "text": "Well, I do sit rather far apart."
+            },
+            {
+              "id": "05",
+              "speaker": "Pip",
+              "text": "You could've told me. I'd have come."
+            },
+            {
+              "id": "06",
+              "speaker": "Agnes",
+              "text": "Philippa. Find the one with the little fold in the corner."
+            },
+            {
+              "id": "07",
+              "speaker": "Robin notices",
+              "text": "Pip finds the folded ticket and carefully puts it inside her hat.",
+              "actionLabel": "watch"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agnes-critic",
+      "displayName": "Agnes",
+      "beats": [
+        {
+          "id": "gazette-letter",
+          "requiredFlag": "agnes-front-of-house-complete",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Agnes",
+              "text": "I've had a letter printed in the Gazette. Page eight, under the ferrets. No, don't read it here. I'll know which bit you're on."
+            }
+          ]
+        },
+        {
+          "id": "gazette-column",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Agnes",
+              "text": "They've offered me a column. As if I'd write six hundred words a week for two tickets and an ice. I've said three."
+            }
+          ]
+        },
+        {
+          "id": "five-stars",
+          "lines": [
+            {
+              "id": "01",
+              "speaker": "Pip",
+              "text": "She gives everything five stars. She says she knows how long it takes to make things."
+            },
+            {
+              "id": "02",
+              "speaker": "Agnes",
+              "text": "I gave that submarine picture two."
+            },
+            {
+              "id": "03",
+              "speaker": "Pip",
+              "text": "You were frightened."
+            },
+            {
+              "id": "04",
+              "speaker": "Agnes",
+              "text": "I know what depth does to a rivet."
+            }
+          ]
+        }
+      ]
     }
-  ]
-}
   ]
 }

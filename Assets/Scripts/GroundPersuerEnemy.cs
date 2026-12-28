@@ -12,6 +12,7 @@ public class GroundPersuerEnemy : GroundWalkerEnemy
     {
         base.Awake();
         pursuitHomeX=rb2d.position.x;
+        if(GetType()==typeof(GroundPersuerEnemy)){WarriorInspectorMotion.Install(this);CacheHitFlashRenderers();}
 
         ResolvePlayerTransform();
     }
